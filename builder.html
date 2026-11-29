@@ -1921,19 +1921,18 @@ function renderBlockEditorItem(b, bIdx) {
   } else if (b.type === 'video') {
     badgeLabel = 'Video YouTube';
     badgeClass = 'btb-video';
-    const curRatio = b.aspectRatio || 'auto';
+    const curRatio = b.aspectRatio || (isVerticalVideoBlock(b) ? '9:16' : '16:9');
     innerForm = `
-      <div style="display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:end">
+      <div style="display:grid;grid-template-columns:1fr 220px;gap:10px;align-items:end">
         <div class="form-group" style="margin-bottom:0">
           <label>URL Video YouTube (atau Shorts / ID Video):</label>
-          <input type="text" value="${escapeHtml(b.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=... atau /shorts/..." oninput="onVideoUrlInput(${bIdx}, this.value)">
+          <input type="text" value="${escapeHtml(b.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=... atau youtu.be/..." oninput="onVideoUrlInput(${bIdx}, this.value)">
         </div>
         <div class="form-group" style="margin-bottom:0">
           <label>Rasio Video:</label>
           <select id="videoRatio_${bIdx}" onchange="updateBlockProp(${bIdx}, 'aspectRatio', this.value)">
-            <option value="auto" ${curRatio === 'auto' ? 'selected' : ''}>Otomatis (Deteksi Shorts)</option>
-            <option value="16:9" ${curRatio === '16:9' ? 'selected' : ''}>16:9 (Horizontal)</option>
-            <option value="9:16" ${curRatio === '9:16' ? 'selected' : ''}>9:16 (Vertikal / HP)</option>
+            <option value="9:16" ${curRatio !== '16:9' ? 'selected' : ''}>9:16 (Vertikal / Default HP)</option>
+            <option value="16:9" ${curRatio === '16:9' ? 'selected' : ''}>16:9 (Horizontal / Laptop)</option>
           </select>
         </div>
       </div>
@@ -2180,11 +2179,6 @@ function onVideoUrlInput(bIdx, val) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (!card || !card.blocks[bIdx]) return;
   card.blocks[bIdx].videoUrl = val;
-  if (/youtube\.com\/shorts\//i.test(val) && (!card.blocks[bIdx].aspectRatio || card.blocks[bIdx].aspectRatio === 'auto')) {
-    card.blocks[bIdx].aspectRatio = '9:16';
-    const sel = document.getElementById('videoRatio_' + bIdx);
-    if (sel) sel.value = '9:16';
-  }
   markUnsavedChanges();
   renderLivePreview();
 }
@@ -2452,7 +2446,7 @@ function renderLivePreview() {
       `;
     } else if (b.type === 'video') {
       const ytId = extractYouTubeId(b.videoUrl);
-      const isVert = b.aspectRatio === '9:16' || (b.aspectRatio !== '16:9' && /youtube\.com\/shorts\//i.test(b.videoUrl || ''));
+      const isVert = isVerticalVideoBlock(b);
       if (ytId) {
         blocksHtml += `
           <div class="sim-video-wrap${isVert ? ' ratio-vertical' : ''}">
@@ -2760,7 +2754,7 @@ function addBlockToCard(type) {
       feedbackWrong: 'Belum tepat. Coba periksa kembali instruksi di atas!'
     });
   } else if (type === 'video') {
-    card.blocks.push({ id, type, videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    card.blocks.push({ id, type, aspectRatio: '9:16', videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
   } else if (type === 'callout') {
     card.blocks.push({ id, type, title: 'Tips Menarik:', body: 'Eksperimen dengan menambahkan kata pencahayaan dramatis.' });
   } else if (type === 'button') {
@@ -3801,7 +3795,7 @@ function generateStandaloneHtmlString() {
               `;
             } else if (b.type === 'video') {
               const ytId = extractYouTubeId(b.videoUrl);
-              const isVert = b.aspectRatio === '9:16' || (b.aspectRatio !== '16:9' && /youtube\.com\/shorts\//i.test(b.videoUrl || ''));
+              const isVert = isVerticalVideoBlock(b);
               if (ytId) {
                 return `
                   <div style="border-radius:14px;overflow:hidden;margin:${isVert ? '0 auto 18px' : '0 0 18px'};${isVert ? 'max-width:340px;aspect-ratio:9/16;' : 'aspect-ratio:16/9;'}background:#000">
@@ -4164,6 +4158,17 @@ function duplicateAsNewModule() {
 }
 
 // Helpers
+const HORIZONTAL_YT_IDS = new Set(['EU0-LG3zQXE', 'eOZVJUmjjwA']);
+
+function isVerticalVideoBlock(b) {
+  if (!b) return true;
+  if (b.aspectRatio === '16:9') return false;
+  if (b.aspectRatio === '9:16') return true;
+  const yId = extractYouTubeId(b.videoUrl || '');
+  if (yId && HORIZONTAL_YT_IDS.has(yId)) return false;
+  return true;
+}
+
 function extractYouTubeId(url) {
   if (!url) return '';
   const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);

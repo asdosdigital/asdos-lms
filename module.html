@@ -504,9 +504,10 @@
       background: #000;
     }
     .block-video.ratio-vertical {
-      max-width: 340px;
+      max-width: 360px;
       margin: 0 auto 16px;
       aspect-ratio: 9 / 16;
+      border-radius: 18px;
     }
     .block-video iframe {
       position: absolute;
@@ -804,11 +805,15 @@
       return match ? match[1] : '';
     }
 
+    const HORIZONTAL_YT_IDS = new Set(['EU0-LG3zQXE', 'eOZVJUmjjwA']);
+
     function isVerticalVideoBlock(b) {
-      if (!b) return false;
-      if (b.aspectRatio === '9:16') return true;
+      if (!b) return true;
       if (b.aspectRatio === '16:9') return false;
-      return /youtube\.com\/shorts\//i.test(b.videoUrl || '');
+      if (b.aspectRatio === '9:16') return true;
+      const yId = extractYouTubeId(b.videoUrl || '');
+      if (yId && HORIZONTAL_YT_IDS.has(yId)) return false;
+      return true;
     }
 
     function sanitizeRichHtml(rawHtml) {
