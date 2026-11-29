@@ -46,14 +46,15 @@
 
     /* Top Studio Bar */
     .studio-header {
-      height: 64px;
+      min-height: 64px;
       background: #ffffff;
       border-bottom: 1.5px solid var(--line);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      padding: 0 20px;
-      gap: 16px;
+      padding: 10px 20px;
+      gap: 10px 16px;
       z-index: 100;
       flex-shrink: 0;
     }
@@ -82,6 +83,7 @@
     }
     .studio-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -90,7 +92,7 @@
     .studio-body {
       display: flex;
       flex: 1;
-      height: calc(100vh - 64px);
+      min-height: 0;
       overflow: hidden;
     }
 
@@ -117,11 +119,35 @@
 
     .preview-toolbar {
       width: 100%;
-      max-width: 400px;
+      max-width: 640px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 12px;
+    }
+    .preview-mode-switch {
+      display: inline-flex;
+      background: #E8DCCB;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+    .preview-mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .preview-mode-btn.active {
+      background: #ffffff;
+      color: var(--brand-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
     .preview-tag {
       font-size: 12px;
@@ -153,6 +179,40 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: width .2s ease, border-radius .2s ease;
+    }
+    .phone-mockup.desktop-mode {
+      width: 100%;
+      max-width: 640px;
+      border-width: 3px;
+      border-color: var(--line);
+      border-radius: 22px;
+      box-shadow: 0 14px 36px rgba(42, 36, 32, 0.14);
+    }
+    .phone-mockup.desktop-mode .phone-notch {
+      display: none;
+    }
+    .phone-mockup.desktop-mode .sim-topbar-fixed {
+      padding-top: 4px;
+    }
+    @media (max-width: 1040px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .studio-body {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .editor-pane {
+        border-right: 0;
+        border-bottom: 1.5px solid var(--line);
+        padding: 16px;
+      }
+      .phone-mockup {
+        height: 680px;
+        max-height: none;
+      }
     }
     .phone-notch {
       width: 124px;
@@ -712,6 +772,57 @@
     .btn-secondary:hover {
       background: var(--peach);
     }
+    .btn-save {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1.5px solid var(--brand-dark);
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all .15s ease;
+    }
+    .btn-save:hover {
+      background: var(--brand-dark);
+    }
+    .btn-action-mini {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .15s ease;
+    }
+    .btn-action-mini:hover {
+      background: var(--peach);
+    }
+    .save-status-pill {
+      font-size: 11px;
+      font-weight: 850;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+    .save-status-pill.saved {
+      background: #E6F4E4;
+      color: #226139;
+      border: 1px solid #7DBB8A;
+    }
+    .save-status-pill.unsaved {
+      background: #FFF3BF;
+      color: #7A4B00;
+      border: 1px solid #E8CF6A;
+    }
 
     /* Prompt Box on Phone */
     .sim-prompt-box {
@@ -806,21 +917,57 @@
     /* Image Box on Phone */
     .sim-img-box {
       margin-bottom: 14px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--line);
+      background: #FAF6EE;
+      text-align: center;
     }
     .sim-img-box img {
-      width: 100%;
-      border-radius: 14px;
-      border: 1.5px solid var(--line);
+      width: auto;
+      max-width: 100%;
+      max-height: 440px;
+      height: auto;
+      margin: 0 auto;
       display: block;
-      object-fit: cover;
-      max-height: 260px;
+      object-fit: contain;
     }
     .sim-img-caption {
       font-size: 11.5px;
       color: var(--muted);
       text-align: center;
-      margin: 6px 0 0;
+      padding: 7px 10px;
+      margin: 0;
+      border-top: 1px solid var(--line);
       font-style: italic;
+    }
+    .sim-text-body {
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.58;
+      word-break: break-word;
+    }
+    .sim-text-body p { margin: 0 0 8px; }
+    .sim-text-body p:last-child { margin-bottom: 0; }
+    .sim-text-body h3 { margin: 8px 0 4px; font-size: 15px; color: var(--brand-dark); font-weight: 850; }
+    .sim-text-body ul, .sim-text-body ol { margin: 6px 0 8px; padding-left: 20px; }
+    .sim-text-body li { margin-bottom: 4px; }
+    .sim-text-body mark { background: #FFF3BF; color: var(--ink); padding: 1px 4px; border-radius: 4px; }
+    .sim-video-wrap {
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 1.5px solid var(--line);
+    }
+    .sim-video-wrap.ratio-vertical {
+      max-width: 280px;
+      margin: 0 auto 14px;
+      aspect-ratio: 9 / 16;
+    }
+    .phone-mockup.desktop-mode .sim-video-wrap.ratio-vertical {
+      max-width: 340px;
     }
 
     /* Quiz Box on Phone */
@@ -1058,6 +1205,7 @@
       <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
       <span>Simpan ke Database LMS</span>
     </button>
+    <span id="unsavedIndicator" class="save-status-pill saved">Tersimpan</span>
     <button type="button" class="btn-secondary" onclick="previewInNewTab()" title="Buka pratinjau materi layar penuh di tab baru">
       <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       <span>Pratinjau Tab Baru</span>
@@ -1079,9 +1227,14 @@
   <main class="editor-pane">
     <!-- Day Metadata -->
     <div class="panel-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <h3 style="margin:0">Informasi Modul Pembelajaran</h3>
-        <span id="editingModuleBadge" style="font-size:11px;font-weight:850;background:var(--brand);color:#fff;padding:3px 10px;border-radius:99px;display:none">MODUL TERPASANG</span>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn-action-mini" onclick="duplicateAsNewModule()" title="Gandakan modul ini menjadi modul baru yang terpisah">
+            <span>Duplikat Modul</span>
+          </button>
+          <span id="editingModuleBadge" style="font-size:11px;font-weight:850;background:var(--brand);color:#fff;padding:3px 10px;border-radius:99px;display:none">MODUL TERPASANG</span>
+        </div>
       </div>
       <p class="panel-desc">Ubah thumbnail, judul, label badge, dan ringkasan materi. Semua perubahan langsung tersimpan ke dashboard.</p>
       
@@ -1130,7 +1283,7 @@
 
       <div class="form-group" style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;margin-bottom:0">
         <label style="display:flex;align-items:center;gap:10px;font-size:13px;font-weight:750;cursor:pointer;margin:0">
-          <input type="checkbox" id="modIsHidden" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer">
+          <input type="checkbox" id="modIsHidden" onchange="markUnsavedChanges()" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer">
           <span style="color:var(--brand-dark)">Sembunyikan dari Dashboard Siswa (Draft)</span>
         </label>
       </div>
@@ -1164,9 +1317,15 @@
     <div class="preview-toolbar">
       <div class="preview-tag">
         <span class="preview-dot"></span>
-        <span>Pratinjau Layar Siswa (Live Real-Time)</span>
+        <span>Pratinjau Layar Siswa</span>
       </div>
-      <span style="font-size:12px;font-weight:750;color:var(--muted)" id="previewCardIndicator">Kartu 1 dari 1</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="preview-mode-switch" role="group" aria-label="Ukuran pratinjau">
+          <button type="button" class="preview-mode-btn active" id="btnPrevMobile" onclick="setPreviewMode('mobile')">HP (385px)</button>
+          <button type="button" class="preview-mode-btn" id="btnPrevDesktop" onclick="setPreviewMode('desktop')">Desktop (640px)</button>
+        </div>
+        <span style="font-size:12px;font-weight:750;color:var(--muted)" id="previewCardIndicator">Kartu 1 dari 1</span>
+      </div>
     </div>
 
     <!-- Smartphone Bezel -->
@@ -1294,6 +1453,48 @@
 let currentActiveCardIndex = 0;
 let draggedCardIdx = null;
 let draggedBlockIdx = null;
+let hasUnsavedChanges = false;
+
+function markUnsavedChanges() {
+  hasUnsavedChanges = true;
+  const pill = document.getElementById('unsavedIndicator');
+  if (pill) {
+    pill.textContent = 'Belum Disimpan';
+    pill.className = 'save-status-pill unsaved';
+  }
+}
+
+function markChangesSaved() {
+  hasUnsavedChanges = false;
+  const pill = document.getElementById('unsavedIndicator');
+  if (pill) {
+    pill.textContent = 'Tersimpan';
+    pill.className = 'save-status-pill saved';
+  }
+}
+
+function setPreviewMode(mode) {
+  const mockup = document.querySelector('.phone-mockup');
+  const btnM = document.getElementById('btnPrevMobile');
+  const btnD = document.getElementById('btnPrevDesktop');
+  if (!mockup) return;
+  if (mode === 'desktop') {
+    mockup.classList.add('desktop-mode');
+    if (btnD) btnD.classList.add('active');
+    if (btnM) btnM.classList.remove('active');
+  } else {
+    mockup.classList.remove('desktop-mode');
+    if (btnM) btnM.classList.add('active');
+    if (btnD) btnD.classList.remove('active');
+  }
+}
+
+window.addEventListener('beforeunload', (e) => {
+  if (hasUnsavedChanges) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 let courseModel = {
   dayNumber: 'Day 8',
@@ -1591,11 +1792,15 @@ function renderBlockEditorItem(b, bIdx) {
           <button type="button" class="btn-format" id="btnMark_${bIdx}" onmousedown="event.preventDefault()" onclick="toggleRichFormat(${bIdx}, 'highlight')" title="Stabilo Kuning (Klik lagi untuk batal)">
             <span style="background:#FFF3BF;color:#7A4B00;padding:1px 4px;border-radius:3px">Stabilo</span>
           </button>
+          <button type="button" class="btn-format" onmousedown="event.preventDefault()" onclick="clearRichFormatting(${bIdx})" title="Bersihkan format tempelan dari luar">
+            <span>Bersihkan Format</span>
+          </button>
         </div>
         <div class="rich-text-editor" 
              id="richText_${bIdx}" 
              contenteditable="true" 
              oninput="onRichTextInput(${bIdx})" 
+             onpaste="handleRichTextPaste(${bIdx}, event)"
              onmouseup="updateFormatToolbarState(${bIdx})" 
              onkeyup="updateFormatToolbarState(${bIdx})">${b.body || ''}</div>
       </div>
@@ -1716,10 +1921,21 @@ function renderBlockEditorItem(b, bIdx) {
   } else if (b.type === 'video') {
     badgeLabel = 'Video YouTube';
     badgeClass = 'btb-video';
+    const curRatio = b.aspectRatio || 'auto';
     innerForm = `
-      <div class="form-group" style="margin-bottom:0">
-        <label>URL Video YouTube (atau ID Video):</label>
-        <input type="text" value="${escapeHtml(b.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=..." oninput="updateBlockProp(${bIdx}, 'videoUrl', this.value)">
+      <div style="display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:end">
+        <div class="form-group" style="margin-bottom:0">
+          <label>URL Video YouTube (atau Shorts / ID Video):</label>
+          <input type="text" value="${escapeHtml(b.videoUrl || '')}" placeholder="https://www.youtube.com/watch?v=... atau /shorts/..." oninput="onVideoUrlInput(${bIdx}, this.value)">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Rasio Video:</label>
+          <select id="videoRatio_${bIdx}" onchange="updateBlockProp(${bIdx}, 'aspectRatio', this.value)">
+            <option value="auto" ${curRatio === 'auto' ? 'selected' : ''}>Otomatis (Deteksi Shorts)</option>
+            <option value="16:9" ${curRatio === '16:9' ? 'selected' : ''}>16:9 (Horizontal)</option>
+            <option value="9:16" ${curRatio === '9:16' ? 'selected' : ''}>9:16 (Vertikal / HP)</option>
+          </select>
+        </div>
       </div>
     `;
   } else if (b.type === 'callout') {
@@ -1818,6 +2034,7 @@ function setCardAccent(accentKey) {
   if (clicked) clicked.classList.add('active');
 
   // 2. Refresh deck bar & preview
+  markUnsavedChanges();
   renderCardDeckNav();
   renderLivePreview();
 }
@@ -1938,26 +2155,70 @@ function onRichTextInput(bIdx) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx]) {
     card.blocks[bIdx].body = editor.innerHTML;
+    markUnsavedChanges();
     renderLivePreview();
   }
 }
 
-function handleImageFileUpload(bIdx, event) {
-  const file = event.target.files[0];
+function handleRichTextPaste(bIdx, event) {
+  event.preventDefault();
+  const text = (event.clipboardData || window.clipboardData).getData('text/plain') || '';
+  document.execCommand('insertText', false, text);
+  onRichTextInput(bIdx);
+}
+
+function clearRichFormatting(bIdx) {
+  const editor = document.getElementById('richText_' + bIdx);
+  if (!editor) return;
+  const plain = editor.innerText || editor.textContent || '';
+  editor.innerHTML = escapeHtml(plain).replace(/\n/g, '<br>');
+  onRichTextInput(bIdx);
+  showToast('Format teks dibersihkan.');
+}
+
+function onVideoUrlInput(bIdx, val) {
+  const card = courseModel.cards[currentActiveCardIndex];
+  if (!card || !card.blocks[bIdx]) return;
+  card.blocks[bIdx].videoUrl = val;
+  if (/youtube\.com\/shorts\//i.test(val) && (!card.blocks[bIdx].aspectRatio || card.blocks[bIdx].aspectRatio === 'auto')) {
+    card.blocks[bIdx].aspectRatio = '9:16';
+    const sel = document.getElementById('videoRatio_' + bIdx);
+    if (sel) sel.value = '9:16';
+  }
+  markUnsavedChanges();
+  renderLivePreview();
+}
+
+async function handleImageFileUpload(bIdx, event) {
+  const file = event.target.files && event.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    updateBlockProp(bIdx, 'imgUrl', e.target.result);
+  try {
+    let dataUrl = '';
+    if (window.LMS_DB && window.LMS_DB.compressAndReadImage) {
+      dataUrl = await window.LMS_DB.compressAndReadImage(file, 1000, 0.84);
+    } else {
+      dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    updateBlockProp(bIdx, 'imgUrl', dataUrl);
     renderEditor();
-    showToast('Gambar berhasil dimuat!');
-  };
-  reader.readAsDataURL(file);
+    showToast('Gambar berhasil diunggah & dioptimalkan!', true);
+  } catch (err) {
+    alert(err.message || 'Gagal memproses gambar.');
+  } finally {
+    event.target.value = '';
+  }
 }
 
 function updateStepItemText(bIdx, itIdx, val) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx] && card.blocks[bIdx].items) {
     card.blocks[bIdx].items[itIdx] = val;
+    markUnsavedChanges();
     renderLivePreview();
   }
 }
@@ -1967,6 +2228,7 @@ function addStepItem(bIdx) {
   if (card && card.blocks[bIdx]) {
     if (!card.blocks[bIdx].items) card.blocks[bIdx].items = [];
     card.blocks[bIdx].items.push('Langkah baru...');
+    markUnsavedChanges();
     renderEditor();
   }
 }
@@ -1975,6 +2237,7 @@ function deleteStepItem(bIdx, itIdx) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx] && card.blocks[bIdx].items) {
     card.blocks[bIdx].items.splice(itIdx, 1);
+    markUnsavedChanges();
     renderEditor();
   }
 }
@@ -1983,6 +2246,7 @@ function updateQuizCorrectIndex(bIdx, correctIdx) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx]) {
     card.blocks[bIdx].correctIndex = correctIdx;
+    markUnsavedChanges();
     renderEditor();
     showToast(`Kunci jawaban benar diatur ke Pilihan ${['A','B','C'][correctIdx]}`);
   }
@@ -2024,6 +2288,7 @@ function handleCardDrop(e, targetIdx) {
     const movedCard = courseModel.cards.splice(draggedCardIdx, 1)[0];
     courseModel.cards.splice(targetIdx, 0, movedCard);
     currentActiveCardIndex = targetIdx;
+    markUnsavedChanges();
     renderEditor();
     showToast('Urutan kartu berhasil dipindahkan.');
   }
@@ -2067,6 +2332,7 @@ function handleBlockDrop(e, targetBIdx) {
   if (draggedBlockIdx !== null && draggedBlockIdx !== targetBIdx && card) {
     const movedBlock = card.blocks.splice(draggedBlockIdx, 1)[0];
     card.blocks.splice(targetBIdx, 0, movedBlock);
+    markUnsavedChanges();
     renderEditor();
     showToast('Posisi blok berhasil dipindahkan.');
   }
@@ -2114,8 +2380,8 @@ function renderLivePreview() {
     if (b.type === 'text') {
       blocksHtml += `
         <div style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px">
-          ${b.heading ? `<strong style="display:block;font-size:14px;color:var(--brand-dark);margin-bottom:6px">${escapeHtml(b.heading)}</strong>` : ''}
-          <div style="font-size:13.5px;color:var(--ink);line-height:1.55">${b.body || ''}</div>
+          ${b.heading ? `<strong style="display:block;font-size:14.5px;color:var(--brand-dark);margin-bottom:6px">${escapeHtml(b.heading)}</strong>` : ''}
+          <div class="sim-text-body">${b.body || ''}</div>
         </div>
       `;
     } else if (b.type === 'steps') {
@@ -2134,10 +2400,11 @@ function renderLivePreview() {
         </div>
       `;
     } else if (b.type === 'image') {
-      if (b.imgUrl) {
+      const imgSrc = b.imgUrl || b.imageUrl;
+      if (imgSrc) {
         blocksHtml += `
           <div class="sim-img-box">
-            <img src="${escapeHtml(b.imgUrl)}" alt="${escapeHtml(b.caption || 'Gambar materi')}">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(b.caption || 'Gambar materi')}">
             ${b.caption ? `<p class="sim-img-caption">${escapeHtml(b.caption)}</p>` : ''}
           </div>
         `;
@@ -2185,15 +2452,16 @@ function renderLivePreview() {
       `;
     } else if (b.type === 'video') {
       const ytId = extractYouTubeId(b.videoUrl);
+      const isVert = b.aspectRatio === '9:16' || (b.aspectRatio !== '16:9' && /youtube\.com\/shorts\//i.test(b.videoUrl || ''));
       if (ytId) {
         blocksHtml += `
-          <div style="border-radius:14px;overflow:hidden;margin-bottom:14px;aspect-ratio:16/9;background:#000">
+          <div class="sim-video-wrap${isVert ? ' ratio-vertical' : ''}">
             <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="border:0"></iframe>
           </div>
         `;
       } else {
         blocksHtml += `
-          <div style="background:#000000;border-radius:14px;overflow:hidden;margin-bottom:14px;aspect-ratio:16/9;display:grid;place-items:center;color:#ffffff;text-align:center;padding:14px">
+          <div class="sim-video-wrap${isVert ? ' ratio-vertical' : ''}" style="display:grid;place-items:center;color:#ffffff;text-align:center;padding:14px">
             <div>
               <svg viewBox="0 0 24 24" width="36" height="36" fill="#EF4444" style="margin-bottom:6px"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
               <div style="font-size:12px;font-weight:750">Video Tutorial Interaktif</div>
@@ -2365,6 +2633,7 @@ function saveHelpCenterSettings() {
   courseModel.helpCenter = hc;
 
   closeHelpCenterModal();
+  markUnsavedChanges();
   renderLivePreview();
   showToast('Pengaturan Pusat Bantuan & WhatsApp berhasil disimpan!');
 }
@@ -2397,6 +2666,7 @@ function addNewCard() {
     ]
   });
   currentActiveCardIndex = courseModel.cards.length - 1;
+  markUnsavedChanges();
   renderEditor();
   showToast('Kartu ' + newNum + ' berhasil ditambahkan!');
 }
@@ -2406,6 +2676,7 @@ function duplicateCard(idx) {
   copy.stepBadge += ' (Salinan)';
   courseModel.cards.splice(idx + 1, 0, copy);
   currentActiveCardIndex = idx + 1;
+  markUnsavedChanges();
   renderEditor();
   showToast('Kartu berhasil diduplikasi.');
 }
@@ -2417,6 +2688,7 @@ function deleteCard(idx) {
     if (currentActiveCardIndex >= courseModel.cards.length) {
       currentActiveCardIndex = courseModel.cards.length - 1;
     }
+    markUnsavedChanges();
     renderEditor();
     showToast('Kartu dihapus.');
   }
@@ -2429,6 +2701,7 @@ function moveCard(idx, dir) {
   courseModel.cards[idx] = courseModel.cards[target];
   courseModel.cards[target] = temp;
   currentActiveCardIndex = target;
+  markUnsavedChanges();
   renderEditor();
 }
 
@@ -2442,11 +2715,13 @@ function updateCourseMeta() {
     const previewImg = document.getElementById('modThumbPreview');
     if (previewImg) previewImg.src = courseModel.thumbnail;
   }
+  markUnsavedChanges();
   renderLivePreview();
 }
 
 function updateCourseCategory(val) {
   courseModel.targetCategoryIdx = parseInt(val, 10);
+  markUnsavedChanges();
 }
 
 function updateActiveCardProp(prop, val) {
@@ -2455,6 +2730,7 @@ function updateActiveCardProp(prop, val) {
   if (prop === 'stepBadge') {
     renderCardDeckNav();
   }
+  markUnsavedChanges();
   renderLivePreview();
 }
 
@@ -2492,6 +2768,7 @@ function addBlockToCard(type) {
   }
 
   renderEditor();
+  markUnsavedChanges();
   showToast('Blok baru ditambahkan ke kartu!');
 }
 
@@ -2499,6 +2776,7 @@ function deleteBlock(bIdx) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (!card || !card.blocks[bIdx]) return;
   card.blocks.splice(bIdx, 1);
+  markUnsavedChanges();
   renderEditor();
 }
 
@@ -2510,6 +2788,7 @@ function moveBlock(bIdx, dir) {
   const temp = card.blocks[bIdx];
   card.blocks[bIdx] = card.blocks[target];
   card.blocks[target] = temp;
+  markUnsavedChanges();
   renderEditor();
 }
 
@@ -2517,6 +2796,7 @@ function updateBlockProp(bIdx, prop, val) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx]) {
     card.blocks[bIdx][prop] = val;
+    markUnsavedChanges();
     renderLivePreview();
   }
 }
@@ -2525,6 +2805,7 @@ function updateTroubleTips(bIdx, rawText) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx]) {
     card.blocks[bIdx].tips = rawText.split('\n').filter(t => t.trim().length > 0);
+    markUnsavedChanges();
     renderLivePreview();
   }
 }
@@ -2533,6 +2814,7 @@ function updateQuizOption(bIdx, optIdx, val) {
   const card = courseModel.cards[currentActiveCardIndex];
   if (card && card.blocks[bIdx] && card.blocks[bIdx].options) {
     card.blocks[bIdx].options[optIdx] = val;
+    markUnsavedChanges();
     renderLivePreview();
   }
 }
@@ -2720,6 +3002,7 @@ function handleSelectModuleOrPreset(val) {
       courseModel.thumbnail = 'banner-2.jpg';
       currentActiveCardIndex = 0;
       renderEditor();
+      markChangesSaved();
       showToast(`Template ${PRESETS[val].dayNumber} berhasil dimuat.`);
     }
   } else if (val === 'custom') {
@@ -2747,11 +3030,12 @@ function handleSelectModuleOrPreset(val) {
     };
     currentActiveCardIndex = 0;
     renderEditor();
+    markChangesSaved();
     showToast('Kanvas modul baru siap diisi.');
   }
 }
 
-function loadModuleForEditing(cardId) {
+async function loadModuleForEditing(cardId) {
   if (!window.LMS_DB) return;
   const found = window.LMS_DB.findCardById(cardId);
   if (!found) {
@@ -2782,6 +3066,7 @@ function loadModuleForEditing(cardId) {
 
   currentActiveCardIndex = 0;
   renderEditor();
+  markChangesSaved();
 
   const badgeEl = document.getElementById('editingModuleBadge');
   if (badgeEl) {
@@ -2797,6 +3082,26 @@ function loadModuleForEditing(cardId) {
 
   const isHiddenInput = document.getElementById('modIsHidden');
   if (isHiddenInput) isHiddenInput.checked = !!card.isHidden;
+
+  // Tarik versi terbaru dari Supabase Cloud agar edit lintas perangkat selalu sinkron
+  if (window.LMS_DB.getGlobalSettingFromSupabase) {
+    try {
+      const cloudData = await window.LMS_DB.getGlobalSettingFromSupabase('builder_card_' + card.id);
+      if (cloudData && Array.isArray(cloudData.cards) && cloudData.cards.length > 0 && !hasUnsavedChanges && currentEditingCardId === card.id) {
+        courseModel = cloudData;
+        courseModel.title = card.title || courseModel.title;
+        courseModel.dayNumber = card.badge || courseModel.dayNumber;
+        courseModel.desc = card.desc || courseModel.desc;
+        courseModel.thumbnail = card.thumbnail || courseModel.thumbnail || 'banner-2.jpg';
+        courseModel.targetCategoryIdx = catIdx;
+        localStorage.setItem('asdos_builder_card_' + card.id, JSON.stringify(cloudData));
+        renderEditor();
+        markChangesSaved();
+      }
+    } catch (e) {
+      console.warn('Gagal menyinkronkan draft modul dari Supabase:', e);
+    }
+  }
 
   showToast(`Modul "${card.title}" siap diedit!`);
 }
@@ -3447,12 +3752,13 @@ function generateStandaloneHtmlString() {
                 </div>
               `;
             } else if (b.type === 'image') {
-              return `
-                <div style="margin-bottom:18px">
-                  <img src="${escapeHtml(b.imgUrl)}" style="width:100%;border-radius:16px;border:1.5px solid var(--line);display:block">
+              const imgSrc = b.imgUrl || b.imageUrl;
+              return imgSrc ? `
+                <div style="margin-bottom:18px;text-align:center">
+                  <img src="${escapeHtml(imgSrc)}" style="width:auto;max-width:100%;max-height:520px;margin:0 auto;border-radius:16px;border:1.5px solid var(--line);display:block;object-fit:contain">
                   ${b.caption ? `<p style="font-size:12.5px;color:var(--muted);text-align:center;margin:8px 0 0;font-style:italic">${escapeHtml(b.caption)}</p>` : ''}
                 </div>
-              `;
+              ` : '';
             } else if (b.type === 'prompt') {
               return `
                 <div class="prompt-box">
@@ -3495,9 +3801,10 @@ function generateStandaloneHtmlString() {
               `;
             } else if (b.type === 'video') {
               const ytId = extractYouTubeId(b.videoUrl);
+              const isVert = b.aspectRatio === '9:16' || (b.aspectRatio !== '16:9' && /youtube\.com\/shorts\//i.test(b.videoUrl || ''));
               if (ytId) {
                 return `
-                  <div style="border-radius:14px;overflow:hidden;margin-bottom:18px;aspect-ratio:16/9;background:#000">
+                  <div style="border-radius:14px;overflow:hidden;margin:${isVert ? '0 auto 18px' : '0 0 18px'};${isVert ? 'max-width:340px;aspect-ratio:9/16;' : 'aspect-ratio:16/9;'}background:#000">
                     <iframe width="100%" height="100%" src="https://www.youtube.com/embed/${ytId}" frameborder="0" allowfullscreen style="border:0"></iframe>
                   </div>
                 `;
@@ -3713,7 +4020,7 @@ function previewInNewTab() {
 // ==========================================================================
 // SAVE TO LMS DATABASE
 // ==========================================================================
-function saveToLmsDatabase() {
+async function saveToLmsDatabase() {
   if (!window.LMS_DB) {
     showToast('LMS Database belum dimuat.');
     return;
@@ -3733,6 +4040,7 @@ function saveToLmsDatabase() {
 
   function triggerSaveSuccessAnimation() {
     playSuccessTone();
+    markChangesSaved();
     if (saveBtn) {
       saveBtn.style.background = '#2E7D4F';
       saveBtn.style.borderColor = '#226139';
@@ -3780,14 +4088,24 @@ function saveToLmsDatabase() {
         categories[targetCategoryIdx].cards.push(cardObj);
       }
 
-      localStorage.setItem('asdos_builder_card_' + currentEditingCardId, JSON.stringify(courseModel));
+      try {
+        localStorage.setItem('asdos_builder_card_' + currentEditingCardId, JSON.stringify(courseModel));
+      } catch (e) {
+        console.warn('Penyimpanan lokal penuh:', e);
+      }
       window.LMS_DB.saveModuleCategories(categories);
+      let cloudOk = true;
       if (window.LMS_DB && window.LMS_DB.saveGlobalSettingToSupabase) {
-        window.LMS_DB.saveGlobalSettingToSupabase('builder_card_' + currentEditingCardId, courseModel);
+        cloudOk = await window.LMS_DB.saveGlobalSettingToSupabase('builder_card_' + currentEditingCardId, courseModel);
       }
 
       triggerSaveSuccessAnimation();
-      showToast(`Modul "${title}" berhasil diperbarui di kurikulum LMS!`, true);
+      showToast(
+        cloudOk
+          ? `Modul "${title}" berhasil diperbarui di LMS & Supabase!`
+          : `Tersimpan di lokal, namun gagal sinkron ke Supabase. Coba cek koneksi.`,
+        cloudOk
+      );
       return;
     }
   }
@@ -3810,21 +4128,45 @@ function saveToLmsDatabase() {
   if (!targetCat.cards) targetCat.cards = [];
   targetCat.cards.push(newCardObj);
 
-  localStorage.setItem('asdos_builder_card_' + newCardId, JSON.stringify(courseModel));
+  try {
+    localStorage.setItem('asdos_builder_card_' + newCardId, JSON.stringify(courseModel));
+  } catch (e) {
+    console.warn('Penyimpanan lokal penuh:', e);
+  }
   window.LMS_DB.saveModuleCategories(categories);
+  let cloudOk = true;
   if (window.LMS_DB && window.LMS_DB.saveGlobalSettingToSupabase) {
-    window.LMS_DB.saveGlobalSettingToSupabase('builder_card_' + newCardId, courseModel);
+    cloudOk = await window.LMS_DB.saveGlobalSettingToSupabase('builder_card_' + newCardId, courseModel);
   }
 
   initStudioModuleSelector();
   triggerSaveSuccessAnimation();
-  showToast(`Modul baru "${title}" berhasil ditambahkan ke kurikulum LMS!`, true);
+  showToast(
+    cloudOk
+      ? `Modul baru "${title}" berhasil ditambahkan ke LMS & Supabase!`
+      : `Modul disimpan di lokal, namun gagal sinkron ke Supabase.`,
+    cloudOk
+  );
+}
+
+function duplicateAsNewModule() {
+  if (!courseModel) return;
+  currentEditingCardId = null;
+  courseModel = JSON.parse(JSON.stringify(courseModel));
+  courseModel.title = (courseModel.title || 'Modul') + ' (Salinan)';
+  const badgeEl = document.getElementById('editingModuleBadge');
+  if (badgeEl) badgeEl.style.display = 'none';
+  const sel = document.getElementById('selPresetTemplate');
+  if (sel) sel.value = 'custom';
+  renderEditor();
+  markUnsavedChanges();
+  showToast('Salinan modul siap diedit. Klik "Simpan ke Database LMS" untuk menerbitkan sebagai modul baru.');
 }
 
 // Helpers
 function extractYouTubeId(url) {
   if (!url) return '';
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
   return match ? match[1] : '';
 }
 
@@ -3937,16 +4279,32 @@ function showToast(msg, isSuccess = false) {
   toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   initStudioModuleSelector();
 
   // Periksa apakah ada editCardId dari URL param (misal: builder.html?editCardId=card-affiliate-ugc)
   const urlParams = new URLSearchParams(window.location.search);
   const editCardId = urlParams.get('editCardId');
   if (editCardId) {
-    loadModuleForEditing(editCardId);
+    await loadModuleForEditing(editCardId);
   } else {
     renderEditor();
+    markChangesSaved();
+  }
+
+  // Sinkronkan daftar modul terbaru dari Supabase Cloud di latar belakang
+  if (window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
+    try {
+      await window.LMS_DB.syncGlobalSettingsFromSupabase();
+      initStudioModuleSelector();
+      if (editCardId) {
+        const sel = document.getElementById('selPresetTemplate');
+        if (sel) sel.value = 'mod_' + editCardId;
+        if (!currentEditingCardId) {
+          await loadModuleForEditing(editCardId);
+        }
+      }
+    } catch (e) {}
   }
 });
 </script>

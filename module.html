@@ -116,6 +116,21 @@
       box-shadow: var(--shadow);
       margin-bottom: 20px;
       position: relative;
+      touch-action: pan-y;
+    }
+    .sim-mission-card.slide-next {
+      animation: cardSlideInNext .22s ease-out;
+    }
+    .sim-mission-card.slide-prev {
+      animation: cardSlideInPrev .22s ease-out;
+    }
+    @keyframes cardSlideInNext {
+      from { opacity: 0.45; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes cardSlideInPrev {
+      from { opacity: 0.45; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
     }
     @media (min-width: 540px) {
       .sim-mission-card {
@@ -169,11 +184,37 @@
       color: var(--brand-dark);
       font-weight: 850;
     }
-    .block-text p {
-      margin: 0;
+    .block-text-body {
       font-size: 14px;
-      color: var(--muted);
-      line-height: 1.55;
+      color: var(--ink);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .block-text-body p {
+      margin: 0 0 8px;
+    }
+    .block-text-body p:last-child {
+      margin-bottom: 0;
+    }
+    .block-text-body h3 {
+      margin: 10px 0 4px;
+      font-size: 15.5px;
+      color: var(--brand-dark);
+      font-weight: 850;
+    }
+    .block-text-body ul,
+    .block-text-body ol {
+      margin: 6px 0 8px;
+      padding-left: 20px;
+    }
+    .block-text-body li {
+      margin-bottom: 4px;
+    }
+    .block-text-body mark {
+      background: #FFF3BF;
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
 
     .block-steps {
@@ -192,19 +233,23 @@
     .steps-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     .step-item {
       display: flex;
       align-items: flex-start;
       gap: 10px;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
       font-size: 13.5px;
       color: var(--ink);
-      line-height: 1.45;
+      line-height: 1.48;
     }
     .step-num {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: var(--brand);
       color: #ffffff;
@@ -221,13 +266,18 @@
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid var(--line);
-      background: #000;
+      background: #FAF6EE;
+      text-align: center;
     }
     .block-image img {
-      width: 100%;
+      width: auto;
+      max-width: 100%;
+      max-height: 520px;
       height: auto;
+      margin: 0 auto;
       display: block;
-      object-fit: cover;
+      object-fit: contain;
+      cursor: zoom-in;
     }
     .image-caption {
       background: #FAF6EE;
@@ -237,6 +287,59 @@
       font-style: italic;
       border-top: 1px solid var(--line);
       text-align: center;
+    }
+
+    /* Image Tap-to-Zoom Lightbox */
+    .img-lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 18, 16, 0.88);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .img-lightbox-backdrop.open {
+      display: flex;
+    }
+    .img-lightbox-box {
+      max-width: 94vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .img-lightbox-box img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #ffffff;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+    }
+    .img-lightbox-caption {
+      color: #F5EFE6;
+      font-size: 13px;
+      text-align: center;
+      max-width: 520px;
+    }
+    .img-lightbox-close {
+      position: absolute;
+      top: -12px;
+      right: -12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      background: #2A2420;
+      color: #ffffff;
+      font-weight: 850;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
     }
 
     .prompt-box {
@@ -392,41 +495,45 @@
 
     .block-video {
       position: relative;
-      padding-bottom: 56.25%;
-      height: 0;
+      width: 100%;
+      aspect-ratio: 16 / 9;
       overflow: hidden;
       border-radius: 14px;
       border: 1.5px solid var(--line);
       margin-bottom: 16px;
       background: #000;
     }
+    .block-video.ratio-vertical {
+      max-width: 340px;
+      margin: 0 auto 16px;
+      aspect-ratio: 9 / 16;
+    }
     .block-video iframe {
       position: absolute;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: 0;
     }
 
     .block-callout {
-      background: #E6F4E4;
-      border: 1.5px solid #7DBB8A;
+      background: #EFF6FF;
+      border: 1.5px solid #BFDBFE;
       border-radius: 14px;
       padding: 16px;
       margin-bottom: 16px;
     }
     .block-callout h4 {
       margin: 0 0 6px;
-      font-size: 15px;
-      color: #226139;
+      font-size: 14.5px;
+      color: #1E40AF;
       font-weight: 850;
     }
     .block-callout p {
       margin: 0;
       font-size: 13.5px;
-      color: #2D5A3A;
-      line-height: 1.5;
+      color: #1E3A8A;
+      line-height: 1.55;
     }
 
     .block-button-wrap {
@@ -655,6 +762,17 @@
         </a>
       </div>
     </div>
+
+    <!-- Image Lightbox Modal -->
+    <div class="img-lightbox-backdrop" id="imgLightbox" onclick="closeImageLightbox(event)">
+      <div class="img-lightbox-box">
+        <button type="button" class="img-lightbox-close" onclick="closeImageLightbox()" aria-label="Tutup gambar">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <img id="imgLightboxTarget" src="" alt="Pratinjau gambar">
+        <div id="imgLightboxCaption" class="img-lightbox-caption"></div>
+      </div>
+    </div>
   </div>
 
   <div id="moduleToast" class="lms-toast" role="status"></div>
@@ -669,6 +787,8 @@
     const CARD_ID = urlParams.get('id') || '';
     let currentCardIndex = 0;
     let courseModel = null;
+    let userHasNavigated = false;
+    let lastRenderDirection = null;
 
     if (!CARD_ID) {
       window.location.replace('dashboard.html');
@@ -680,8 +800,82 @@
 
     function extractYouTubeId(url) {
       if (!url) return '';
-      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
+      const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|live\/|embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
       return match ? match[1] : '';
+    }
+
+    function isVerticalVideoBlock(b) {
+      if (!b) return false;
+      if (b.aspectRatio === '9:16') return true;
+      if (b.aspectRatio === '16:9') return false;
+      return /youtube\.com\/shorts\//i.test(b.videoUrl || '');
+    }
+
+    function sanitizeRichHtml(rawHtml) {
+      const html = (rawHtml || '').trim();
+      if (!html) return '';
+      if (!/[<>]/.test(html)) {
+        return escapeHtml(html).replace(/\n/g, '<br>');
+      }
+      const allowedTags = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'H3', 'H4', 'UL', 'OL', 'LI', 'P', 'BR', 'DIV', 'SPAN', 'MARK']);
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+
+      function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          return document.createTextNode(node.textContent || '');
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+          return document.createDocumentFragment();
+        }
+        const tag = node.tagName.toUpperCase();
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+          return document.createDocumentFragment();
+        }
+        if (!allowedTags.has(tag)) {
+          const frag = document.createDocumentFragment();
+          Array.from(node.childNodes).forEach(ch => frag.appendChild(cleanNode(ch)));
+          return frag;
+        }
+        const el = document.createElement(tag.toLowerCase());
+        const bg = node.style ? node.style.backgroundColor : '';
+        const fg = node.style ? node.style.color : '';
+        if (bg && !/url\(|expression/i.test(bg) && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+          el.style.backgroundColor = bg;
+          el.style.padding = '1px 4px';
+          el.style.borderRadius = '4px';
+        }
+        if (fg && !/url\(|expression/i.test(fg)) {
+          el.style.color = fg;
+        }
+        Array.from(node.childNodes).forEach(ch => el.appendChild(cleanNode(ch)));
+        return el;
+      }
+
+      const out = document.createElement('div');
+      Array.from(tpl.content.childNodes).forEach(ch => out.appendChild(cleanNode(ch)));
+      return out.innerHTML;
+    }
+
+    function openImageLightbox(src, caption) {
+      const box = document.getElementById('imgLightbox');
+      const img = document.getElementById('imgLightboxTarget');
+      const cap = document.getElementById('imgLightboxCaption');
+      if (!box || !img) return;
+      img.src = src;
+      if (cap) {
+        cap.textContent = caption || '';
+        cap.style.display = caption ? 'block' : 'none';
+      }
+      box.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeImageLightbox(e) {
+      if (e && e.target && e.target.id !== 'imgLightbox') return;
+      const box = document.getElementById('imgLightbox');
+      if (box) box.classList.remove('open');
+      document.body.style.overflow = '';
     }
 
     function normalizeActionUrl(rawUrl) {
@@ -838,8 +1032,8 @@
       if (b.type === 'text') {
         return `
           <div class="block-text">
-            <h3>${escapeHtml(b.heading || '')}</h3>
-            <p>${escapeHtml(b.body || '')}</p>
+            ${b.heading ? `<h3>${escapeHtml(b.heading)}</h3>` : ''}
+            <div class="block-text-body">${sanitizeRichHtml(b.body || '')}</div>
           </div>
         `;
       }
@@ -860,10 +1054,12 @@
         `;
       }
       if (b.type === 'image') {
+        const imgSrc = b.imgUrl || b.imageUrl || 'banner-2.jpg';
+        const captionText = b.caption || '';
         return `
           <div class="block-image">
-            <img src="${escapeHtml(b.imageUrl || 'banner-2.jpg')}" alt="${escapeHtml(b.caption || 'Gambar Penjelas')}" loading="lazy">
-            ${b.caption ? `<div class="image-caption">${escapeHtml(b.caption)}</div>` : ''}
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(captionText || 'Gambar Penjelas')}" loading="lazy" onclick="openImageLightbox(this.src, this.getAttribute('data-caption') || '')" data-caption="${escapeHtml(captionText)}">
+            ${captionText ? `<div class="image-caption">${escapeHtml(captionText)}</div>` : ''}
           </div>
         `;
       }
@@ -917,8 +1113,9 @@
       if (b.type === 'video') {
         const yId = extractYouTubeId(b.videoUrl || '');
         const embedSrc = yId ? `https://www.youtube-nocookie.com/embed/${yId}?rel=0&playsinline=1` : b.videoUrl;
+        const ratioClass = isVerticalVideoBlock(b) ? ' ratio-vertical' : '';
         return `
-          <div class="block-video">
+          <div class="block-video${ratioClass}">
             <iframe src="${escapeHtml(embedSrc)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
         `;
@@ -927,7 +1124,7 @@
         return `
           <div class="block-callout">
             <h4>${escapeHtml(b.title || 'Catatan Penting:')}</h4>
-            <p>${escapeHtml(b.body || '')}</p>
+            <p>${escapeHtml(b.body || '').replace(/\n/g, '<br>')}</p>
           </div>
         `;
       }
@@ -971,9 +1168,11 @@
       // Update Card Body
       const area = document.getElementById('cardContainerArea');
       const blocksHtml = (card.blocks || []).map(b => renderBlock(b)).join('');
+      const animClass = lastRenderDirection === 'next' ? ' slide-next' : (lastRenderDirection === 'prev' ? ' slide-prev' : '');
+      lastRenderDirection = null;
 
       area.innerHTML = `
-        <article class="sim-mission-card">
+        <article class="sim-mission-card${animClass}">
           <span class="card-step-badge ${badgeClass}">${escapeHtml(card.stepBadge || 'Langkah ' + stepNum)}</span>
           <h1 class="card-head-title">${escapeHtml(card.title || '')}</h1>
           <p class="card-head-desc">${escapeHtml(card.desc || '')}</p>
@@ -988,6 +1187,10 @@
               <span>${escapeHtml(card.helpBtnText || 'Punya kendala? Buka pusat bantuan')}</span>
             </button>
           ` : ''}
+
+          <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px;opacity:0.78">
+            Geser kartu ke kiri/kanan atau tekan tombol di bawah untuk berpindah langkah
+          </div>
         </article>
       `;
 
@@ -1022,6 +1225,8 @@
     // Navigation Controls
     function navPrevCard() {
       if (currentCardIndex > 0) {
+        userHasNavigated = true;
+        lastRenderDirection = 'prev';
         currentCardIndex--;
         renderActiveCard();
       }
@@ -1030,15 +1235,60 @@
     function navNextCard() {
       if (!courseModel || !courseModel.cards) return;
       if (currentCardIndex < courseModel.cards.length - 1) {
+        userHasNavigated = true;
+        lastRenderDirection = 'next';
         currentCardIndex++;
         renderActiveCard();
       } else {
         // Finished last card
+        const curStudent = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+        if (window.LMS_DB && window.LMS_DB.saveStudentProgress) {
+          window.LMS_DB.saveStudentProgress(curStudent ? curStudent.email : '', CARD_ID, {
+            cardIndex: currentCardIndex,
+            totalCards: courseModel.cards.length,
+            completed: true
+          });
+        }
         if (window.showToast) window.showToast('Selamat! Anda telah menuntaskan modul ini.');
         setTimeout(() => {
           window.location.href = 'dashboard.html';
         }, 600);
       }
+    }
+
+    // Touch Swipe Navigation on Card Container
+    function initCardSwipeGesture() {
+      const area = document.getElementById('cardContainerArea');
+      if (!area) return;
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      area.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const target = e.target;
+        if (target && target.closest && target.closest('iframe, button, a, input, textarea, select, .prompt-content')) {
+          tracking = false;
+          return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
+      }, { passive: true });
+
+      area.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+        tracking = false;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          if (dx < 0 && courseModel && currentCardIndex < courseModel.cards.length - 1) {
+            navNextCard();
+          } else if (dx > 0 && currentCardIndex > 0) {
+            navPrevCard();
+          }
+        }
+      }, { passive: true });
     }
 
     // Help Center Drawer
@@ -1190,23 +1440,52 @@
         courseModel = generateStarterModel(card);
       }
 
+      // Restore posisi kartu terakhir dari progress lokal
+      const localProg = window.LMS_DB && window.LMS_DB.getStudentProgress
+        ? window.LMS_DB.getStudentProgress(currentStudent ? currentStudent.email : '', CARD_ID)
+        : null;
+      if (localProg && Number.isFinite(localProg.cardIndex)) {
+        const clamped = Math.max(0, Math.min(courseModel.cards.length - 1, localProg.cardIndex));
+        currentCardIndex = clamped;
+      }
+
       if (courseModel && courseModel.title) {
         document.title = `${courseModel.title} - Asdos Digital Academy`;
       }
 
       // Render pertama kali (instan)
       renderActiveCard();
+      initCardSwipeGesture();
 
-      // 3. Asynchronous Pull dari Supabase Cloud
+      // 3. Asynchronous Pull dari Supabase Cloud (Konten Modul + Progress Siswa)
       if (window.LMS_DB && window.LMS_DB.getGlobalSettingFromSupabase) {
         try {
-          const cloudData = await window.LMS_DB.getGlobalSettingFromSupabase('builder_card_' + CARD_ID);
+          const [cloudData, remoteProg] = await Promise.all([
+            window.LMS_DB.getGlobalSettingFromSupabase('builder_card_' + CARD_ID),
+            (currentStudent && currentStudent.email && window.LMS_DB.fetchStudentProgressFromSupabase)
+              ? window.LMS_DB.fetchStudentProgressFromSupabase(currentStudent.email, CARD_ID)
+              : Promise.resolve(null)
+          ]);
+
+          let shouldRerender = false;
           if (cloudData && Array.isArray(cloudData.cards) && cloudData.cards.length > 0) {
             courseModel = cloudData;
             localStorage.setItem('asdos_builder_card_' + CARD_ID, JSON.stringify(cloudData));
             if (courseModel.title) {
               document.title = `${courseModel.title} - Asdos Digital Academy`;
             }
+            shouldRerender = true;
+          }
+
+          if (!userHasNavigated && remoteProg && Number.isFinite(remoteProg.cardIndex)) {
+            const targetIdx = Math.max(0, Math.min(courseModel.cards.length - 1, remoteProg.cardIndex));
+            if (targetIdx !== currentCardIndex) {
+              currentCardIndex = targetIdx;
+              shouldRerender = true;
+            }
+          }
+
+          if (shouldRerender) {
             renderActiveCard();
           }
         } catch(e) {

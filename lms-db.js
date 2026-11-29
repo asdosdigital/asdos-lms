@@ -1829,7 +1829,7 @@
     if (!cfg || !cfg.url || !cfg.anonKey || !key) return false;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      fetch(`${cleanUrl}/rest/v1/lms_global_settings?on_conflict=key`, {
+      const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?on_conflict=key`, {
         method: 'POST',
         headers: {
           'apikey': cfg.anonKey,
@@ -1842,10 +1842,118 @@
           value: value,
           updated_at: new Date().toISOString()
         })
-      }).catch(() => {});
-      return true;
+      });
+      return resp.ok;
     } catch(e) {
       return false;
+    }
+  }
+
+  async function getGlobalSettingFromSupabase(key) {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey || !key) return null;
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?key=eq.${encodeURIComponent(key)}&select=value,updated_at&limit=1`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) return null;
+      const rows = await resp.json();
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].value !== undefined) {
+        return rows[0].value;
+      }
+      return null;
+    } catch(e) {
+      return null;
+    }
+  }
+
+  function getStudentProgress(email, cardId) {
+    if (!cardId) return null;
+    try {
+      const raw = localStorage.getItem('asdos_module_progress_' + cardId);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch(e) {
+      return null;
+    }
+  }
+
+  function saveStudentProgress(email, cardId, state) {
+    if (!cardId || !state || typeof state !== 'object') return false;
+    const prev = getStudentProgress(email, cardId);
+    const wasCompleted = (prev && prev.completed) || localStorage.getItem('asdos_module_completed_' + cardId) === 'true';
+    const nextState = {
+      cardIndex: Number.isFinite(state.cardIndex) ? state.cardIndex : 0,
+      totalCards: Number.isFinite(state.totalCards) ? state.totalCards : 1,
+      completed: Boolean(state.completed || wasCompleted),
+      updatedAt: new Date().toISOString()
+    };
+
+    try {
+      localStorage.setItem('asdos_module_progress_' + cardId, JSON.stringify(nextState));
+      if (nextState.completed) {
+        localStorage.setItem('asdos_module_completed_' + cardId, 'true');
+      }
+    } catch(e) {}
+
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cfg = getSupabaseConfig();
+    if (cleanEmail && cfg && cfg.url && cfg.anonKey) {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      fetch(`${cleanUrl}/rest/v1/student_progress?on_conflict=student_email,course_id`, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify({
+          student_email: cleanEmail,
+          course_id: cardId,
+          progress_state: nextState,
+          last_active: nextState.updatedAt
+        })
+      }).catch(() => {});
+    }
+    return true;
+  }
+
+  async function fetchStudentProgressFromSupabase(email, cardId) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cfg = getSupabaseConfig();
+    if (!cleanEmail || !cardId || !cfg || !cfg.url || !cfg.anonKey) return null;
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(
+        `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&course_id=eq.${encodeURIComponent(cardId)}&select=progress_state,last_active&limit=1`,
+        {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        }
+      );
+      if (!resp.ok) return null;
+      const rows = await resp.json();
+      if (Array.isArray(rows) && rows.length > 0 && rows[0].progress_state) {
+        const remoteState = rows[0].progress_state;
+        try {
+          localStorage.setItem('asdos_module_progress_' + cardId, JSON.stringify(remoteState));
+          if (remoteState.completed) {
+            localStorage.setItem('asdos_module_completed_' + cardId, 'true');
+          }
+        } catch(e) {}
+        return remoteState;
+      }
+      return null;
+    } catch(e) {
+      return null;
     }
   }
 
@@ -2335,7 +2443,11 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
     saveActivationConfig,
     registerStudentWithActivationCode,
     saveGlobalSettingToSupabase,
+    getGlobalSettingFromSupabase,
     syncGlobalSettingsFromSupabase,
+    saveStudentProgress,
+    getStudentProgress,
+    fetchStudentProgressFromSupabase,
     pushAllSettingsToSupabase,
     testSupabaseConnection,
     syncAllLocalWhitelistToSupabase,
