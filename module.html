@@ -429,6 +429,37 @@
       line-height: 1.5;
     }
 
+    .block-button-wrap {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .btn-course-link {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    .btn-course-link:active { transform: translateY(2px); }
+    .btn-course-link.variant-primary { background: var(--go); color: #ffffff; box-shadow: 0 4px 0 var(--go-dark); }
+    .btn-course-link.variant-brand { background: var(--brand); color: #ffffff; box-shadow: 0 4px 0 var(--brand-dark); }
+    .btn-course-link.variant-amber { background: #D97706; color: #ffffff; box-shadow: 0 4px 0 #92400E; }
+    .btn-course-link.variant-outline { background: #ffffff; color: var(--brand-dark); border: 1.5px solid var(--line); box-shadow: 0 3px 0 #E0D3C0; }
+    .btn-course-link.is-disabled { opacity: 0.55; pointer-events: none; }
+    .btn-course-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
     .btn-help-inline {
       width: 100%;
       padding: 12px;
@@ -651,6 +682,16 @@
       if (!url) return '';
       const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
       return match ? match[1] : '';
+    }
+
+    function normalizeActionUrl(rawUrl) {
+      const val = (rawUrl || '').trim();
+      if (!val) return '';
+      if (/^(javascript|data|vbscript):/i.test(val)) return '';
+      if (/^https?:\/\//i.test(val) || val.startsWith('/') || val.startsWith('#')) {
+        return val;
+      }
+      return 'https://' + val;
     }
 
     // Template Fallback Generator
@@ -887,6 +928,22 @@
           <div class="block-callout">
             <h4>${escapeHtml(b.title || 'Catatan Penting:')}</h4>
             <p>${escapeHtml(b.body || '')}</p>
+          </div>
+        `;
+      }
+      if (b.type === 'button') {
+        const href = normalizeActionUrl(b.url);
+        const label = escapeHtml(b.label || 'Buka Link');
+        const variant = ['primary', 'brand', 'amber', 'outline'].includes(b.variant) ? b.variant : 'primary';
+        const targetAttr = (b.openNewTab !== false && href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+        const disabledClass = href ? '' : ' is-disabled';
+        return `
+          <div class="block-button-wrap">
+            <a href="${escapeHtml(href || '#')}" class="btn-course-link variant-${variant}${disabledClass}"${targetAttr}${href ? '' : ' onclick="return false;"'}>
+              <span>${label}</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none" style="flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+            ${b.note ? `<div class="btn-course-note">${escapeHtml(b.note)}</div>` : ''}
           </div>
         `;
       }

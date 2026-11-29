@@ -568,6 +568,7 @@
     .btb-image { background: #FDF2F8; color: #9D174D; border: 1px solid #FBCFE8; }
     .btb-steps { background: #E0F2FE; color: #075985; border: 1px solid #7DD3FC; }
     .btb-callout { background: #EFF6FF; color: #1D4ED8; border: 1px solid #93C5FD; }
+    .btb-button { background: #ECFDF5; color: #047857; border: 1px solid #6EE7B7; }
 
     .block-actions {
       display: flex;
@@ -883,6 +884,38 @@
       font-size: 12.5px;
       color: #1E3A8A;
       line-height: 1.5;
+    }
+
+    /* Action Button Link on Phone */
+    .sim-button-wrap {
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .sim-link-btn {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .15s ease;
+    }
+    .sim-link-btn:active { transform: translateY(2px); }
+    .sim-link-btn.variant-primary { background: var(--go); color: #ffffff; box-shadow: 0 4px 0 var(--go-dark); }
+    .sim-link-btn.variant-brand { background: var(--brand); color: #ffffff; box-shadow: 0 4px 0 var(--brand-dark); }
+    .sim-link-btn.variant-amber { background: #D97706; color: #ffffff; box-shadow: 0 4px 0 #92400E; }
+    .sim-link-btn.variant-outline { background: #ffffff; color: var(--brand-dark); border: 1.5px solid var(--line); box-shadow: 0 3px 0 #E0D3C0; }
+    .sim-link-btn.is-disabled { opacity: 0.55; pointer-events: none; }
+    .sim-link-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
     }
 
     /* Inline Help Button on Phone (Ala Day 1-7) */
@@ -1493,6 +1526,10 @@ function renderEditor() {
         <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span>+ Kotak Tips / Info</span>
       </button>
+      <button type="button" class="btn-add-block" onclick="addBlockToCard('button')">
+        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span>+ Tombol Link</span>
+      </button>
     </div>
   `;
 
@@ -1697,6 +1734,40 @@ function renderBlockEditorItem(b, bIdx) {
         <label>Isi Catatan:</label>
         <textarea rows="2" oninput="updateBlockProp(${bIdx}, 'body', this.value)">${escapeHtml(b.body || '')}</textarea>
       </div>
+    `;
+  } else if (b.type === 'button') {
+    badgeLabel = 'Tombol Link';
+    badgeClass = 'btb-button';
+    const selectedVariant = b.variant || 'primary';
+    const openNewTab = b.openNewTab !== false;
+    innerForm = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+        <div class="form-group" style="margin-bottom:0">
+          <label>Teks Tombol:</label>
+          <input type="text" value="${escapeHtml(b.label || '')}" placeholder="misal: Buka Muse.ai" oninput="updateBlockProp(${bIdx}, 'label', this.value)">
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label>Warna Tombol:</label>
+          <select onchange="updateBlockProp(${bIdx}, 'variant', this.value)">
+            <option value="primary" ${selectedVariant === 'primary' ? 'selected' : ''}>Hijau Utama</option>
+            <option value="brand" ${selectedVariant === 'brand' ? 'selected' : ''}>Biru Teal</option>
+            <option value="amber" ${selectedVariant === 'amber' ? 'selected' : ''}>Oranye Emas</option>
+            <option value="outline" ${selectedVariant === 'outline' ? 'selected' : ''}>Putih Outline</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label>URL / Link Tujuan:</label>
+        <input type="text" value="${escapeHtml(b.url || '')}" placeholder="https://muse.ai" oninput="updateBlockProp(${bIdx}, 'url', this.value)">
+      </div>
+      <div class="form-group" style="margin-bottom:8px">
+        <label>Keterangan Bawah Tombol (Opsional):</label>
+        <input type="text" value="${escapeHtml(b.note || '')}" placeholder="misal: Klik untuk langsung membuka tools AI" oninput="updateBlockProp(${bIdx}, 'note', this.value)">
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:750;color:var(--muted);cursor:pointer;margin:0">
+        <input type="checkbox" ${openNewTab ? 'checked' : ''} onchange="updateBlockProp(${bIdx}, 'openNewTab', this.checked)" style="width:auto;margin:0">
+        <span>Buka link di tab baru</span>
+      </label>
     `;
   }
 
@@ -2137,6 +2208,8 @@ function renderLivePreview() {
           <div class="sim-callout-text">${escapeHtml(b.body || '').replace(/\n/g, '<br>')}</div>
         </div>
       `;
+    } else if (b.type === 'button') {
+      blocksHtml += renderButtonBlockHtml(b, true);
     }
   });
   container.innerHTML = blocksHtml;
@@ -2414,6 +2487,8 @@ function addBlockToCard(type) {
     card.blocks.push({ id, type, videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
   } else if (type === 'callout') {
     card.blocks.push({ id, type, title: 'Tips Menarik:', body: 'Eksperimen dengan menambahkan kata pencahayaan dramatis.' });
+  } else if (type === 'button') {
+    card.blocks.push({ id, type, label: 'Buka Muse.ai', url: 'https://muse.ai', variant: 'primary', note: '', openNewTab: true });
   }
 
   renderEditor();
@@ -3203,6 +3278,34 @@ function generateStandaloneHtmlString() {
     }
     .quiz-opt-btn.correct { background: #E8F5E9 !important; border-color: #81C784 !important; color: #1B5E20 !important; }
     .quiz-opt-btn.wrong { background: #FFEBEE !important; border-color: #E57373 !important; color: #B71C1C !important; }
+    .block-button-wrap {
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .btn-course-link {
+      display: inline-flex;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-course-link.variant-primary { background: var(--go); color: #ffffff; box-shadow: 0 4px 0 var(--go-dark); }
+    .btn-course-link.variant-brand { background: var(--brand); color: #ffffff; box-shadow: 0 4px 0 var(--brand-dark); }
+    .btn-course-link.variant-amber { background: #D97706; color: #ffffff; box-shadow: 0 4px 0 #92400E; }
+    .btn-course-link.variant-outline { background: #ffffff; color: var(--brand-dark); border: 1.5px solid var(--line); box-shadow: 0 3px 0 #E0D3C0; }
+    .btn-course-link.is-disabled { opacity: 0.55; pointer-events: none; }
+    .btn-course-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
     
     .btn-help-inline {
       width: 100%;
@@ -3406,6 +3509,8 @@ function generateStandaloneHtmlString() {
                   <div style="font-size:13.5px;color:#1E3A8A;line-height:1.6">${escapeHtml(b.body || '').replace(/\n/g, '<br>')}</div>
                 </div>
               `;
+            } else if (b.type === 'button') {
+              return renderButtonBlockHtml(b, false);
             }
             return '';
           }).join('')}
@@ -3725,6 +3830,38 @@ function extractYouTubeId(url) {
 
 function escapeHtml(str) {
   return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function normalizeActionUrl(rawUrl) {
+  const val = (rawUrl || '').trim();
+  if (!val) return '';
+  if (/^(javascript|data|vbscript):/i.test(val)) return '';
+  if (/^https?:\/\//i.test(val) || val.startsWith('/') || val.startsWith('#')) {
+    return val;
+  }
+  return 'https://' + val;
+}
+
+function renderButtonBlockHtml(b, isSim) {
+  const href = normalizeActionUrl(b.url);
+  const label = escapeHtml(b.label || 'Buka Link');
+  const variant = ['primary', 'brand', 'amber', 'outline'].includes(b.variant) ? b.variant : 'primary';
+  const wrapClass = isSim ? 'sim-button-wrap' : 'block-button-wrap';
+  const btnClass = isSim ? 'sim-link-btn' : 'btn-course-link';
+  const noteClass = isSim ? 'sim-link-note' : 'btn-course-note';
+  const targetAttr = (b.openNewTab !== false && href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+  const disabledClass = href ? '' : ' is-disabled';
+  const iconSvg = `<svg viewBox="0 0 24 24" width="${isSim ? 14 : 15}" height="${isSim ? 14 : 15}" stroke="currentColor" stroke-width="2.5" fill="none" style="flex-shrink:0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+
+  return `
+    <div class="${wrapClass}">
+      <a href="${escapeHtml(href || '#')}" class="${btnClass} variant-${variant}${disabledClass}"${targetAttr}${href ? '' : ' onclick="return false;"'}>
+        <span>${label}</span>
+        ${iconSvg}
+      </a>
+      ${b.note ? `<div class="${noteClass}">${escapeHtml(b.note)}</div>` : (!href && isSim ? `<div class="${noteClass}">Isi URL tujuan untuk mengaktifkan tombol</div>` : '')}
+    </div>
+  `;
 }
 
 async function handleThumbnailUpload(event, inputId, previewId) {
