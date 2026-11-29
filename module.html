@@ -346,14 +346,22 @@
       background: #FFFBE8;
       border: 1.5px solid #F0DA8A;
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin: 0 0 16px;
+      color: var(--ink);
+      font-family: inherit;
+      white-space: normal;
+      line-height: normal;
     }
     .prompt-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 850;
+      color: #7A4B00;
+      margin-bottom: 6px;
+      gap: 8px;
     }
     .prompt-tool-badge {
       font-size: 11px;
@@ -368,8 +376,8 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
       background: #ffffff;
-      padding: 12px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
       border: 1px solid #EADB9C;
       white-space: pre-wrap;
       word-break: break-word;
@@ -378,9 +386,10 @@
     }
     .prompt-note {
       font-size: 12px;
-      color: #8C6D23;
-      margin-top: 6px;
-      font-style: italic;
+      color: #7A4B00;
+      margin-top: 8px;
+      line-height: 1.45;
+      font-style: normal;
     }
     .btn-copy-prompt {
       width: 100%;
@@ -389,14 +398,15 @@
       border: 0;
       border-radius: 10px;
       padding: 10px 14px;
-      margin-top: 10px;
-      font-size: 13px;
+      margin-top: 8px;
+      font-size: 13.5px;
       font-weight: 850;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      box-shadow: none;
       transition: background .2s ease;
     }
     .btn-copy-prompt:hover {
@@ -1069,17 +1079,19 @@
         `;
       }
       if (b.type === 'prompt') {
+        const pId = escapeHtml(b.id || ('p_' + Math.random().toString(36).substr(2, 6)));
         return `
           <div class="prompt-box">
             <div class="prompt-head">
-              <span class="prompt-tool-badge">${escapeHtml(b.tool || 'Prompt AI')}</span>
+              <span>RUMUS PROMPT (${escapeHtml(b.tool || 'AI Tool')})</span>
+              <span style="opacity:0.75">1-Klik Salin</span>
             </div>
-            <div class="prompt-content" id="promptText_${b.id}">${escapeHtml(b.formula || '')}</div>
-            ${b.note ? `<div class="prompt-note">${escapeHtml(b.note)}</div>` : ''}
-            <button type="button" class="btn-copy-prompt" onclick="copyPrompt('${escapeHtml(b.id)}')">
+            <div class="prompt-content" id="promptText_${pId}">${escapeHtml(b.formula || '')}</div>
+            <button type="button" class="btn-copy-prompt" onclick="copyPrompt('${pId}')">
               <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span>Salin Prompt</span>
+              <span>Salin Prompt Praktik</span>
             </button>
+            ${b.note ? `<div class="prompt-note"><b>Tips:</b> ${escapeHtml(b.note)}</div>` : ''}
           </div>
         `;
       }
