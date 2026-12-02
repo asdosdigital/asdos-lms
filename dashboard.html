@@ -1030,6 +1030,181 @@
       font-weight: 800;
       letter-spacing: 0.2px;
     }
+
+    /* =====================================================================
+       BRANDED ASDOS LOADING STAGE (STUDIO PULSE & SPARKLE RING)
+       ===================================================================== */
+    .asdos-loader-stage {
+      min-height: calc(100vh - 180px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0 32px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .asdos-loader-stage.is-leaving {
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+    }
+    .asdos-loader-card {
+      width: 100%;
+      max-width: 400px;
+      background: #FFFFFF;
+      border: 2px solid var(--line);
+      border-radius: 24px;
+      padding: 34px 24px 30px;
+      box-shadow: 0 14px 38px rgba(80, 55, 30, 0.08);
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .asdos-loader-orbit {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+    }
+    .asdos-loader-glow {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(31, 107, 122, 0.22) 0%, rgba(46, 125, 79, 0.14) 55%, rgba(255, 249, 240, 0) 75%);
+      animation: asdosPulseGlow 2.2s ease-in-out infinite;
+    }
+    .asdos-loader-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: conic-gradient(from 0deg, rgba(31, 107, 122, 0.12) 0deg, var(--brand) 120deg, var(--go) 240deg, #38BDF8 300deg, rgba(31, 107, 122, 0.12) 360deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      animation: asdosSpinRing 1.5s linear infinite;
+    }
+    .asdos-loader-sparkle {
+      position: absolute;
+      color: var(--go);
+      opacity: 0;
+      animation: asdosSparklePop 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .asdos-loader-sparkle.s1 {
+      top: 4px;
+      right: 4px;
+      animation-delay: 0s;
+    }
+    .asdos-loader-sparkle.s2 {
+      bottom: 8px;
+      left: 4px;
+      color: var(--brand);
+      animation-delay: 1.2s;
+    }
+    .asdos-loader-badge {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFF9F0 100%);
+      border: 1.5px solid #EADCCB;
+      box-shadow: 0 8px 20px rgba(31, 107, 122, 0.12);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      animation: asdosFloatLogo 2.4s ease-in-out infinite;
+    }
+    .asdos-loader-badge::after {
+      content: "";
+      position: absolute;
+      top: -20%;
+      left: -120%;
+      width: 65%;
+      height: 140%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 100%);
+      transform: rotate(22deg);
+      animation: asdosShimmerSweep 2.4s ease-in-out infinite;
+    }
+    .asdos-loader-logo {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      display: block;
+      position: relative;
+      z-index: 1;
+    }
+    .asdos-loader-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FAF3E8;
+      border: 1px solid var(--line);
+      color: var(--brand-dark);
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.7px;
+      margin-bottom: 10px;
+    }
+    .asdos-loader-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 850;
+      color: var(--ink);
+      letter-spacing: -0.25px;
+      line-height: 1.35;
+    }
+    .asdos-loader-sub {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      min-height: 20px;
+    }
+    .asdos-loader-bar {
+      width: 100%;
+      height: 8px;
+      background: #EFE4D4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .asdos-loader-fill {
+      width: 28%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand) 0%, var(--go) 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes asdosSpinRing {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes asdosFloatLogo {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    @keyframes asdosPulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    @keyframes asdosShimmerSweep {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+    @keyframes asdosSparklePop {
+      0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0; }
+      45% { transform: scale(1.08) rotate(12deg); opacity: 1; }
+      80% { transform: scale(0.75) rotate(24deg); opacity: 0.25; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .asdos-loader-ring,
+      .asdos-loader-badge,
+      .asdos-loader-badge::after,
+      .asdos-loader-glow,
+      .asdos-loader-sparkle {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1047,7 +1222,29 @@
 </header>
 
 <main class="wrap" id="dashboardMainArea">
-  <!-- Konten Portal Dirender Dinamis di Sini -->
+  <div class="asdos-loader-stage" id="asdosLoadingStage" role="status" aria-live="polite" aria-label="Memuat Ruang Belajar">
+    <div class="asdos-loader-card">
+      <div class="asdos-loader-orbit">
+        <div class="asdos-loader-glow"></div>
+        <div class="asdos-loader-ring"></div>
+        <svg class="asdos-loader-sparkle s1" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/>
+        </svg>
+        <svg class="asdos-loader-sparkle s2" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.3 9.7L22 12L14.3 14.3L12 22L9.7 14.3L2 12L9.7 9.7L12 2Z"/>
+        </svg>
+        <div class="asdos-loader-badge">
+          <img src="asdos-square.png" alt="Asdos Digital Academy" class="asdos-loader-logo" width="52" height="52">
+        </div>
+      </div>
+      <span class="asdos-loader-pill">ASDOS DIGITAL ACADEMY</span>
+      <h2 class="asdos-loader-title" id="asdosLoaderTitle">Sebentar, Asdos lagi siap-siap...</h2>
+      <p class="asdos-loader-sub" id="asdosLoaderSub">Lagi ngecek akses perangkat kamu dulu ya</p>
+      <div class="asdos-loader-bar" aria-hidden="true">
+        <div class="asdos-loader-fill" id="asdosLoaderFill"></div>
+      </div>
+    </div>
+  </div>
 </main>
 
 <!-- FLOATING BOTTOM NAVIGATION (UNIVERSAL DOCK) -->
@@ -1161,6 +1358,7 @@ const KEY_LEARN_COLLAPSED = 'asdos_learn_collapsed_cats_v1';
 let currentTabIndex = 0;
 let tabScrollPositions = { 0: null, 1: null, 2: null };
 let isMobileProfileExpanded = false;
+let isDashboardBootstrapping = true;
 let isSwipeHintDismissed = false;
 try { isSwipeHintDismissed = localStorage.getItem(KEY_SWIPE_HINT_DISMISSED) === '1'; } catch(e){}
 
@@ -1442,6 +1640,7 @@ function renderAsdosCompactCard(item) {
 }
 
 function renderDashboard() {
+  if (isDashboardBootstrapping) return;
   const main = document.getElementById('dashboardMainArea');
   const userNav = document.getElementById('topUserNav');
   const bottomNav = document.getElementById('mobileBottomNav');
@@ -3027,20 +3226,45 @@ window.addEventListener('click', (e) => {
   }
 });
 
+function updateAsdosLoader(percent, title, sub) {
+  const fill = document.getElementById('asdosLoaderFill');
+  const titleEl = document.getElementById('asdosLoaderTitle');
+  const subEl = document.getElementById('asdosLoaderSub');
+  if (fill && typeof percent === 'number') {
+    fill.style.width = Math.max(10, Math.min(100, percent)) + '%';
+  }
+  if (titleEl && title) titleEl.textContent = title;
+  if (subEl && sub) subEl.textContent = sub;
+}
+
+function runWithTimeout(promise, timeoutMs, fallbackVal) {
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallbackVal),
+    new Promise(resolve => setTimeout(() => resolve(fallbackVal), Math.max(250, timeoutMs)))
+  ]);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  const bootStartedAt = Date.now();
+  const MIN_LOADER_MS = 350;
+  const MAX_NETWORK_MS = 4500;
+  let kickedToastMsg = '';
+
   // 1. Silent auto-login via Trusted Device token di Supabase
+  updateAsdosLoader(32, 'Sebentar, Asdos lagi siap-siap...', 'Lagi ngecek akses perangkat kamu dulu ya');
   if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
-    const sessionRes = await window.LMS_DB.checkTrustedDeviceSession();
-    if (sessionRes && sessionRes.kicked) {
-      window.showToast(sessionRes.message);
+    const sessionRes = await runWithTimeout(window.LMS_DB.checkTrustedDeviceSession(), MAX_NETWORK_MS, null);
+    if (sessionRes && sessionRes.kicked && sessionRes.message) {
+      kickedToastMsg = sessionRes.message;
     }
   }
 
-  // 2. Sinkronkan Pengaturan Global & Whitelist dari Supabase Cloud
-  if (window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
-    try {
-      await window.LMS_DB.syncGlobalSettingsFromSupabase();
-    } catch(e){}
+  // 2. Sinkronkan Pengaturan Global & Whitelist dari Supabase Cloud (dibatasi sisa timeout)
+  updateAsdosLoader(72, 'Lagi ngumpulin materi & prompt terbaru...', 'Biar semua modul dan panduan kamu paling update');
+  const elapsedAfterSession = Date.now() - bootStartedAt;
+  const remainingNetworkMs = MAX_NETWORK_MS - elapsedAfterSession;
+  if (remainingNetworkMs > 300 && window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
+    await runWithTimeout(window.LMS_DB.syncGlobalSettingsFromSupabase(), remainingNetworkMs, false);
   }
 
   // 3. Deteksi URL parameter aktivasi mandiri
@@ -3051,7 +3275,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   } catch(e){}
 
+  // 4. Pastikan minimal durasi halus & animasi penutup singkat sebelum masuk kelas
+  updateAsdosLoader(100, 'Bentar lagi beres, yuk mulai!', 'Membuka ruang belajar kamu sekarang...');
+  const totalElapsed = Date.now() - bootStartedAt;
+  const minRemain = Math.max(0, MIN_LOADER_MS - totalElapsed);
+  if (minRemain > 0) {
+    await new Promise(resolve => setTimeout(resolve, minRemain));
+  }
+
+  const stage = document.getElementById('asdosLoadingStage');
+  if (stage) {
+    stage.classList.add('is-leaving');
+    await new Promise(resolve => setTimeout(resolve, 180));
+  }
+
+  isDashboardBootstrapping = false;
   renderDashboard();
+  if (kickedToastMsg) {
+    window.showToast(kickedToastMsg);
+  }
 });
 </script>
 </body>
