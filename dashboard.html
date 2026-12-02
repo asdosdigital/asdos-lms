@@ -1007,7 +1007,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261202-pg1"></script>
+<script src="lms-db.js?v=20261202-pg2"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -1019,9 +1019,34 @@ let swipeStartY = 0;
 let swipeStartTime = 0;
 let isHorizontalGesture = false;
 
+let activeSlideObserver = null;
+
+function syncSwipeViewportHeight() {
+  const vp = document.getElementById('dashSwipeViewport');
+  const slides = [
+    document.getElementById('slide-belajar'),
+    document.getElementById('slide-prompt'),
+    document.getElementById('slide-informasi')
+  ];
+  const active = slides[currentTabIndex];
+  if (!vp || !active) return;
+  vp.style.height = active.scrollHeight + 'px';
+
+  if (window.ResizeObserver) {
+    if (activeSlideObserver) activeSlideObserver.disconnect();
+    activeSlideObserver = new ResizeObserver(() => {
+      if (vp && active) {
+        vp.style.height = active.scrollHeight + 'px';
+      }
+    });
+    activeSlideObserver.observe(active);
+  }
+}
+
 function goToDashboardTab(index, smooth = true) {
   if (index < 0) index = 0;
   if (index > 2) index = 2;
+  const tabChanged = index !== currentTabIndex;
   currentTabIndex = index;
 
   const track = document.getElementById('dashSwipeTrack');
@@ -1035,6 +1060,13 @@ function goToDashboardTab(index, smooth = true) {
     const btnIdx = parseInt(btn.dataset.tabIndex, 10);
     btn.classList.toggle('active', btnIdx === index);
   });
+
+  syncSwipeViewportHeight();
+
+  // Jika pindah tab (klik dock bawah atau geser layar), gulir kembali ke atas agar tidak nyasar di bawah
+  if (smooth && tabChanged) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function initSwipeGestures() {
@@ -1652,7 +1684,12 @@ function renderCategoriesHtml(categories, overall) {
 // ==========================================================================
 // RENDER PROMPT GALLERY (COMPACT VISUAL CARDS + FILTER + DETAIL MODAL)
 // ==========================================================================
-const PROMPT_FILTER_TABS = ['Semua', 'Gaya Animasi', 'Prompt Video', 'Prompt Revisi', 'Karakter & Skrip', 'Voice Over / Audio', 'Favorit'];
+function getPromptFilterTabs() {
+  const cats = (window.LMS_DB && window.LMS_DB.getPromptCategories)
+    ? window.LMS_DB.getPromptCategories()
+    : ['Gaya Animasi', 'Prompt Video', 'Prompt Revisi', 'Karakter & Skrip', 'Voice Over / Audio', 'Lainnya'];
+  return ['Semua', ...cats, 'Favorit'];
+}
 let promptGalleryState = { category: 'Semua', query: '' };
 const KEY_FAV_PROMPTS = 'asdos_favorite_prompts_v1';
 
@@ -1750,6 +1787,10 @@ function getFilteredPrompts(prompts) {
 }
 
 function renderPromptsGalleryControls(prompts) {
+  const tabs = getPromptFilterTabs();
+  if (!tabs.includes(promptGalleryState.category)) {
+    promptGalleryState.category = 'Semua';
+  }
   const filtered = getFilteredPrompts(prompts);
   return `
     <div class="prompt-gallery-controls">
@@ -1761,8 +1802,8 @@ function renderPromptsGalleryControls(prompts) {
         <span class="pg-count-pill" id="promptGalleryCount">${filtered.length} dari ${(prompts || []).length} prompt</span>
       </div>
       <div class="prompt-cat-bar" id="promptCatBar">
-        ${PROMPT_FILTER_TABS.map(cat => `
-          <button type="button" class="pg-cat-chip ${promptGalleryState.category === cat ? 'active' : ''}" onclick="setPromptGalleryCategory('${escapeHtml(cat)}')">
+        ${tabs.map(cat => `
+          <button type="button" class="pg-cat-chip ${promptGalleryState.category === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}" onclick="setPromptGalleryCategory(this.dataset.cat)">
             ${cat === 'Favorit' ? '★ Favorit' : escapeHtml(cat)}
           </button>
         `).join('')}
@@ -1779,8 +1820,7 @@ function onPromptSearchInput(val) {
 function setPromptGalleryCategory(cat) {
   promptGalleryState.category = cat;
   document.querySelectorAll('#promptCatBar .pg-cat-chip').forEach(btn => {
-    const label = btn.textContent.replace('★ ', '').trim();
-    btn.classList.toggle('active', label === cat);
+    btn.classList.toggle('active', (btn.dataset.cat || '') === cat);
   });
   refreshPromptGalleryGrid();
 }
@@ -1796,6 +1836,7 @@ function refreshPromptGalleryGrid() {
     const filtered = getFilteredPrompts(allPrompts);
     countEl.textContent = `${filtered.length} dari ${allPrompts.length} prompt`;
   }
+  syncSwipeViewportHeight();
 }
 
 function renderPromptsHtml(prompts) {

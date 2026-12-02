@@ -17,7 +17,16 @@
   const KEY_COURSES = 'asdos_lms_courses_v3';
   const KEY_INFO = 'asdos_lms_info_settings_v2';
   const KEY_PROMPTS = 'asdos_lms_prompts_v1';
+  const KEY_PROMPT_CATEGORIES = 'asdos_lms_prompt_categories_v1';
   const KEY_SUPABASE = 'asdos_lms_supabase_config_v1';
+  const DEFAULT_PROMPT_CATEGORIES = [
+    'Gaya Animasi',
+    'Prompt Video',
+    'Prompt Revisi',
+    'Karakter & Skrip',
+    'Voice Over / Audio',
+    'Lainnya'
+  ];
   const KEY_DEVICE_TOKEN = 'asdos_lms_device_token_v1';
 
   // Default Seed Whitelist (Contoh pembeli Lynk.id untuk testing)
@@ -1704,6 +1713,100 @@
     return true;
   }
 
+  function getPromptCategories() {
+    try {
+      const raw = localStorage.getItem(KEY_PROMPT_CATEGORIES);
+      if (!raw) {
+        localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(DEFAULT_PROMPT_CATEGORIES));
+        return [...DEFAULT_PROMPT_CATEGORIES];
+      }
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        return [...DEFAULT_PROMPT_CATEGORIES];
+      }
+      return parsed.filter(c => typeof c === 'string' && c.trim().length > 0);
+    } catch (e) {
+      return [...DEFAULT_PROMPT_CATEGORIES];
+    }
+  }
+
+  function savePromptCategories(list) {
+    const clean = (Array.isArray(list) ? list : [])
+      .map(c => (typeof c === 'string' ? c.trim() : ''))
+      .filter((c, i, arr) => c && arr.indexOf(c) === i);
+    const finalCats = clean.length > 0 ? clean : [...DEFAULT_PROMPT_CATEGORIES];
+    localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(finalCats));
+    try { saveGlobalSettingToSupabase('prompt_categories', finalCats); } catch (e) {}
+    return finalCats;
+  }
+
+  function addPromptCategory(name) {
+    const cleanName = (name || '').trim();
+    if (!cleanName) return { success: false, message: 'Nama klasifikasi tidak boleh kosong.' };
+    const cats = getPromptCategories();
+    if (cats.some(c => c.toLowerCase() === cleanName.toLowerCase())) {
+      return { success: false, message: `Klasifikasi "${cleanName}" sudah ada.` };
+    }
+    cats.push(cleanName);
+    savePromptCategories(cats);
+    return { success: true, categories: cats };
+  }
+
+  function renamePromptCategory(oldName, newName) {
+    const cleanOld = (oldName || '').trim();
+    const cleanNew = (newName || '').trim();
+    if (!cleanOld || !cleanNew) return { success: false, message: 'Nama klasifikasi tidak valid.' };
+    const cats = getPromptCategories();
+    const idx = cats.indexOf(cleanOld);
+    if (idx < 0) return { success: false, message: 'Klasifikasi tidak ditemukan.' };
+    if (cleanOld.toLowerCase() !== cleanNew.toLowerCase() && cats.some(c => c.toLowerCase() === cleanNew.toLowerCase())) {
+      return { success: false, message: `Klasifikasi "${cleanNew}" sudah ada.` };
+    }
+    cats[idx] = cleanNew;
+    savePromptCategories(cats);
+
+    const prompts = getPrompts();
+    let promptsChanged = false;
+    prompts.forEach(p => {
+      if (p && p.category === cleanOld) {
+        p.category = cleanNew;
+        promptsChanged = true;
+      }
+    });
+    if (promptsChanged) savePrompts(prompts);
+    return { success: true, categories: cats };
+  }
+
+  function deletePromptCategory(name) {
+    const cleanName = (name || '').trim();
+    const cats = getPromptCategories();
+    if (cats.length <= 1) return { success: false, message: 'Minimal harus ada 1 klasifikasi prompt.' };
+    const nextCats = cats.filter(c => c !== cleanName);
+    const fallback = nextCats.includes('Lainnya') ? 'Lainnya' : nextCats[0];
+    savePromptCategories(nextCats);
+
+    const prompts = getPrompts();
+    let promptsChanged = false;
+    prompts.forEach(p => {
+      if (p && p.category === cleanName) {
+        p.category = fallback;
+        promptsChanged = true;
+      }
+    });
+    if (promptsChanged) savePrompts(prompts);
+    return { success: true, categories: nextCats, fallback };
+  }
+
+  function movePromptCategory(idx, direction) {
+    const cats = getPromptCategories();
+    const target = idx + direction;
+    if (idx < 0 || idx >= cats.length || target < 0 || target >= cats.length) return false;
+    const item = cats.splice(idx, 1)[0];
+    cats.splice(target, 0, item);
+    savePromptCategories(cats);
+    return true;
+  }
+
   // ==========================================================================
   // SUPABASE CONFIG & BACKUP
   // ==========================================================================
@@ -2009,6 +2112,10 @@
           hasUpdatedInfo = true;
         } else if (row.key === 'prompts' && Array.isArray(row.value)) {
           localStorage.setItem(KEY_PROMPTS, JSON.stringify(row.value));
+          hasUpdatedInfo = true;
+        } else if (row.key === 'prompt_categories' && Array.isArray(row.value)) {
+          localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value));
+          hasUpdatedInfo = true;
         } else if (row.key === 'activation_code_config' && row.value && typeof row.value === 'object') {
           localStorage.setItem(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value));
         } else if (row.key.startsWith('builder_card_') && row.value) {
@@ -2021,6 +2128,7 @@
           if (typeof window.renderDashboard === 'function') window.renderDashboard();
           if (typeof window.renderCurriculum === 'function') window.renderCurriculum();
           if (typeof window.renderCourseCategoriesAdmin === 'function') window.renderCourseCategoriesAdmin();
+          if (typeof window.renderAdminPrompts === 'function') window.renderAdminPrompts();
         }
       }
       return true;
@@ -2038,10 +2146,12 @@
       const courses = getModuleCategories();
       const info = getInfoSettings();
       const prompts = getPrompts();
+      const promptCategories = getPromptCategories();
 
       await saveGlobalSettingToSupabase('courses', courses);
       await saveGlobalSettingToSupabase('info_settings', info);
       await saveGlobalSettingToSupabase('prompts', prompts);
+      await saveGlobalSettingToSupabase('prompt_categories', promptCategories);
       const actCfg = getActivationConfig();
       await saveGlobalSettingToSupabase('activation_code_config', actCfg);
 
@@ -2385,6 +2495,7 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
       categories: getModuleCategories(),
       info: getInfoSettings(),
       prompts: getPrompts(),
+      promptCategories: getPromptCategories(),
       unifiedState: JSON.parse(localStorage.getItem('asdos_lms_unified_state_v1') || '{}')
     }, null, 2);
   }
@@ -2396,6 +2507,7 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
       if (Array.isArray(data.categories)) saveModuleCategories(data.categories);
       if (data.info) saveInfoSettings(data.info);
       if (Array.isArray(data.prompts)) savePrompts(data.prompts);
+      if (Array.isArray(data.promptCategories)) savePromptCategories(data.promptCategories);
       if (data.unifiedState) localStorage.setItem('asdos_lms_unified_state_v1', JSON.stringify(data.unifiedState));
       return { success: true };
     } catch(e) {
@@ -2458,6 +2570,12 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
     updatePrompt,
     movePrompt,
     deletePrompt,
+    getPromptCategories,
+    savePromptCategories,
+    addPromptCategory,
+    renamePromptCategory,
+    deletePromptCategory,
+    movePromptCategory,
     getSupabaseConfig,
     saveSupabaseConfig,
     syncWhitelistFromSupabase,
