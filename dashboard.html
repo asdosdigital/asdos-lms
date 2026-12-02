@@ -9,7 +9,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="lms-core.css?v=20261202-pg1">
+  <link rel="stylesheet" href="lms-core.css?v=20261202-f3">
   <style>
     /* =====================================================================
        PALET v3 "Dapur Hangat": krem hangat + teal tenang + hijau daun
@@ -419,11 +419,11 @@
       text-decoration: underline;
     }
 
-    /* Floating Bottom Navigation Dock (Universal Desktop & Mobile) */
+    /* Floating Bottom Navigation Dock (Mobile/Tablet <= 768px; Desktop uses top tab bar) */
     .mobile-bottom-nav {
-      display: flex !important;
+      display: none;
       position: fixed;
-      bottom: 20px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 32px);
@@ -494,7 +494,24 @@
     .swipe-hint-pill {
       display: none;
     }
+    .swipe-hint-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 850;
+      line-height: 1;
+      padding: 0 2px 0 4px;
+      cursor: pointer;
+    }
+    #dashboardMainArea {
+      padding-top: 18px;
+      padding-bottom: 48px;
+    }
     @media (max-width: 768px) {
+      #dashboardMainArea {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      }
       .wrap {
         padding: 0 14px;
       }
@@ -513,18 +530,102 @@
       .user-tag {
         padding: 4px 10px;
         font-size: 12px;
+        max-width: 155px;
+      }
+      .user-tag span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .btn-exit {
         padding: 4px 8px;
         font-size: 12px;
       }
 
-      /* Single column student profile card */
+      /* Single column student profile card + Mobile Compact Collapsible Bar */
       .student-profile-card {
         grid-template-columns: 1fr !important;
-        padding: 18px 16px !important;
-        gap: 16px !important;
-        margin: 14px 0 18px !important;
+        padding: 12px 14px !important;
+        gap: 0 !important;
+        margin: 10px 0 10px !important;
+        border-radius: 16px !important;
+      }
+      .student-profile-card.is-mobile-expanded {
+        padding: 16px !important;
+        gap: 14px !important;
+      }
+      .student-profile-card:not(.is-mobile-expanded) .profile-meta,
+      .student-profile-card:not(.is-mobile-expanded) .profile-stats-box {
+        display: none !important;
+      }
+      .profile-mobile-compact-bar {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+      }
+      .pmc-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        flex: 1;
+      }
+      .pmc-badge {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        object-fit: contain;
+        background: #FFF8EB;
+        border: 1px solid #EBDAC3;
+        padding: 3px;
+      }
+      .pmc-texts {
+        min-width: 0;
+        flex: 1;
+      }
+      .pmc-name {
+        font-size: 15px;
+        font-weight: 850;
+        color: var(--ink);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pmc-meta {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pmc-meta strong {
+        color: var(--go);
+        font-weight: 850;
+      }
+      .btn-profile-expand {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        min-height: 36px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1.2px solid #E5D7C3;
+        background: #FAF5EC;
+        color: var(--brand);
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .btn-profile-expand:active {
+        transform: scale(0.97);
       }
       .profile-meta h2 {
         font-size: 22px !important;
@@ -629,7 +730,7 @@
         font-size: 12px;
         font-weight: 750;
         color: var(--muted);
-        margin: 8px auto 14px;
+        margin: 4px auto 12px;
         background: #F5EBE0;
         padding: 5px 12px;
         border-radius: 999px;
@@ -652,7 +753,8 @@
       }
 
       .mobile-bottom-nav {
-        bottom: 12px;
+        display: flex !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         padding: 5px 6px;
         gap: 4px;
         width: calc(100% - 24px);
@@ -785,7 +887,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 220px;
+      max-width: 100%;
     }
     .acc-badge {
       font-size: 10.5px;
@@ -805,7 +907,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 270px;
+      max-width: 100%;
     }
     .acc-arrow {
       font-size: 15px;
@@ -826,12 +928,6 @@
       .mentors-compact-group {
         grid-template-columns: 1fr;
         gap: 8px;
-      }
-      .acc-title {
-        max-width: 190px;
-      }
-      .acc-desc {
-        max-width: 230px;
       }
     }
 
@@ -888,6 +984,21 @@
       box-shadow: 0 2px 8px rgba(31, 107, 122, 0.1);
       transform: translateY(-1px);
     }
+    .profile-mobile-compact-bar {
+      display: none;
+    }
+    .ch-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
   </style>
 </head>
 <body>
@@ -904,7 +1015,7 @@
   </div>
 </header>
 
-<main class="wrap" id="dashboardMainArea" style="padding-top: 18px; padding-bottom: 96px;">
+<main class="wrap" id="dashboardMainArea">
   <!-- Konten Portal Dirender Dinamis di Sini -->
 </main>
 
@@ -1007,19 +1118,54 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261202-pg2"></script>
-<script src="lms-core.js?v=20261030-v7"></script>
+<script src="lms-db.js?v=20261202-f2"></script>
+<script src="lms-core.js?v=20261202-f2"></script>
 <script>
 // ==========================================================================
 // STATE TAB & SWIPE GESTURES
 // ==========================================================================
+const KEY_SWIPE_HINT_DISMISSED = 'asdos_swipe_hint_dismissed_v1';
+const KEY_LEARN_COLLAPSED = 'asdos_learn_collapsed_cats_v1';
+
 let currentTabIndex = 0;
+let tabScrollPositions = { 0: null, 1: null, 2: null };
+let isMobileProfileExpanded = false;
+let isSwipeHintDismissed = false;
+try { isSwipeHintDismissed = localStorage.getItem(KEY_SWIPE_HINT_DISMISSED) === '1'; } catch(e){}
+
+function loadCollapsedLearnCats() {
+  try {
+    const raw = localStorage.getItem(KEY_LEARN_COLLAPSED);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch(e) { return {}; }
+}
+let learnGalleryState = { status: 'all', query: '', collapsedCats: loadCollapsedLearnCats() };
+
 let swipeStartX = 0;
 let swipeStartY = 0;
 let swipeStartTime = 0;
 let isHorizontalGesture = false;
 
 let activeSlideObserver = null;
+
+function dismissSwipeHint() {
+  isSwipeHintDismissed = true;
+  try { localStorage.setItem(KEY_SWIPE_HINT_DISMISSED, '1'); } catch(e){}
+  const pill = document.getElementById('swipeHintPill');
+  if (pill) pill.style.display = 'none';
+}
+
+function getTabTopScrollY() {
+  const tabsBar = document.getElementById('dashTabsNav');
+  const vp = document.getElementById('dashSwipeViewport');
+  const anchor = (tabsBar && tabsBar.offsetParent !== null) ? tabsBar : vp;
+  const nav = document.querySelector('.top-nav');
+  if (!anchor) return 0;
+  const navH = nav ? nav.offsetHeight : 66;
+  const anchorTop = anchor.getBoundingClientRect().top + window.scrollY;
+  return Math.max(0, Math.round(anchorTop - navH - 12));
+}
 
 function syncSwipeViewportHeight() {
   const vp = document.getElementById('dashSwipeViewport');
@@ -1046,7 +1192,13 @@ function syncSwipeViewportHeight() {
 function goToDashboardTab(index, smooth = true) {
   if (index < 0) index = 0;
   if (index > 2) index = 2;
-  const tabChanged = index !== currentTabIndex;
+  const prevTab = currentTabIndex;
+  const tabChanged = index !== prevTab;
+
+  if (smooth && tabChanged) {
+    tabScrollPositions[prevTab] = window.scrollY;
+  }
+
   currentTabIndex = index;
 
   const track = document.getElementById('dashSwipeTrack');
@@ -1063,9 +1215,13 @@ function goToDashboardTab(index, smooth = true) {
 
   syncSwipeViewportHeight();
 
-  // Jika pindah tab (klik dock bawah atau geser layar), gulir kembali ke atas agar tidak nyasar di bawah
+  // Kembalikan ke posisi scroll terakhir tab tujuan, atau tepat ke awal area tab (bukan ke Kartu Profil)
   if (smooth && tabChanged) {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    dismissSwipeHint();
+    const savedY = tabScrollPositions[index];
+    const tabTopY = getTabTopScrollY();
+    const targetY = (savedY !== null && savedY !== undefined) ? savedY : tabTopY;
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
   }
 }
 
@@ -1075,7 +1231,7 @@ function initSwipeGestures() {
 
   viewport.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
-    if (e.target && e.target.closest && e.target.closest('.prompt-cat-bar, .prompt-box, input, textarea, select')) {
+    if (e.target && e.target.closest && e.target.closest('.prompt-cat-bar, .learn-filter-bar, .prompt-box, input, textarea, select')) {
       isHorizontalGesture = false;
       swipeStartTime = 0;
       return;
@@ -1370,7 +1526,7 @@ function renderDashboard() {
             <div class="auth-footer-help">
               <p style="margin-bottom:6px"><strong>Sudah beli di luar Lynk.id?</strong> <button type="button" class="btn-text-link" onclick="switchAuthMode('activate')">Aktivasi dengan Kode Member &rarr;</button></p>
               <p><strong>Belum terdaftar?</strong> <a href="https://wa.me/6281289795589?text=Halo%20Tim%20Asdos%2C%20saya%20tertarik%20ikut%20Kelas%20Animasi%20AI%207%20Hari" target="_blank" rel="noopener">Hubungi Tim Asdos di WhatsApp</a></p>
-              <p style="margin:0"><strong>Ingin coba dulu?</strong> <a href="v3.1/day1-v3.1.html" style="color:var(--go);font-weight:750">Buka Day 1 Gratis (Tanpa Akun) &rarr;</a></p>
+              <p style="margin:0"><strong>Ingin coba dulu?</strong> <a href="v3.2/day1-v3.2.html" style="color:var(--go);font-weight:750">Buka Day 1 Gratis (Tanpa Akun) &rarr;</a></p>
             </div>
           `}
         </div>
@@ -1434,32 +1590,44 @@ function renderDashboard() {
     <button type="button" class="btn-exit" onclick="doLogout()">Keluar</button>
   `;
 
-  const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.1/day1-v3.1.html' };
+  const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
   const levelInfo = window.LMS_DB.getStudentLevel(overall.completedDays);
   const categories = window.LMS_DB.getModuleCategories();
   const infoSettings = window.LMS_DB.getInfoSettings();
   const promptsList = window.LMS_DB.getPrompts();
 
-  // Highlight Next Day
-  const currentNextDay = window.ASDOS_CURRICULUM ? window.ASDOS_CURRICULUM.find(c => c.day === overall.nextDayToLearn) : null;
-  const nextTitle = currentNextDay ? `Day ${currentNextDay.day} - ${currentNextDay.title}` : `Day ${overall.nextDayToLearn}`;
-  const nextDesc = currentNextDay ? currentNextDay.desc : 'Lanjutkan materi praktik belajar Anda';
-  const nextUrl = (currentNextDay && currentNextDay.url) ? currentNextDay.url : (overall.nextDayUrl || 'v3.1/day1-v3.1.html');
+  const continueTarget = getSmartContinueTarget(categories, overall);
+  const badgeSrc = levelInfo.badgeSvg || ('assets/badges/level-' + levelInfo.levelNumber + '.svg');
+  const displayStudentName = student.username || student.name;
 
   // Render HTML Struktur Lengkap dengan Navigasi Atas & Carousel Slide
   main.innerHTML = `
     <!-- 1. KARTU PROFIL & LEVEL SISWA -->
-    <section class="student-profile-card">
+    <section class="student-profile-card${isMobileProfileExpanded ? ' is-mobile-expanded' : ''}" id="studentProfileCard">
+      <!-- Ringkasan 1 Baris Khusus Layar HP -->
+      <div class="profile-mobile-compact-bar">
+        <div class="pmc-left">
+          <img src="${badgeSrc}" alt="${escapeHtml(levelInfo.title)}" class="pmc-badge" width="38" height="38">
+          <div class="pmc-texts">
+            <div class="pmc-name">Halo, ${escapeHtml(displayStudentName)}!</div>
+            <div class="pmc-meta">${escapeHtml(levelInfo.statusBadge)} &bull; <strong>${overall.percent}% Tuntas</strong> (${overall.completedDays}/7 Hari)</div>
+          </div>
+        </div>
+        <button type="button" id="btnProfileExpand" class="btn-profile-expand" onclick="toggleMobileProfileDetails()" aria-expanded="${isMobileProfileExpanded ? 'true' : 'false'}">
+          ${isMobileProfileExpanded ? 'Tutup &#9652;' : 'Detail &#9662;'}
+        </button>
+      </div>
+
       <div class="profile-meta">
         <div class="profile-level-badge">
-          <img src="${levelInfo.badgeSvg || 'assets/badges/level-' + levelInfo.levelNumber + '.svg'}" alt="${levelInfo.title}" class="level-badge-icon" width="52" height="52">
+          <img src="${badgeSrc}" alt="${escapeHtml(levelInfo.title)}" class="level-badge-icon" width="52" height="52">
           <div class="profile-level-texts">
             <span>[ ${levelInfo.statusBadge} ]</span>
             <strong>${levelInfo.title}</strong>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <h2 style="margin:0">Halo, ${escapeHtml(student.username || student.name)}!</h2>
+          <h2 style="margin:0">Halo, ${escapeHtml(displayStudentName)}!</h2>
           <button type="button" class="btn-name-edit" onclick="openEditUsernameModal()" title="Ubah nama publik">
             <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             <span>Ganti Nama</span>
@@ -1474,16 +1642,35 @@ function renderDashboard() {
         <div class="bar" style="height:8px;background:#EADFCF;border-radius:99px;overflow:hidden;margin-top:10px">
           <div style="height:100%;width:${overall.percent}%;background:var(--go);border-radius:99px;transition:width .4s ease"></div>
         </div>
-        <div style="font-size:12px;color:var(--muted);margin-top:8px">${student.email}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px">${escapeHtml(student.email)}</div>
       </div>
     </section>
 
-    <!-- PETUNJUK GESER DENGAN JEMPOL (KHUSUS HP) -->
-    <div class="swipe-hint-pill">
+    <!-- NAVIGASI TAB DESKTOP (> 768px) -->
+    <div class="dash-tabs-nav" id="dashTabsNav" role="tablist" aria-label="Menu Ruang Belajar">
+      <button type="button" class="dash-tab-btn active" role="tab" data-tab-index="0" onclick="goToDashboardTab(0)">
+        <svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+        <span>Belajar</span>
+      </button>
+      <button type="button" class="dash-tab-btn" role="tab" data-tab-index="1" onclick="goToDashboardTab(1)">
+        <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span>Prompt Gallery</span>
+      </button>
+      <button type="button" class="dash-tab-btn" role="tab" data-tab-index="2" onclick="goToDashboardTab(2)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Informasi</span>
+      </button>
+    </div>
+
+    ${!isSwipeHintDismissed ? `
+    <!-- PETUNJUK GESER DENGAN JEMPOL (SEKALI SAJA KHUSUS HP) -->
+    <div class="swipe-hint-pill" id="swipeHintPill">
       <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
       <span>Geser layar untuk pindah menu</span>
       <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      <button type="button" class="swipe-hint-close" onclick="dismissSwipeHint()" aria-label="Tutup petunjuk">&times;</button>
     </div>
+    ` : ''}
 
     <!-- 3. VIEWPORT CAROUSEL GESER (THUMB SWIPE CONTAINER) -->
     <div class="dash-swipe-viewport" id="dashSwipeViewport">
@@ -1491,20 +1678,26 @@ function renderDashboard() {
         
         <!-- SLIDE 0: BELAJAR -->
         <div class="dash-swipe-slide" id="slide-belajar">
-          <!-- Kartu Sorotan Lanjut Belajar -->
+          <!-- Kartu Sorotan Lanjut Belajar (Smart Last Activity) -->
           <div class="continue-highlight-card">
             <div class="ch-info">
-              <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.9">Lanjutkan Hari Ini</strong>
-              <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">${nextTitle}</h3>
-              <p style="margin:0;font-size:15px;opacity:0.92">${nextDesc}</p>
+              <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.9">${escapeHtml(continueTarget.eyebrow)}</strong>
+              <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">${escapeHtml(continueTarget.title)}</h3>
+              <p style="margin:0;font-size:15px;opacity:0.92">${escapeHtml(continueTarget.desc)}</p>
+              ${continueTarget.stepBadge ? `<div class="ch-step-pill">${escapeHtml(continueTarget.stepBadge)}</div>` : ''}
             </div>
-            <a href="${nextUrl}" class="ch-btn">
-              <span>Buka Materi Sekarang &rarr;</span>
+            <a href="${continueTarget.url}" class="ch-btn">
+              <span>${escapeHtml(continueTarget.ctaLabel)} &rarr;</span>
             </a>
           </div>
 
-          <!-- Kategori & Galeri Modul Belajar (Notion Gallery Cards) -->
-          ${renderCategoriesHtml(categories, overall)}
+          <!-- Filter Pencarian & Status Materi Belajar -->
+          ${renderLearnGalleryControls(categories, overall)}
+
+          <!-- Kategori & Galeri Modul Belajar (Collapsible Categories + Notion Gallery Cards) -->
+          <div id="learnCategoriesContainer">
+            ${renderCategoriesHtml(categories, overall)}
+          </div>
         </div>
 
         <!-- SLIDE 1: PROMPT GALLERY -->
@@ -1570,8 +1763,137 @@ function renderDashboard() {
 }
 
 // ==========================================================================
-// RENDER KARTU GALERI MATERI & STATUS PENYELESAIAN
+// PROFIL RINGKAS MOBILE, SMART CONTINUE & STATUS PENYELESAIAN MODUL
 // ==========================================================================
+function toggleMobileProfileDetails() {
+  isMobileProfileExpanded = !isMobileProfileExpanded;
+  const card = document.getElementById('studentProfileCard');
+  const btn = document.getElementById('btnProfileExpand');
+  if (card) {
+    card.classList.toggle('is-mobile-expanded', isMobileProfileExpanded);
+  }
+  if (btn) {
+    btn.setAttribute('aria-expanded', isMobileProfileExpanded ? 'true' : 'false');
+    btn.innerHTML = isMobileProfileExpanded ? 'Tutup &#9652;' : 'Detail &#9662;';
+  }
+}
+
+function getModuleCardUrl(card) {
+  if (card && card.url && card.url !== '#' && !card.url.startsWith('javascript:')) {
+    return card.url;
+  }
+  return 'module.html?id=' + encodeURIComponent(card.id);
+}
+
+function parseModuleProgress(cardId) {
+  if (!cardId) return null;
+  try {
+    const raw = localStorage.getItem('asdos_module_progress_' + cardId);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+function isModuleCardCompleted(cardId) {
+  if (!cardId) return false;
+  const prog = parseModuleProgress(cardId);
+  return (prog && prog.completed === true)
+    || localStorage.getItem('asdos_module_completed_' + cardId) === 'true'
+    || (cardId === 'card-flow-generate' && localStorage.getItem('asdos_module_flow_completed') === '1')
+    || (cardId === 'card-affiliate-ugc' && localStorage.getItem('asdos_module_affiliate_completed') === '1')
+    || localStorage.getItem('asdos_video_' + cardId + '_watched') === '1';
+}
+
+function buildModuleContinueTarget(card, prog) {
+  const totalCards = (prog && Number.isFinite(prog.totalCards) && prog.totalCards > 0) ? prog.totalCards : 0;
+  const rawIndex = (prog && Number.isFinite(prog.cardIndex) && prog.cardIndex >= 0) ? prog.cardIndex : 0;
+  const stepNum = totalCards > 0 ? Math.min(totalCards, rawIndex + 1) : 1;
+  return {
+    eyebrow: 'Terakhir Dipelajari',
+    title: card.title || 'Modul Praktik',
+    desc: card.desc || 'Lanjutkan langkah praktik Anda dari posisi terakhir.',
+    stepBadge: totalCards > 1 ? `Progres: Langkah ${stepNum} dari ${totalCards}` : 'Sedang Dipelajari',
+    url: getModuleCardUrl(card),
+    ctaLabel: totalCards > 1 ? `Lanjutkan Langkah ${stepNum}` : 'Lanjutkan Modul'
+  };
+}
+
+function getSmartContinueTarget(categories, overall) {
+  const visibleModules = [];
+  (categories || []).forEach(cat => {
+    if (cat.isHidden) return;
+    (cat.cards || []).forEach(card => {
+      if (!card.isHidden && card.type !== 'core_7day') {
+        visibleModules.push(card);
+      }
+    });
+  });
+
+  let lastAct = null;
+  try {
+    const raw = localStorage.getItem('asdos_lms_last_activity_v1');
+    if (raw) lastAct = JSON.parse(raw);
+  } catch(e) {}
+
+  // 1. Prioritaskan aktivitas terakhir jika belum tuntas
+  if (lastAct && lastAct.kind === 'module' && lastAct.cardId) {
+    const matched = visibleModules.find(c => c.id === lastAct.cardId);
+    if (matched && !isModuleCardCompleted(matched.id)) {
+      const prog = parseModuleProgress(matched.id) || lastAct;
+      return buildModuleContinueTarget(matched, prog);
+    }
+  }
+
+  if (lastAct && lastAct.kind === 'day' && lastAct.day) {
+    const actDayNum = Number(lastAct.day);
+    const dayCompleted = window.isDayCompleted ? window.isDayCompleted(actDayNum) : false;
+    const dayObj = window.ASDOS_CURRICULUM ? window.ASDOS_CURRICULUM.find(c => c.day === actDayNum) : null;
+    if (dayObj && !dayCompleted) {
+      return {
+        eyebrow: 'Terakhir Dipelajari',
+        title: `Day ${dayObj.day} - ${dayObj.title}`,
+        desc: dayObj.desc || 'Lanjutkan materi praktik belajar Anda',
+        stepBadge: `${overall.completedDays || 0} dari 7 Hari Tuntas`,
+        url: dayObj.url || overall.nextDayUrl || 'v3.2/day1-v3.2.html',
+        ctaLabel: `Lanjutkan Day ${dayObj.day}`
+      };
+    }
+  }
+
+  // 2. Fallback: cari modul interaktif yang sedang berjalan paling baru (belum selesai)
+  let latestInProgress = null;
+  let latestTs = -1;
+  visibleModules.forEach(card => {
+    if (isModuleCardCompleted(card.id)) return;
+    const prog = parseModuleProgress(card.id);
+    if (!prog) return;
+    const ts = prog.updatedAt ? Date.parse(prog.updatedAt) : 0;
+    if (!latestInProgress || ts > latestTs) {
+      latestInProgress = { card, prog };
+      latestTs = Number.isFinite(ts) ? ts : 0;
+    }
+  });
+  if (latestInProgress) {
+    return buildModuleContinueTarget(latestInProgress.card, latestInProgress.prog);
+  }
+
+  // 3. Default: Program Inti 7 Hari berikutnya
+  const nextDayNum = (overall && overall.nextDayToLearn) ? overall.nextDayToLearn : 1;
+  const currentNextDay = window.ASDOS_CURRICULUM ? window.ASDOS_CURRICULUM.find(c => c.day === nextDayNum) : null;
+  const allDone = overall && overall.completedDays >= 7;
+  return {
+    eyebrow: allDone ? 'Program 7 Hari Selesai' : 'Lanjutkan Hari Ini',
+    title: currentNextDay ? `Day ${currentNextDay.day} - ${currentNextDay.title}` : `Day ${nextDayNum}`,
+    desc: currentNextDay ? currentNextDay.desc : 'Lanjutkan materi praktik belajar Anda',
+    stepBadge: '',
+    url: (currentNextDay && currentNextDay.url) ? currentNextDay.url : (overall.nextDayUrl || 'v3.2/day1-v3.2.html'),
+    ctaLabel: allDone ? 'Ulas Kembali Materi' : 'Buka Materi Sekarang'
+  };
+}
+
 function getCardStatus(card, overall) {
   // 1. Program Inti 7 Hari
   if (card.type === 'core_7day') {
@@ -1585,38 +1907,178 @@ function getCardStatus(card, overall) {
   }
 
   // 2. Modul Interaktif & Modul Mandiri
-  const isCompleted = localStorage.getItem('asdos_module_completed_' + card.id) === 'true'
-    || (card.id === 'card-flow-generate' && localStorage.getItem('asdos_module_flow_completed') === '1')
-    || (card.id === 'card-affiliate-ugc' && localStorage.getItem('asdos_module_affiliate_completed') === '1')
-    || localStorage.getItem('asdos_video_' + card.id + '_watched') === '1';
-
-  if (isCompleted) {
+  if (isModuleCardCompleted(card.id)) {
     return { status: 'completed', label: 'Selesai', cssClass: 'status-completed' };
   }
 
-  // Cek progres berjalan
-  const inProgress = (card.id === 'card-flow-generate' && localStorage.getItem('asdos_flow_active_step'))
-    || (card.id === 'card-affiliate-ugc' && localStorage.getItem('asdos_affiliate_current_card'))
-    || localStorage.getItem('asdos_module_progress_' + card.id);
+  // Cek progres spesifik per langkah
+  const prog = parseModuleProgress(card.id);
+  if (prog) {
+    if (Number.isFinite(prog.totalCards) && prog.totalCards > 1 && Number.isFinite(prog.cardIndex)) {
+      const stepNum = Math.min(prog.totalCards, Math.max(1, prog.cardIndex + 1));
+      return {
+        status: 'progress',
+        label: `Langkah ${stepNum}/${prog.totalCards}`,
+        stepNum: stepNum,
+        totalCards: prog.totalCards,
+        cssClass: 'status-progress'
+      };
+    }
+    return { status: 'progress', label: 'Sedang Belajar', cssClass: 'status-progress' };
+  }
 
-  if (inProgress) {
+  const legacyInProgress = (card.id === 'card-flow-generate' && localStorage.getItem('asdos_flow_active_step'))
+    || (card.id === 'card-affiliate-ugc' && localStorage.getItem('asdos_affiliate_current_card'));
+  if (legacyInProgress) {
     return { status: 'progress', label: 'Sedang Belajar', cssClass: 'status-progress' };
   }
 
   return { status: 'unstarted', label: 'Belum Selesai', cssClass: 'status-unstarted' };
 }
 
+function getLearnCategoryKey(cat, idx) {
+  return (cat && (cat.id || cat.categoryId || cat.categoryTitle)) ? String(cat.id || cat.categoryId || cat.categoryTitle) : ('cat-' + idx);
+}
+
+function saveCollapsedLearnCats() {
+  try {
+    localStorage.setItem(KEY_LEARN_COLLAPSED, JSON.stringify(learnGalleryState.collapsedCats || {}));
+  } catch(e) {}
+}
+
+function getLearnSummaryCounts(categories, overall) {
+  let totalVisible = 0;
+  let matchingVisible = 0;
+  const q = (learnGalleryState.query || '').trim().toLowerCase();
+  const statusFilter = learnGalleryState.status || 'all';
+
+  (categories || []).forEach(cat => {
+    if (cat.isHidden) return;
+    (cat.cards || []).forEach(card => {
+      if (card.isHidden) return;
+      totalVisible++;
+      const statusInfo = getCardStatus(card, overall);
+      if (statusFilter !== 'all' && statusInfo.status !== statusFilter) return;
+      if (q) {
+        const hay = [card.title, card.desc, card.badge, cat.categoryTitle].join(' ').toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      matchingVisible++;
+    });
+  });
+
+  return { totalVisible, matchingVisible };
+}
+
+function renderLearnGalleryControls(categories, overall) {
+  const counts = getLearnSummaryCounts(categories, overall);
+  const filters = [
+    { key: 'all', label: 'Semua' },
+    { key: 'progress', label: 'Sedang Belajar' },
+    { key: 'unstarted', label: 'Belum Selesai' },
+    { key: 'completed', label: 'Selesai' }
+  ];
+
+  return `
+    <div class="prompt-gallery-controls" style="margin-bottom:20px">
+      <div class="pg-search-row">
+        <div class="pg-search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="learnSearchInput" class="pg-search-input" value="${escapeHtml(learnGalleryState.query)}" placeholder="Cari materi, modul builder, atau topik belajar..." oninput="onLearnSearchInput(this.value)">
+        </div>
+        <span class="pg-count-pill" id="learnGalleryCount">${counts.matchingVisible} dari ${counts.totalVisible} materi</span>
+      </div>
+      <div class="prompt-cat-bar learn-filter-bar" id="learnStatusBar">
+        ${filters.map(f => `
+          <button type="button" class="pg-cat-chip ${learnGalleryState.status === f.key ? 'active' : ''}" data-status="${f.key}" onclick="setLearnFilterStatus('${f.key}')">
+            ${f.label}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function onLearnSearchInput(val) {
+  learnGalleryState.query = val || '';
+  refreshLearnCategories();
+}
+
+function setLearnFilterStatus(status) {
+  learnGalleryState.status = status || 'all';
+  document.querySelectorAll('#learnStatusBar .pg-cat-chip').forEach(btn => {
+    btn.classList.toggle('active', (btn.dataset.status || '') === learnGalleryState.status);
+  });
+  refreshLearnCategories();
+}
+
+function toggleLearnCategory(catKey) {
+  if (!catKey) return;
+  learnGalleryState.collapsedCats[catKey] = !learnGalleryState.collapsedCats[catKey];
+  saveCollapsedLearnCats();
+  refreshLearnCategories();
+}
+
+function resetLearnFilters() {
+  learnGalleryState.status = 'all';
+  learnGalleryState.query = '';
+  const input = document.getElementById('learnSearchInput');
+  if (input) input.value = '';
+  document.querySelectorAll('#learnStatusBar .pg-cat-chip').forEach(btn => {
+    btn.classList.toggle('active', (btn.dataset.status || '') === 'all');
+  });
+  refreshLearnCategories();
+}
+
+function refreshLearnCategories() {
+  const categories = window.LMS_DB ? window.LMS_DB.getModuleCategories() : [];
+  const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
+  const container = document.getElementById('learnCategoriesContainer');
+  const countEl = document.getElementById('learnGalleryCount');
+  if (container) {
+    container.innerHTML = renderCategoriesHtml(categories, overall);
+  }
+  if (countEl) {
+    const counts = getLearnSummaryCounts(categories, overall);
+    countEl.textContent = `${counts.matchingVisible} dari ${counts.totalVisible} materi`;
+  }
+  syncSwipeViewportHeight();
+}
+
 function renderCategoriesHtml(categories, overall) {
-  return categories.map(cat => {
+  const q = (learnGalleryState.query || '').trim().toLowerCase();
+  const statusFilter = learnGalleryState.status || 'all';
+  const hasActiveFilter = Boolean(q) || statusFilter !== 'all';
+
+  const sectionsHtml = categories.map((cat, idx) => {
     if (cat.isHidden) return '';
     const visibleCards = (cat.cards || []).filter(card => !card.isHidden);
     if (visibleCards.length === 0) return '';
 
-    const cardsHtml = visibleCards.map(card => {
+    let doneInCategory = 0;
+    const filteredCards = [];
+
+    visibleCards.forEach(card => {
+      const statusInfo = getCardStatus(card, overall);
+      if (statusInfo.status === 'completed') doneInCategory++;
+      if (statusFilter !== 'all' && statusInfo.status !== statusFilter) return;
+      if (q) {
+        const hay = [card.title, card.desc, card.badge, cat.categoryTitle].join(' ').toLowerCase();
+        if (!hay.includes(q)) return;
+      }
+      filteredCards.push({ card, statusInfo });
+    });
+
+    if (filteredCards.length === 0) return '';
+
+    const catKey = getLearnCategoryKey(cat, idx);
+    const isCollapsed = !hasActiveFilter && Boolean(learnGalleryState.collapsedCats[catKey]);
+    const isCatDone = doneInCategory === visibleCards.length && visibleCards.length > 0;
+
+    const cardsHtml = filteredCards.map(({ card, statusInfo }) => {
       let targetHref = '#';
       let clickAttr = '';
       let badgeLabel = card.badge || 'Modul';
-      const statusInfo = getCardStatus(card, overall);
       let footStatus = '';
 
       if (card.type === 'core_7day') {
@@ -1631,17 +2093,14 @@ function renderCategoriesHtml(categories, overall) {
           footStatus = `<span>${overall.percent}% Tuntas</span> <span style="color:var(--brand);font-weight:850">Mulai Belajar &rarr;</span>`;
         }
       } else {
-        // Seluruh modul interaktif Studio Builder (tidak ada lagi pop-up video MVP)
-        const targetUrl = (card.url && card.url !== '#' && !card.url.startsWith('javascript:'))
-          ? card.url
-          : ('module.html?id=' + encodeURIComponent(card.id));
-        targetHref = targetUrl;
+        targetHref = getModuleCardUrl(card);
         clickAttr = '';
         badgeLabel = card.badge || 'Modul Interaktif';
         if (statusInfo.status === 'completed') {
           footStatus = `<span style="color:var(--go);font-weight:850">Tuntas Dipelajari &bull; Buka Kembali &rarr;</span>`;
         } else if (statusInfo.status === 'progress') {
-          footStatus = `<span style="color:#D97706;font-weight:850">Lanjutkan Belajar &rarr;</span>`;
+          const stepTxt = (statusInfo.stepNum && statusInfo.totalCards) ? `Langkah ${statusInfo.stepNum}/${statusInfo.totalCards}` : 'Belajar';
+          footStatus = `<span style="color:#D97706;font-weight:850">Lanjutkan ${stepTxt} &rarr;</span>`;
         } else {
           footStatus = `<span style="color:var(--brand);font-weight:850">Buka Modul Belajar &rarr;</span>`;
         }
@@ -1649,7 +2108,7 @@ function renderCategoriesHtml(categories, overall) {
 
       return `
         <a href="${targetHref}" class="gallery-card" ${clickAttr}>
-          <img src="${card.thumbnail || 'banner-2.jpg'}" alt="${card.title}" class="gallery-card-thumb">
+          <img src="${card.thumbnail || 'banner-2.jpg'}" alt="${escapeHtml(card.title)}" class="gallery-card-thumb">
           <div class="gallery-card-body">
             <div>
               <div class="card-badge-row">
@@ -1668,10 +2127,20 @@ function renderCategoriesHtml(categories, overall) {
     }).join('');
 
     return `
-      <section class="gallery-section">
+      <section class="gallery-section${isCollapsed ? ' is-collapsed' : ''}" data-cat-key="${escapeHtml(catKey)}">
         <div class="gallery-sec-head">
-          <h3>${cat.categoryTitle}</h3>
-          ${cat.categorySubtitle ? `<p>${cat.categorySubtitle}</p>` : ''}
+          <button type="button" class="gallery-sec-toggle" onclick="toggleLearnCategory(this.closest('.gallery-section').dataset.catKey)" aria-expanded="${isCollapsed ? 'false' : 'true'}">
+            <div class="gallery-sec-title-wrap">
+              <h3>${cat.categoryTitle}</h3>
+              ${cat.categorySubtitle ? `<p>${cat.categorySubtitle}</p>` : ''}
+            </div>
+            <div class="gallery-sec-meta">
+              <span class="cat-progress-pill${isCatDone ? ' is-done' : ''}">${doneInCategory}/${visibleCards.length} Tuntas</span>
+              <span class="cat-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </button>
         </div>
         <div class="gallery-grid">
           ${cardsHtml}
@@ -1679,6 +2148,18 @@ function renderCategoriesHtml(categories, overall) {
       </section>
     `;
   }).join('');
+
+  if (!sectionsHtml) {
+    return `
+      <div class="learn-empty-state">
+        <h4>Tidak ada materi yang cocok</h4>
+        <p>Coba ubah kata kunci pencarian atau pilih filter status "Semua".</p>
+        <button type="button" class="btn-reset-learn" onclick="resetLearnFilters()">Tampilkan Semua Materi</button>
+      </div>
+    `;
+  }
+
+  return sectionsHtml;
 }
 
 // ==========================================================================
@@ -2496,6 +2977,11 @@ async function doLogout() {
     await window.LMS_DB.logoutStudent();
     window.showToast('Anda telah keluar dari akun.');
     authState.step = 'email';
+    currentTabIndex = 0;
+    tabScrollPositions = { 0: null, 1: null, 2: null };
+    isMobileProfileExpanded = false;
+    learnGalleryState.status = 'all';
+    learnGalleryState.query = '';
     renderDashboard();
   }
 }

@@ -62,6 +62,18 @@ window.getLmsProgress = function() {
   return state;
 };
 
+function recordLastDayActivity(dayNumber) {
+  const num = Number(dayNumber);
+  if (!num || num < 1) return;
+  try {
+    localStorage.setItem('asdos_lms_last_activity_v1', JSON.stringify({
+      kind: 'day',
+      day: num,
+      updatedAt: new Date().toISOString()
+    }));
+  } catch(e){}
+}
+
 window.saveLmsDayProgress = function(dayNumber, stepsArray) {
   const state = getLmsProgress();
   state['day' + dayNumber] = stepsArray;
@@ -69,11 +81,13 @@ window.saveLmsDayProgress = function(dayNumber, stepsArray) {
     localStorage.setItem(LMS_STATE_KEY, JSON.stringify(state));
   } catch(e){}
 
-  // Simpan juga ke key spesifik v3.1
+  // Simpan juga ke key spesifik v3.2
   const item = window.ASDOS_CURRICULUM.find(c => c.day === dayNumber);
   if (item && item.key) {
     try { localStorage.setItem(item.key, JSON.stringify(stepsArray)); } catch(e){}
   }
+
+  recordLastDayActivity(dayNumber);
 };
 
 window.isDayCompleted = function(dayNumber) {
@@ -222,6 +236,9 @@ window.fireConfetti = function() {
 // 4. DRAWER KURIKULUM (PETA MATERI 7 HARI)
 // ==========================================================================
 window.initCurriculumDrawer = function(currentDayNumber) {
+  if (currentDayNumber) {
+    recordLastDayActivity(currentDayNumber);
+  }
   // 1. Sisipkan tombol trigger ke Header jika belum ada
   const topin = document.querySelector('.topin');
   if (topin && !document.getElementById('btnOpenDrawer')) {
@@ -438,7 +455,7 @@ window.initLiteYouTubePlayers = function() {
 window.getOverallLmsProgress = function() {
   let completedDays = 0;
   let nextDayToLearn = 1;
-  let nextDayUrl = 'v3.1/day1-v3.1.html';
+  let nextDayUrl = 'v3.2/day1-v3.2.html';
   let foundNext = false;
 
   window.ASDOS_CURRICULUM.forEach(item => {
@@ -454,7 +471,7 @@ window.getOverallLmsProgress = function() {
 
   if (!foundNext) {
     nextDayToLearn = 7;
-    nextDayUrl = 'v3.1/day7-v3.1.html';
+    nextDayUrl = 'v3.2/day7-v3.2.html';
   }
 
   return {

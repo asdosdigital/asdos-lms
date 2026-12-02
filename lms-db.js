@@ -2020,6 +2020,14 @@
 
     try {
       localStorage.setItem('asdos_module_progress_' + cardId, JSON.stringify(nextState));
+      localStorage.setItem('asdos_lms_last_activity_v1', JSON.stringify({
+        kind: 'module',
+        cardId: cardId,
+        cardIndex: nextState.cardIndex,
+        totalCards: nextState.totalCards,
+        completed: nextState.completed,
+        updatedAt: nextState.updatedAt
+      }));
       if (nextState.completed) {
         localStorage.setItem('asdos_module_completed_' + cardId, 'true');
       }
