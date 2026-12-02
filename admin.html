@@ -9,7 +9,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="lms-core.css">
+  <link rel="stylesheet" href="lms-core.css?v=20261202-pg1">
   <style>
     :root {
       --bg: #FFF9F0;
@@ -895,39 +895,93 @@
   <!-- =================================================================== -->
   <section id="sec-prompts" class="tab-section">
     <div class="panel-box">
-      <h3>Tambah Prompt Baru untuk Siswa</h3>
-      <p class="pdesc">Prompt yang Anda simpan di sini akan langsung tampil di Tab "Prompt" dashboard siswa dengan tombol salin 1-klik.</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px">
+        <h3 id="promptFormHeading" style="margin:0">Tambah Prompt Baru untuk Prompt Gallery</h3>
+        <button type="button" id="btnCancelEditPrompt" class="btn-outline" style="display:none;padding:6px 12px;font-size:12px" onclick="cancelEditPrompt()">Batal Edit</button>
+      </div>
+      <p class="pdesc">Kartu depan hanya menampilkan visual, judul, dan ringkasan simpel. Panduan pemakaian &amp; contoh muncul saat siswa mengklik kartu, sementara teks prompt tetap bisa langsung disalin dari luar.</p>
 
       <form onsubmit="event.preventDefault(); handleAddPromptSubmit();">
+        <input type="hidden" id="editPromptId" value="">
         <div class="form-row">
           <div>
             <label for="inPromptTitle">Judul Prompt:</label>
-            <input type="text" id="inPromptTitle" placeholder="misal: Prompt Latar Hutan Sinematik" required>
+            <input type="text" id="inPromptTitle" placeholder="misal: Gaya Animasi 3D Modular Lego" required>
           </div>
           <div>
+            <label for="inPromptCategory">Kategori Gallery:</label>
+            <select id="inPromptCategory">
+              <option value="Gaya Animasi">Gaya Animasi</option>
+              <option value="Prompt Video">Prompt Video</option>
+              <option value="Prompt Revisi">Prompt Revisi</option>
+              <option value="Karakter & Skrip">Karakter &amp; Skrip</option>
+              <option value="Voice Over / Audio">Voice Over / Audio</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
             <label for="inPromptTool">Target Tool:</label>
-            <input type="text" id="inPromptTool" placeholder="misal: Google Flow, ChatGPT, Leonardo" required>
+            <input type="text" id="inPromptTool" placeholder="misal: ChatGPT & Flow" required>
+          </div>
+          <div>
+            <label for="inPromptSummary">Teks Simpel Kartu Depan (Opsional):</label>
+            <input type="text" id="inPromptSummary" placeholder="1 kalimat singkat yang tampil di kartu depan">
           </div>
         </div>
 
         <div class="form-group">
-          <label for="inPromptDesc">Panduan Singkat Pemakaian:</label>
-          <input type="text" id="inPromptDesc" placeholder="Gunakan perintah ini setelah memilih rasio 9:16">
+          <label for="inPromptImage">Visual / Gambar Contoh Gaya (Opsional):</label>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <img id="inPromptImgPreview" src="" alt="Preview Visual" style="width:96px;height:54px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line);background:#FAF6EE;display:none">
+            <div style="flex:1;min-width:220px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <input type="text" id="inPromptImage" placeholder="https://... atau klik Upload Gambar" oninput="updateAdminPromptImgPreview(this.value)" style="flex:1;min-width:180px">
+              <input type="file" id="inPromptImageFile" accept="image/*" style="display:none" onchange="handleAdminPromptImageUpload(event)">
+              <button type="button" class="btn-outline" style="padding:8px 12px;font-size:12.5px;white-space:nowrap" onclick="document.getElementById('inPromptImageFile').click()">Upload Foto</button>
+              <button type="button" class="btn-outline" style="padding:8px 10px;font-size:12px" onclick="clearAdminPromptImage()">Hapus Foto</button>
+            </div>
+          </div>
         </div>
 
         <div class="form-group">
-          <label for="inPromptText">Teks Prompt Lengkap:</label>
-          <textarea id="inPromptText" rows="3" placeholder="Tuliskan prompt AI yang siap disalin..." required></textarea>
+          <label for="inPromptDesc">Panduan Pemakaian Lengkap (Muncul saat diklik):</label>
+          <textarea id="inPromptDesc" rows="2" placeholder="Jelaskan kapan dan cara memakai prompt ini..."></textarea>
         </div>
 
-        <button type="submit" class="btn-save">
-          Tambahkan ke Bank Prompt
+        <div class="form-group">
+          <label for="inPromptExample">Contoh Penggunaan / Catatan Tambahan (Opsional):</label>
+          <textarea id="inPromptExample" rows="2" placeholder="misal: Contoh hasil terbaik untuk adegan karakter lucu rasio 9:16..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="inPromptText">Teks Prompt Lengkap (Disalin tombol Salin):</label>
+          <textarea id="inPromptText" rows="4" placeholder="Tuliskan prompt AI yang siap disalin..." required></textarea>
+        </div>
+
+        <button type="submit" id="btnSubmitPrompt" class="btn-save">
+          Tambahkan ke Prompt Gallery
         </button>
       </form>
     </div>
 
     <div class="panel-box">
-      <h3>Daftar Prompt yang Aktif</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <h3 style="margin:0">Daftar Prompt yang Aktif</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input type="search" id="adminPromptSearch" placeholder="Cari prompt..." oninput="renderAdminPrompts()" style="padding:6px 10px;font-size:12.5px;width:180px">
+          <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="padding:6px 10px;font-size:12.5px;width:auto">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Gaya Animasi">Gaya Animasi</option>
+            <option value="Prompt Video">Prompt Video</option>
+            <option value="Prompt Revisi">Prompt Revisi</option>
+            <option value="Karakter & Skrip">Karakter &amp; Skrip</option>
+            <option value="Voice Over / Audio">Voice Over / Audio</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+      </div>
       <div id="adminPromptList"></div>
     </div>
   </section>
@@ -1195,7 +1249,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261030-v7"></script>
+<script src="lms-db.js?v=20261202-pg1"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -2238,46 +2292,207 @@ function moveToolAsdosAdmin(idx, dir) {
 }
 
 // ==========================================================================
-// 6. BANK PROMPT LOGIC
+// 6. BANK PROMPT / PROMPT GALLERY LOGIC
 // ==========================================================================
+function escPrompt(str) {
+  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function inferAdminPromptCategory(p) {
+  if (p && p.category && p.category.trim()) return p.category.trim();
+  const hay = ((p.title || '') + ' ' + (p.description || '') + ' ' + (p.targetTool || '')).toLowerCase();
+  if (hay.includes('revisi')) return 'Prompt Revisi';
+  if (hay.includes('voice') || hay.includes('audio') || hay.includes('dubbing')) return 'Voice Over / Audio';
+  if (hay.includes('character') || hay.includes('karakter') || hay.includes('skrip') || hay.includes('script')) return 'Karakter & Skrip';
+  if (hay.includes('gaya') || hay.includes('style') || hay.includes('visual') || hay.includes('lego') || hay.includes('2d') || hay.includes('folk')) return 'Gaya Animasi';
+  if (hay.includes('video') || hay.includes('gerak') || hay.includes('kamera')) return 'Prompt Video';
+  return 'Gaya Animasi';
+}
+
+function updateAdminPromptImgPreview(url) {
+  const prev = document.getElementById('inPromptImgPreview');
+  if (!prev) return;
+  const val = (url || '').trim();
+  if (val) {
+    prev.src = val;
+    prev.style.display = 'block';
+  } else {
+    prev.src = '';
+    prev.style.display = 'none';
+  }
+}
+
+async function handleAdminPromptImageUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  try {
+    const dataUrl = await window.LMS_DB.compressAndReadImage(file, 900, 0.82);
+    const input = document.getElementById('inPromptImage');
+    if (input) input.value = dataUrl;
+    updateAdminPromptImgPreview(dataUrl);
+    window.showToast('Visual prompt berhasil diunggah & dikompres!');
+  } catch (err) {
+    alert(err.message || 'Gagal memproses gambar.');
+  } finally {
+    event.target.value = '';
+  }
+}
+
+function clearAdminPromptImage() {
+  const input = document.getElementById('inPromptImage');
+  if (input) input.value = '';
+  updateAdminPromptImgPreview('');
+}
+
 function renderAdminPrompts() {
   const list = window.LMS_DB.getPrompts();
   const box = document.getElementById('adminPromptList');
-  box.innerHTML = list.map(p => `
-    <div style="background:#f8faf8;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <strong>${p.title} (${p.targetTool})</strong>
-        <button type="button" class="btn-del" onclick="handleDeletePrompt('${p.id}')">Hapus</button>
+  if (!box) return;
+
+  const q = (document.getElementById('adminPromptSearch')?.value || '').trim().toLowerCase();
+  const catFilter = document.getElementById('adminPromptFilterCat')?.value || 'Semua';
+
+  const filtered = list.filter(p => {
+    const pCat = inferAdminPromptCategory(p);
+    if (catFilter !== 'Semua' && pCat !== catFilter) return false;
+    if (q) {
+      const hay = [p.title, p.targetTool, p.description, p.shortSummary, p.promptText, pCat].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px">Belum ada prompt pada filter ini.</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(p => {
+    const cat = inferAdminPromptCategory(p);
+    const safeId = escPrompt(p.id);
+    const thumbHtml = p.imageUrl
+      ? `<img src="${escPrompt(p.imageUrl)}" alt="" style="width:76px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex-shrink:0">`
+      : `<div style="width:76px;height:52px;border-radius:8px;border:1px dashed var(--line);background:#FAF6EE;display:grid;place-items:center;font-size:10px;font-weight:800;color:var(--muted);flex-shrink:0;text-align:center;padding:4px">Tanpa Foto</div>`;
+
+    return `
+      <div style="background:#f8faf8;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+        ${thumbHtml}
+        <div style="flex:1;min-width:220px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
+            <div>
+              <span style="display:inline-block;font-size:10.5px;font-weight:800;background:#E0F2FE;color:#0369A1;padding:2px 8px;border-radius:99px;margin-right:4px">${escPrompt(cat)}</span>
+              <span style="display:inline-block;font-size:10.5px;font-weight:800;background:#FFF3BF;color:#7A4B00;padding:2px 8px;border-radius:99px">${escPrompt(p.targetTool || 'AI Tool')}</span>
+              <div style="font-weight:850;color:var(--brand-dark);margin-top:4px">${escPrompt(p.title)}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn-outline" style="padding:4px 8px;font-size:11.5px" onclick="handleMovePrompt('${safeId}', -1)" title="Geser ke atas">&uarr;</button>
+              <button type="button" class="btn-outline" style="padding:4px 8px;font-size:11.5px" onclick="handleMovePrompt('${safeId}', 1)" title="Geser ke bawah">&darr;</button>
+              <button type="button" class="btn-outline" style="padding:4px 10px;font-size:11.5px" onclick="startEditPrompt('${safeId}')">Edit</button>
+              <button type="button" class="btn-del" onclick="handleDeletePrompt('${safeId}')">Hapus</button>
+            </div>
+          </div>
+          <p style="margin:4px 0 0;font-size:12px;color:var(--muted)">${escPrompt(p.shortSummary || p.description || '')}</p>
+          <div style="font-family:monospace;font-size:11.5px;color:#243d31;margin-top:6px;background:white;padding:6px 8px;border-radius:8px;border:1px solid var(--line);max-height:56px;overflow:hidden;text-overflow:ellipsis">${escPrompt(p.promptText)}</div>
+        </div>
       </div>
-      <p style="margin:4px 0;font-size:12px;color:var(--muted)">${p.description}</p>
-      <div style="font-family:monospace;font-size:12px;color:#243d31;margin-top:6px;background:white;padding:8px;border-radius:8px;border:1px solid var(--line)">${p.promptText}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
+}
+
+function startEditPrompt(id) {
+  const list = window.LMS_DB.getPrompts();
+  const p = list.find(item => item.id === id);
+  if (!p) return;
+
+  document.getElementById('editPromptId').value = p.id;
+  document.getElementById('inPromptTitle').value = p.title || '';
+  document.getElementById('inPromptCategory').value = inferAdminPromptCategory(p);
+  document.getElementById('inPromptTool').value = p.targetTool || '';
+  document.getElementById('inPromptSummary').value = p.shortSummary || '';
+  document.getElementById('inPromptImage').value = p.imageUrl || '';
+  updateAdminPromptImgPreview(p.imageUrl || '');
+  document.getElementById('inPromptDesc').value = p.description || '';
+  document.getElementById('inPromptExample').value = p.exampleNote || '';
+  document.getElementById('inPromptText').value = p.promptText || '';
+
+  const heading = document.getElementById('promptFormHeading');
+  const btnSubmit = document.getElementById('btnSubmitPrompt');
+  const btnCancel = document.getElementById('btnCancelEditPrompt');
+  if (heading) heading.textContent = 'Edit Prompt: ' + (p.title || '');
+  if (btnSubmit) btnSubmit.textContent = 'Simpan Perubahan Prompt';
+  if (btnCancel) btnCancel.style.display = 'inline-block';
+
+  document.getElementById('sec-prompts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function cancelEditPrompt() {
+  document.getElementById('editPromptId').value = '';
+  document.getElementById('inPromptTitle').value = '';
+  document.getElementById('inPromptCategory').value = 'Gaya Animasi';
+  document.getElementById('inPromptTool').value = '';
+  document.getElementById('inPromptSummary').value = '';
+  document.getElementById('inPromptImage').value = '';
+  updateAdminPromptImgPreview('');
+  document.getElementById('inPromptDesc').value = '';
+  document.getElementById('inPromptExample').value = '';
+  document.getElementById('inPromptText').value = '';
+
+  const heading = document.getElementById('promptFormHeading');
+  const btnSubmit = document.getElementById('btnSubmitPrompt');
+  const btnCancel = document.getElementById('btnCancelEditPrompt');
+  if (heading) heading.textContent = 'Tambah Prompt Baru untuk Prompt Gallery';
+  if (btnSubmit) btnSubmit.textContent = 'Tambahkan ke Prompt Gallery';
+  if (btnCancel) btnCancel.style.display = 'none';
 }
 
 function handleAddPromptSubmit() {
+  const editId = (document.getElementById('editPromptId')?.value || '').trim();
   const title = document.getElementById('inPromptTitle').value.trim();
+  const category = document.getElementById('inPromptCategory').value;
   const tool = document.getElementById('inPromptTool').value.trim();
+  const shortSummary = document.getElementById('inPromptSummary').value.trim();
+  const imageUrl = document.getElementById('inPromptImage').value.trim();
   const desc = document.getElementById('inPromptDesc').value.trim();
+  const exampleNote = document.getElementById('inPromptExample').value.trim();
   const text = document.getElementById('inPromptText').value.trim();
 
-  window.LMS_DB.addPrompt({
+  const payload = {
     title: title,
+    category: category,
     targetTool: tool,
+    shortSummary: shortSummary,
+    imageUrl: imageUrl,
     description: desc,
+    exampleNote: exampleNote,
     promptText: text
-  });
+  };
 
-  window.showToast(`Prompt "${title}" berhasil disimpan!`);
-  document.getElementById('inPromptTitle').value = '';
-  document.getElementById('inPromptDesc').value = '';
-  document.getElementById('inPromptText').value = '';
+  if (editId && window.LMS_DB.updatePrompt) {
+    window.LMS_DB.updatePrompt(editId, payload);
+    window.showToast(`Prompt "${title}" berhasil diperbarui!`);
+    cancelEditPrompt();
+  } else {
+    window.LMS_DB.addPrompt(payload);
+    window.showToast(`Prompt "${title}" berhasil disimpan!`);
+    cancelEditPrompt();
+  }
+
   renderAdminPrompts();
 }
 
+function handleMovePrompt(id, dir) {
+  if (window.LMS_DB.movePrompt && window.LMS_DB.movePrompt(id, dir)) {
+    renderAdminPrompts();
+    window.showToast('Urutan prompt diperbarui.');
+  }
+}
+
 function handleDeletePrompt(id) {
-  if (confirm('Hapus prompt ini dari bank prompt?')) {
+  if (confirm('Hapus prompt ini dari Prompt Gallery?')) {
     window.LMS_DB.deletePrompt(id);
+    if ((document.getElementById('editPromptId')?.value || '') === id) {
+      cancelEditPrompt();
+    }
     renderAdminPrompts();
     window.showToast('Prompt telah dihapus.');
   }

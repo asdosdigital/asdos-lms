@@ -1683,6 +1683,27 @@
     return filtered;
   }
 
+  function updatePrompt(id, patch) {
+    const list = getPrompts();
+    const idx = list.findIndex(p => p.id === id);
+    if (idx < 0) return null;
+    list[idx] = Object.assign({}, list[idx], patch, { id });
+    savePrompts(list);
+    return list[idx];
+  }
+
+  function movePrompt(id, direction) {
+    const list = getPrompts();
+    const idx = list.findIndex(p => p.id === id);
+    if (idx < 0) return false;
+    const target = idx + direction;
+    if (target < 0 || target >= list.length) return false;
+    const item = list.splice(idx, 1)[0];
+    list.splice(target, 0, item);
+    savePrompts(list);
+    return true;
+  }
+
   // ==========================================================================
   // SUPABASE CONFIG & BACKUP
   // ==========================================================================
@@ -2434,6 +2455,8 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
     getPrompts,
     savePrompts,
     addPrompt,
+    updatePrompt,
+    movePrompt,
     deletePrompt,
     getSupabaseConfig,
     saveSupabaseConfig,

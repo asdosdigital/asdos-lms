@@ -9,7 +9,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="lms-core.css">
+  <link rel="stylesheet" href="lms-core.css?v=20261202-pg1">
   <style>
     /* =====================================================================
        PALET v3 "Dapur Hangat": krem hangat + teal tenang + hijau daun
@@ -987,9 +987,27 @@
   </div>
 </div>
 
+<!-- MODAL: DETAIL PANDUAN & CONTOH PROMPT -->
+<div id="modalPromptDetail" class="modal-backdrop">
+  <div class="modal-box" style="max-width:620px">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <div id="mpBadges" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div>
+        <h3 id="mpTitle" style="margin:0;line-height:1.3">Detail Prompt</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closePromptDetailModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:18px 20px 22px;max-height:78vh;overflow-y:auto" id="mpBody">
+      <!-- Dinamis via JS -->
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261030-v7"></script>
+<script src="lms-db.js?v=20261202-pg1"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -1025,6 +1043,11 @@ function initSwipeGestures() {
 
   viewport.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
+    if (e.target && e.target.closest && e.target.closest('.prompt-cat-bar, .prompt-box, input, textarea, select')) {
+      isHorizontalGesture = false;
+      swipeStartTime = 0;
+      return;
+    }
     swipeStartX = e.touches[0].clientX;
     swipeStartY = e.touches[0].clientY;
     swipeStartTime = Date.now();
@@ -1032,7 +1055,7 @@ function initSwipeGestures() {
   }, { passive: true });
 
   viewport.addEventListener('touchmove', (e) => {
-    if (e.touches.length !== 1) return;
+    if (e.touches.length !== 1 || !swipeStartTime) return;
     const diffX = e.touches[0].clientX - swipeStartX;
     const diffY = e.touches[0].clientY - swipeStartY;
 
@@ -1452,13 +1475,14 @@ function renderDashboard() {
           ${renderCategoriesHtml(categories, overall)}
         </div>
 
-        <!-- SLIDE 1: PROMPT -->
+        <!-- SLIDE 1: PROMPT GALLERY -->
         <div class="dash-swipe-slide" id="slide-prompt">
-          <div class="gallery-sec-head" style="margin-bottom:18px">
-            <h3>Bank Prompt Praktik</h3>
-            <p>Kumpulan perintah kata-kata siap pakai untuk Google Flow, ChatGPT, dan Voice Over. Cukup ketuk satu tombol untuk menyalin.</p>
+          <div class="gallery-sec-head" style="margin-bottom:14px">
+            <h3>Prompt Gallery</h3>
+            <p>Pilih gaya animasi, prompt video, atau prompt revisi. Salin langsung dari luar kartu, atau klik untuk baca panduan &amp; contoh pemakaian.</p>
           </div>
-          <div class="prompt-list">
+          ${renderPromptsGalleryControls(promptsList)}
+          <div class="prompt-gallery-grid" id="promptGalleryGrid">
             ${renderPromptsHtml(promptsList)}
           </div>
         </div>
@@ -1626,25 +1650,328 @@ function renderCategoriesHtml(categories, overall) {
 }
 
 // ==========================================================================
-// RENDER BANK PROMPT
+// RENDER PROMPT GALLERY (COMPACT VISUAL CARDS + FILTER + DETAIL MODAL)
 // ==========================================================================
-function renderPromptsHtml(prompts) {
-  return prompts.map(p => `
-    <article class="prompt-card">
-      <div class="prompt-head">
-        <div>
-          <span class="gallery-badge">${p.targetTool || 'AI Tool'}</span>
-          <h4>${p.title}</h4>
-          <p>${p.description || ''}</p>
+const PROMPT_FILTER_TABS = ['Semua', 'Gaya Animasi', 'Prompt Video', 'Prompt Revisi', 'Karakter & Skrip', 'Voice Over / Audio', 'Favorit'];
+let promptGalleryState = { category: 'Semua', query: '' };
+const KEY_FAV_PROMPTS = 'asdos_favorite_prompts_v1';
+
+function getFavoritePromptIds() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(KEY_FAV_PROMPTS) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function toggleFavoritePrompt(id, ev) {
+  if (ev) ev.stopPropagation();
+  const favs = getFavoritePromptIds();
+  if (favs.has(id)) {
+    favs.delete(id);
+    window.showToast('Dihapus dari Favorit.');
+  } else {
+    favs.add(id);
+    window.showToast('Ditambahkan ke Favorit ★');
+  }
+  try {
+    localStorage.setItem(KEY_FAV_PROMPTS, JSON.stringify(Array.from(favs)));
+  } catch (e) {}
+  refreshPromptGalleryGrid();
+}
+
+function inferPromptCategory(p) {
+  if (p && p.category && p.category.trim()) return p.category.trim();
+  const hay = ((p.title || '') + ' ' + (p.description || '') + ' ' + (p.targetTool || '')).toLowerCase();
+  if (hay.includes('revisi')) return 'Prompt Revisi';
+  if (hay.includes('voice') || hay.includes('audio') || hay.includes('dubbing')) return 'Voice Over / Audio';
+  if (hay.includes('character') || hay.includes('karakter') || hay.includes('skrip') || hay.includes('script')) return 'Karakter & Skrip';
+  if (hay.includes('gaya') || hay.includes('style') || hay.includes('visual') || hay.includes('lego') || hay.includes('2d') || hay.includes('folk')) return 'Gaya Animasi';
+  if (hay.includes('video') || hay.includes('gerak') || hay.includes('kamera')) return 'Prompt Video';
+  return 'Gaya Animasi';
+}
+
+function getPromptVisualTheme(category) {
+  if (category === 'Gaya Animasi') {
+    return {
+      bg: 'linear-gradient(135deg, #E0F2FE 0%, #EDE9FE 100%)',
+      ink: '#3730A3',
+      svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z"/></svg>'
+    };
+  }
+  if (category === 'Prompt Video') {
+    return {
+      bg: 'linear-gradient(135deg, #DCFCE7 0%, #D1FAE5 100%)',
+      ink: '#166534',
+      svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>'
+    };
+  }
+  if (category === 'Prompt Revisi') {
+    return {
+      bg: 'linear-gradient(135deg, #FEF3C7 0%, #FFEDD5 100%)',
+      ink: '#9A3412',
+      svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>'
+    };
+  }
+  if (category === 'Voice Over / Audio') {
+    return {
+      bg: 'linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%)',
+      ink: '#075985',
+      svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>'
+    };
+  }
+  return {
+    bg: 'linear-gradient(135deg, #FCE7F3 0%, #FEF3C7 100%)',
+    ink: '#831843',
+    svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>'
+  };
+}
+
+function getFilteredPrompts(prompts) {
+  const favs = getFavoritePromptIds();
+  const q = (promptGalleryState.query || '').trim().toLowerCase();
+  const cat = promptGalleryState.category || 'Semua';
+
+  return (prompts || []).filter(p => {
+    const pCat = inferPromptCategory(p);
+    if (cat === 'Favorit') {
+      if (!favs.has(p.id)) return false;
+    } else if (cat !== 'Semua' && pCat !== cat) {
+      return false;
+    }
+
+    if (q) {
+      const hay = [p.title, p.targetTool, p.description, p.shortSummary, p.promptText, pCat].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderPromptsGalleryControls(prompts) {
+  const filtered = getFilteredPrompts(prompts);
+  return `
+    <div class="prompt-gallery-controls">
+      <div class="pg-search-row">
+        <div class="pg-search-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="pgSearchInput" class="pg-search-input" value="${escapeHtml(promptGalleryState.query)}" placeholder="Cari gaya animasi, prompt video, revisi, atau tool..." oninput="onPromptSearchInput(this.value)">
         </div>
+        <span class="pg-count-pill" id="promptGalleryCount">${filtered.length} dari ${(prompts || []).length} prompt</span>
       </div>
-      <div class="prompt-box" id="box_${p.id}">${escapeHtml(p.promptText)}</div>
-      <button type="button" class="btn-copy-prompt" onclick="copyPromptText('box_${p.id}')">
-        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.3" fill="none" style="vertical-align:-2px"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <div class="prompt-cat-bar" id="promptCatBar">
+        ${PROMPT_FILTER_TABS.map(cat => `
+          <button type="button" class="pg-cat-chip ${promptGalleryState.category === cat ? 'active' : ''}" onclick="setPromptGalleryCategory('${escapeHtml(cat)}')">
+            ${cat === 'Favorit' ? '★ Favorit' : escapeHtml(cat)}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function onPromptSearchInput(val) {
+  promptGalleryState.query = val || '';
+  refreshPromptGalleryGrid();
+}
+
+function setPromptGalleryCategory(cat) {
+  promptGalleryState.category = cat;
+  document.querySelectorAll('#promptCatBar .pg-cat-chip').forEach(btn => {
+    const label = btn.textContent.replace('★ ', '').trim();
+    btn.classList.toggle('active', label === cat);
+  });
+  refreshPromptGalleryGrid();
+}
+
+function refreshPromptGalleryGrid() {
+  const allPrompts = window.LMS_DB ? window.LMS_DB.getPrompts() : [];
+  const grid = document.getElementById('promptGalleryGrid');
+  const countEl = document.getElementById('promptGalleryCount');
+  if (grid) {
+    grid.innerHTML = renderPromptsHtml(allPrompts);
+  }
+  if (countEl) {
+    const filtered = getFilteredPrompts(allPrompts);
+    countEl.textContent = `${filtered.length} dari ${allPrompts.length} prompt`;
+  }
+}
+
+function renderPromptsHtml(prompts) {
+  const filtered = getFilteredPrompts(prompts);
+  if (filtered.length === 0) {
+    return `
+      <div class="pg-empty-state" style="grid-column:1 / -1">
+        <strong>Belum ada prompt yang cocok.</strong><br>
+        Coba ubah kata kunci pencarian atau pilih kategori "Semua".
+      </div>
+    `;
+  }
+
+  const favs = getFavoritePromptIds();
+  return filtered.map(p => {
+    const cat = inferPromptCategory(p);
+    const vis = getPromptVisualTheme(cat);
+    const isFav = favs.has(p.id);
+    const shortLine = (p.shortSummary && p.shortSummary.trim())
+      ? p.shortSummary.trim()
+      : (p.description && p.description.trim() ? p.description.trim() : 'Ketuk untuk melihat panduan & contoh pemakaian.');
+    const safeId = escapeHtml(p.id);
+
+    const visualHtml = p.imageUrl
+      ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}" class="pg-thumb-img" loading="lazy">`
+      : `<div class="pg-thumb-visual" style="background:${vis.bg};color:${vis.ink}">
+           <div class="pg-vis-icon">${vis.svg}</div>
+           <span>${escapeHtml(cat)}</span>
+         </div>`;
+
+    return `
+      <article class="pg-card">
+        <div class="pg-thumb" onclick="openPromptDetailModal('${safeId}')">
+          ${visualHtml}
+          <span class="pg-cat-badge">${escapeHtml(cat)}</span>
+          <button type="button" class="pg-fav-btn ${isFav ? 'active' : ''}" onclick="toggleFavoritePrompt('${safeId}', event)" title="${isFav ? 'Hapus dari Favorit' : 'Simpan ke Favorit'}" aria-label="Favorit">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+        <div class="pg-body" onclick="openPromptDetailModal('${safeId}')">
+          <div class="pg-tool-row">
+            <span>${escapeHtml(p.targetTool || 'AI Tool')}</span>
+          </div>
+          <h4 class="pg-title">${escapeHtml(p.title)}</h4>
+          <p class="pg-summary">${escapeHtml(shortLine)}</p>
+        </div>
+        <div class="pg-actions">
+          <button type="button" class="pg-btn-copy" onclick="copyPromptById('${safeId}', this)">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.3" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Salin Prompt</span>
+          </button>
+          <button type="button" class="pg-btn-guide" onclick="openPromptDetailModal('${safeId}')">
+            Panduan &amp; Contoh &rarr;
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function formatPromptWithVariables(text) {
+  return escapeHtml(text || '').replace(/\[([^\[\]\n]{1,60})\]/g, '<mark class="pg-var-hl">[$1]</mark>');
+}
+
+function openPromptDetailModal(id) {
+  const list = window.LMS_DB ? window.LMS_DB.getPrompts() : [];
+  const p = list.find(item => item.id === id);
+  if (!p) return;
+
+  const modal = document.getElementById('modalPromptDetail');
+  const titleEl = document.getElementById('mpTitle');
+  const badgesEl = document.getElementById('mpBadges');
+  const bodyEl = document.getElementById('mpBody');
+  if (!modal || !bodyEl) return;
+
+  const cat = inferPromptCategory(p);
+  if (titleEl) titleEl.textContent = p.title || 'Detail Prompt';
+  if (badgesEl) {
+    badgesEl.innerHTML = `
+      <span class="gallery-badge">${escapeHtml(cat)}</span>
+      <span class="gallery-badge" style="background:#FAF6EE;color:var(--brand-dark);border-color:var(--line)">${escapeHtml(p.targetTool || 'AI Tool')}</span>
+    `;
+  }
+
+  const hasVars = /\[[^\[\]\n]{1,60}\]/.test(p.promptText || '');
+  const visualHtml = p.imageUrl
+    ? `<div class="pg-modal-visual"><img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.title)}"></div>`
+    : '';
+  const guideText = (p.description || '').trim();
+  const exampleText = (p.exampleNote || '').trim();
+  const safeId = escapeHtml(p.id);
+
+  bodyEl.innerHTML = `
+    ${visualHtml}
+    ${guideText ? `
+      <div class="pg-modal-section">
+        <h4>Panduan Pemakaian</h4>
+        <p>${escapeHtml(guideText)}</p>
+      </div>
+    ` : ''}
+    ${exampleText ? `
+      <div class="pg-modal-section" style="background:#EFF6FF;border-color:#BFDBFE">
+        <h4 style="color:#1E40AF">Contoh Penggunaan &amp; Tips</h4>
+        <p style="color:#1E3A8A">${escapeHtml(exampleText)}</p>
+      </div>
+    ` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:13px;color:var(--brand-dark)">Teks Prompt Siap Salin</strong>
+      ${hasVars ? '<span style="font-size:11.5px;color:#8C5311;font-weight:750">Ganti teks bertanda [...] sesuai kebutuhan</span>' : ''}
+    </div>
+    <div class="prompt-box" style="max-height:260px;overflow-y:auto;margin-top:0" id="modalPromptBox_${safeId}">${formatPromptWithVariables(p.promptText)}</div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:14px">
+      <button type="button" class="pg-btn-copy" style="flex:1;min-height:46px;font-size:14px" onclick="copyPromptById('${safeId}', this)">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.3" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         <span>Salin Prompt Lengkap</span>
       </button>
-    </article>
-  `).join('');
+      <button type="button" class="btn-outline" style="padding:11px 16px;min-height:46px;font-size:13px" onclick="closePromptDetailModal()">Tutup</button>
+    </div>
+  `;
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePromptDetailModal() {
+  const modal = document.getElementById('modalPromptDetail');
+  if (modal) modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function copyPromptById(id, btnEl) {
+  const list = window.LMS_DB ? window.LMS_DB.getPrompts() : [];
+  const p = list.find(item => item.id === id);
+  const text = p ? (p.promptText || '') : '';
+  if (!text) return;
+
+  const onCopied = () => {
+    playSuccessTone();
+    window.showToast('Teks prompt lengkap berhasil disalin!');
+    if (btnEl) {
+      const prevHtml = btnEl.dataset.prevHtml || btnEl.innerHTML;
+      btnEl.dataset.prevHtml = prevHtml;
+      btnEl.classList.add('copied');
+      btnEl.innerHTML = '<span>Tersalin &check;</span>';
+      clearTimeout(btnEl._copyTimer);
+      btnEl._copyTimer = setTimeout(() => {
+        btnEl.classList.remove('copied');
+        btnEl.innerHTML = prevHtml;
+      }, 1800);
+    }
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(onCopied).catch(() => {
+      fallbackCopyText(text, onCopied);
+    });
+  } else {
+    fallbackCopyText(text, onCopied);
+  }
+}
+
+function fallbackCopyText(text, onDone) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand('copy');
+    if (onDone) onDone();
+  } catch (e) {
+    window.showToast('Gagal menyalin otomatis. Buka Panduan & salin manual.');
+  } finally {
+    document.body.removeChild(ta);
+  }
 }
 
 // ==========================================================================
@@ -2138,6 +2465,7 @@ window.addEventListener('click', (e) => {
     closeModal7Day();
     closeVideoModal();
     closeEditUsernameModal();
+    closePromptDetailModal();
   }
 });
 
