@@ -1751,9 +1751,15 @@
     padding: 0 14px;
   }
   .student-profile-card {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     padding: 18px 16px !important;
     gap: 16px !important;
+    box-sizing: border-box !important;
+  }
+  .student-profile-card > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .profile-level-badge {
     border-radius: 14px !important;
@@ -1781,7 +1787,9 @@
   }
   .profile-stats-box {
     width: 100% !important;
+    max-width: 100% !important;
     padding: 16px !important;
+    box-sizing: border-box !important;
   }
   .profile-quick-links {
     display: grid !important;
