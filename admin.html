@@ -1347,7 +1347,7 @@
 </div>
 
 <!-- MODAL STUDIO EDITOR: TAMBAH / EDIT PROMPT GALLERY -->
-<div id="modalAdminPromptEditor" class="admin-modal-backdrop" onclick="if(event.target===this) closePromptEditorModal()">
+<div id="modalAdminPromptEditor" class="admin-modal-overlay" onclick="if(event.target===this) closePromptEditorModal()">
   <div class="admin-modal-box" style="max-width:940px;padding:24px">
     <div class="admin-modal-head" style="margin-bottom:16px">
       <h3 id="promptModalHeading">Tambah Prompt Baru</h3>
@@ -2480,7 +2480,7 @@ function moveToolAsdosAdmin(idx, dir) {
 // 6. PROMPT GALLERY STUDIO LOGIC (KLASIFIKASI + MODAL EDITOR + LIVE PREVIEW)
 // ==========================================================================
 function escPrompt(str) {
-  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function getAdminPromptCategories() {
@@ -2713,7 +2713,7 @@ function renderAdminPrompts() {
 
     return `
       <article class="admin-pg-card">
-        <div class="admin-pg-thumb" onclick="openPromptEditorModal('${safeId}')">
+        <div class="admin-pg-thumb" data-prompt-id="${safeId}" onclick="openPromptEditorModal(this.dataset.promptId)">
           ${thumbHtml}
           <span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);color:var(--brand-dark);border:1px solid var(--line);font-size:10.5px;font-weight:850;padding:2px 9px;border-radius:99px">${escPrompt(cat)}</span>
         </div>
@@ -2727,13 +2727,13 @@ function renderAdminPrompts() {
         </div>
         <div class="admin-pg-foot">
           <div style="display:flex;gap:5px">
-            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" onclick="handleMovePrompt('${safeId}', -1)" title="Geser naik">&uarr;</button>
-            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" onclick="handleMovePrompt('${safeId}', 1)" title="Geser turun">&darr;</button>
-            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" onclick="handleDuplicatePrompt('${safeId}')" title="Duplikat prompt">Duplikat</button>
+            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleMovePrompt(this.dataset.promptId, -1)" title="Geser naik">&uarr;</button>
+            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleMovePrompt(this.dataset.promptId, 1)" title="Geser turun">&darr;</button>
+            <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleDuplicatePrompt(this.dataset.promptId)" title="Duplikat prompt">Duplikat</button>
           </div>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn-save" style="padding:5px 12px;font-size:12px;border-radius:8px" onclick="openPromptEditorModal('${safeId}')">Edit</button>
-            <button type="button" class="btn-del" onclick="handleDeletePrompt('${safeId}')">Hapus</button>
+            <button type="button" class="btn-save" style="padding:5px 12px;font-size:12px;border-radius:8px" data-prompt-id="${safeId}" onclick="openPromptEditorModal(this.dataset.promptId)">Edit</button>
+            <button type="button" class="btn-del" data-prompt-id="${safeId}" onclick="handleDeletePrompt(this.dataset.promptId)">Hapus</button>
           </div>
         </div>
       </article>
@@ -2749,8 +2749,11 @@ function openPromptEditorModal(id = '') {
 
   if (id) {
     const list = window.LMS_DB.getPrompts();
-    const p = list.find(item => item.id === id);
-    if (!p) return;
+    const p = list.find(item => String(item.id) === String(id));
+    if (!p) {
+      window.showToast('Data prompt tidak ditemukan.');
+      return;
+    }
     const cat = inferAdminPromptCategory(p);
     syncAdminPromptCategoryDropdowns(cat);
 
@@ -2788,6 +2791,8 @@ function openPromptEditorModal(id = '') {
 
   updateAdminPromptCharInfo();
   updateAdminPromptLivePreview();
+  const modalBox = modal.querySelector('.admin-modal-box');
+  if (modalBox) modalBox.scrollTop = 0;
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
