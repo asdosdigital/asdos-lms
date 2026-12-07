@@ -2361,6 +2361,37 @@ CREATE POLICY "Akses publik hapus whitelist" ON public.whitelist_students FOR DE
 
 DROP POLICY IF EXISTS "Akses publik hapus settings" ON public.lms_global_settings;
 CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DELETE USING (true);
+
+-- Tabel Ulasan Bintang, Review Publik & Saran Privat Siswa
+CREATE TABLE IF NOT EXISTS public.student_reviews (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  student_email TEXT UNIQUE NOT NULL,
+  student_name TEXT NOT NULL,
+  rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  review_text TEXT DEFAULT '',
+  suggestion_text TEXT DEFAULT '',
+  is_published BOOLEAN NOT NULL DEFAULT true,
+  is_suggestion_read BOOLEAN NOT NULL DEFAULT false,
+  trigger_source TEXT DEFAULT '',
+  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_reviews_pub ON public.student_reviews(is_published, created_at DESC);
+
+ALTER TABLE public.student_reviews ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Akses publik baca ulasan" ON public.student_reviews;
+CREATE POLICY "Akses publik baca ulasan" ON public.student_reviews FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Akses publik tulis ulasan" ON public.student_reviews;
+CREATE POLICY "Akses publik tulis ulasan" ON public.student_reviews FOR INSERT WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Akses publik update ulasan" ON public.student_reviews;
+CREATE POLICY "Akses publik update ulasan" ON public.student_reviews FOR UPDATE USING (true);
+
+DROP POLICY IF EXISTS "Akses publik hapus ulasan" ON public.student_reviews;
+CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE USING (true);
 `;
 
   // ==========================================================================
@@ -2495,6 +2526,268 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
     return true;
   }
 
+  // ==========================================================================
+  // STUDENT REVIEWS (PUBLIC STARS/REVIEW) & PRIVATE SUGGESTIONS
+  // ==========================================================================
+  const KEY_LOCAL_REVIEWS = 'asdos_lms_local_reviews_v1';
+  const KEY_REVIEW_SUBMITTED_PREFIX = 'asdos_review_submitted_';
+
+  function getLocalReviewsList() {
+    try {
+      const raw = localStorage.getItem(KEY_LOCAL_REVIEWS);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalReviewsList(list) {
+    try {
+      localStorage.setItem(KEY_LOCAL_REVIEWS, JSON.stringify(Array.isArray(list) ? list : []));
+    } catch (e) {}
+  }
+
+  async function hasStudentSubmittedReview(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return false;
+    try {
+      if (localStorage.getItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail) === '1') {
+        return true;
+      }
+    } catch (e) {}
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return getLocalReviewsList().some(r => String(r.student_email || '').toLowerCase() === cleanEmail);
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?student_email=eq.${encodeURIComponent(cleanEmail)}&select=id&limit=1`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) return false;
+      const rows = await resp.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        try { localStorage.setItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail, '1'); } catch (e) {}
+        return true;
+      }
+      return false;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function submitStudentReview(input) {
+    const cleanEmail = String((input && input.studentEmail) || '').trim().toLowerCase();
+    const cleanName = String((input && input.studentName) || 'Peserta Asdos').trim() || 'Peserta Asdos';
+    const ratingNum = Math.max(1, Math.min(5, parseInt(input && input.rating, 10) || 0));
+    const reviewText = String((input && input.reviewText) || '').trim();
+    const suggestionText = String((input && input.suggestionText) || '').trim();
+    const triggerSource = String((input && input.triggerSource) || '').trim();
+
+    if (!cleanEmail) {
+      return { success: false, message: 'Sesi siswa tidak ditemukan. Silakan login ulang.' };
+    }
+    if (!ratingNum || ratingNum < 1 || ratingNum > 5) {
+      return { success: false, message: 'Silakan pilih rating 1 sampai 5 bintang terlebih dahulu.' };
+    }
+    if (!reviewText && !suggestionText) {
+      return { success: false, message: 'Tuliskan review singkat atau saran Anda terlebih dahulu.' };
+    }
+
+    // Auto-Publish Cerdas: 4-5 bintang otomatis tampil di Landing Page; 1-3 bintang masuk moderasi Admin dulu
+    const isPublished = ratingNum >= 4;
+    const nowIso = new Date().toISOString();
+
+    const payload = {
+      student_email: cleanEmail,
+      student_name: cleanName.slice(0, 60),
+      rating: ratingNum,
+      review_text: reviewText.slice(0, 1000),
+      suggestion_text: suggestionText.slice(0, 1500),
+      is_published: isPublished,
+      is_suggestion_read: suggestionText ? false : true,
+      trigger_source: triggerSource.slice(0, 40),
+      updated_at: nowIso
+    };
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      const localList = getLocalReviewsList().filter(r => String(r.student_email || '').toLowerCase() !== cleanEmail);
+      const localItem = Object.assign({ id: 'local-' + Date.now(), created_at: nowIso }, payload);
+      localList.unshift(localItem);
+      saveLocalReviewsList(localList);
+      try { localStorage.setItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail, '1'); } catch (e) {}
+      return { success: true, isPublished, review: localItem, offline: true };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?on_conflict=student_email`, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => '');
+        if (errTxt.includes('student_reviews') || resp.status === 404) {
+          return { success: false, message: 'Tabel ulasan belum aktif di Supabase. Hubungi Admin untuk menjalankan Skema SQL terbaru.' };
+        }
+        return { success: false, message: 'Gagal menyimpan ulasan (' + resp.status + '). Coba lagi sebentar lagi.' };
+      }
+
+      const rows = await resp.json().catch(() => []);
+      const saved = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'srv-' + Date.now(), created_at: nowIso }, payload);
+      try { localStorage.setItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail, '1'); } catch (e) {}
+      return { success: true, isPublished, review: saved };
+    } catch (e) {
+      return { success: false, message: 'Koneksi sedang lambat. Gagal mengirim ulasan, silakan coba lagi.' };
+    }
+  }
+
+  // PENTING: Halaman publik (index.html) HANYA mengambil kolom publik (nama, rating, review, tanggal).
+  // Kolom suggestion_text dan student_email TIDAK PERNAH dimuat di landing page publik.
+  async function fetchPublicReviews(limit = 30) {
+    const safeLimit = Math.max(1, Math.min(100, Number(limit) || 30));
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return getLocalReviewsList()
+        .filter(r => r && r.is_published && String(r.review_text || '').trim().length > 0)
+        .map(r => ({
+          id: r.id,
+          student_name: r.student_name,
+          rating: r.rating,
+          review_text: r.review_text,
+          created_at: r.created_at
+        }))
+        .slice(0, safeLimit);
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?is_published=eq.true&select=id,student_name,rating,review_text,created_at&order=created_at.desc&limit=${safeLimit}`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) return [];
+      const rows = await resp.json();
+      if (!Array.isArray(rows)) return [];
+      return rows.filter(r => r && String(r.review_text || '').trim().length > 0);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function fetchAllReviewsForAdmin() {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: true, reviews: getLocalReviewsList(), offline: true };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?select=id,student_email,student_name,rating,review_text,suggestion_text,is_published,is_suggestion_read,trigger_source,created_at&order=created_at.desc&limit=200`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) {
+        const errText = await resp.text().catch(() => '');
+        return { success: false, reviews: [], message: `Gagal memuat ulasan (${resp.status}): ${errText}` };
+      }
+      const rows = await resp.json();
+      return { success: true, reviews: Array.isArray(rows) ? rows : [] };
+    } catch (e) {
+      return { success: false, reviews: [], message: 'Gagal terhubung ke Supabase: ' + e.message };
+    }
+  }
+
+  async function updateStudentReviewAdmin(id, patch) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId || !patch || typeof patch !== 'object') {
+      return { success: false, message: 'ID ulasan tidak valid.' };
+    }
+    const cleanPatch = { updated_at: new Date().toISOString() };
+    if (typeof patch.is_published === 'boolean') cleanPatch.is_published = patch.is_published;
+    if (typeof patch.is_suggestion_read === 'boolean') cleanPatch.is_suggestion_read = patch.is_suggestion_read;
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      const localList = getLocalReviewsList();
+      const idx = localList.findIndex(r => String(r.id) === cleanId);
+      if (idx >= 0) {
+        localList[idx] = Object.assign({}, localList[idx], cleanPatch);
+        saveLocalReviewsList(localList);
+        return { success: true, review: localList[idx] };
+      }
+      return { success: false, message: 'Ulasan tidak ditemukan.' };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?id=eq.${encodeURIComponent(cleanId)}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(cleanPatch)
+      });
+      if (!resp.ok) {
+        return { success: false, message: 'Gagal memperbarui status ulasan (' + resp.status + ').' };
+      }
+      const rows = await resp.json().catch(() => []);
+      return { success: true, review: Array.isArray(rows) ? rows[0] : null };
+    } catch (e) {
+      return { success: false, message: 'Gagal memperbarui ulasan: ' + e.message };
+    }
+  }
+
+  async function deleteStudentReviewAdmin(id) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return { success: false, message: 'ID ulasan tidak valid.' };
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      const next = getLocalReviewsList().filter(r => String(r.id) !== cleanId);
+      saveLocalReviewsList(next);
+      return { success: true };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?id=eq.${encodeURIComponent(cleanId)}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) {
+        return { success: false, message: 'Gagal menghapus ulasan (' + resp.status + ').' };
+      }
+      return { success: true };
+    } catch (e) {
+      return { success: false, message: 'Gagal menghapus ulasan: ' + e.message };
+    }
+  }
+
   function exportAllData() {
     return JSON.stringify({
       version: '2.0',
@@ -2597,6 +2890,12 @@ CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DE
     saveStudentProgress,
     getStudentProgress,
     fetchStudentProgressFromSupabase,
+    hasStudentSubmittedReview,
+    submitStudentReview,
+    fetchPublicReviews,
+    fetchAllReviewsForAdmin,
+    updateStudentReviewAdmin,
+    deleteStudentReviewAdmin,
     pushAllSettingsToSupabase,
     testSupabaseConnection,
     syncAllLocalWhitelistToSupabase,

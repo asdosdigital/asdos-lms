@@ -526,6 +526,49 @@
       color: var(--muted);
       line-height: 1.55;
     }
+    .testi-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .testi-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF8E6;
+      border: 1.5px solid #F3D999;
+      color: #8C5311;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 850;
+    }
+    .testi-score-pill svg {
+      color: #F59E0B;
+      flex-shrink: 0;
+    }
+    .testi-more-wrap {
+      text-align: center;
+      margin-top: 20px;
+    }
+    .btn-testi-more {
+      border: 1.5px solid var(--brand);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-testi-more:hover {
+      background: #FAF6EE;
+      transform: translateY(-1px);
+    }
 
     /* FAQ */
     .faq-list {
@@ -892,15 +935,16 @@
   </section>
 
   <!-- KESAN PESERTA / TESTIMONI -->
-  <section class="sec">
+  <section class="sec" id="reviews">
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow-pill">BUKTI NYATA</div>
         <h2>Kesan Peserta yang Sudah Mencoba</h2>
         <p>Pengalaman nyata teman-teman belajar yang memulai dari nol tanpa keahlian animasi sebelumnya.</p>
+        <div class="testi-summary-bar" id="publicTestimonialsSummary"></div>
       </div>
 
-      <div class="testimonial-grid">
+      <div class="testimonial-grid" id="publicTestimonialsGrid">
         <div class="testimonial-card">
           <div class="testi-avatar">K</div>
           <div class="rating-stars" aria-label="5 bintang">
@@ -953,6 +997,7 @@
           <span>"Sangat membantu untuk saya yang masih awal belajar teknologi. Ternyata membuat animasi tidak serumit yang dibayangkan. Terima kasih banyak!"</span>
         </div>
       </div>
+      <div class="testi-more-wrap" id="publicTestimonialsMoreWrap" style="display:none"></div>
     </div>
   </section>
 
@@ -1036,7 +1081,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261030-v7"></script>
+<script src="lms-db.js?v=20261207-rev1"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 function renderCurriculum() {
@@ -1121,10 +1166,129 @@ function renderCurriculum() {
   }).join('');
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', renderCurriculum);
-} else {
+const STARTER_TESTIMONIALS = [
+  {
+    student_name: 'Karenyatiadi',
+    rating: 5,
+    review_text: 'Terima kasih ilmunya. Terima kasih buat tim Asdos Digital yang sudah mengajarkan AI dan mewadahi orang-orang hebat yang tidak pelit ilmu. Berkah selalu!'
+  },
+  {
+    student_name: 'Bustomi',
+    rating: 5,
+    review_text: 'Lebih keren lagi, Asdos mengajari kita sampai bisa promosi di TikTok. Mantap materinya, langsung bisa dipraktikkan.'
+  },
+  {
+    student_name: 'Miftahurrahmah',
+    rating: 5,
+    review_text: 'Belajar di sini the best. Apa yang dijelaskan langsung dimengerti dan tidak ribet. Sekali mencoba langsung bisa, senang dengan hasil karya sendiri.'
+  },
+  {
+    student_name: 'Fitriani',
+    rating: 5,
+    review_text: 'Sangat membantu untuk saya yang masih awal belajar teknologi. Ternyata membuat animasi tidak serumit yang dibayangkan. Terima kasih banyak!'
+  }
+];
+
+let publicReviewsMerged = [];
+let showAllPublicReviews = false;
+
+function escapePublicHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function buildPublicStarsSvg(ratingNum) {
+  const count = Math.max(1, Math.min(5, Number(ratingNum) || 5));
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    const colorAttr = i <= count ? '' : ' style="color:#E5DAC7"';
+    html += '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"' + colorAttr + '><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  }
+  return html;
+}
+
+function renderPublicReviewsGrid() {
+  const grid = document.getElementById('publicTestimonialsGrid');
+  const summaryEl = document.getElementById('publicTestimonialsSummary');
+  const moreWrap = document.getElementById('publicTestimonialsMoreWrap');
+  if (!grid || publicReviewsMerged.length === 0) return;
+
+  const avg = publicReviewsMerged.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / publicReviewsMerged.length;
+  if (summaryEl) {
+    summaryEl.innerHTML =
+      '<span class="testi-score-pill">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+      '<span>' + avg.toFixed(1) + ' / 5.0</span>' +
+      '<span style="font-weight:700;opacity:0.8">&bull; ' + publicReviewsMerged.length + ' Ulasan Peserta</span>' +
+      '</span>';
+  }
+
+  const visibleList = showAllPublicReviews ? publicReviewsMerged : publicReviewsMerged.slice(0, 4);
+  grid.innerHTML = visibleList.map(r => {
+    const name = String(r.student_name || 'Peserta Asdos').trim() || 'Peserta Asdos';
+    const initial = name.charAt(0).toUpperCase();
+    const ratingNum = Math.max(1, Math.min(5, Number(r.rating) || 5));
+    const review = String(r.review_text || '').trim();
+    return (
+      '<div class="testimonial-card">' +
+      '<div class="testi-avatar">' + escapePublicHtml(initial) + '</div>' +
+      '<div class="rating-stars" aria-label="' + ratingNum + ' bintang">' + buildPublicStarsSvg(ratingNum) + '</div>' +
+      '<strong>' + escapePublicHtml(name) + '</strong>' +
+      '<span>&ldquo;' + escapePublicHtml(review) + '&rdquo;</span>' +
+      '</div>'
+    );
+  }).join('');
+
+  if (moreWrap) {
+    if (publicReviewsMerged.length > 4) {
+      moreWrap.style.display = 'block';
+      moreWrap.innerHTML =
+        '<button type="button" class="btn-testi-more" onclick="togglePublicReviewsExpand()">' +
+        (showAllPublicReviews ? 'Tampilkan Lebih Sedikit' : ('Lihat Semua Ulasan (' + publicReviewsMerged.length + ')')) +
+        '</button>';
+    } else {
+      moreWrap.style.display = 'none';
+    }
+  }
+}
+
+function togglePublicReviewsExpand() {
+  showAllPublicReviews = !showAllPublicReviews;
+  renderPublicReviewsGrid();
+}
+
+async function loadAndRenderPublicReviews() {
+  if (!window.LMS_DB || !window.LMS_DB.fetchPublicReviews) return;
+  try {
+    const remoteRows = await window.LMS_DB.fetchPublicReviews(30);
+    if (!Array.isArray(remoteRows) || remoteRows.length === 0) return;
+
+    const seenTexts = new Set();
+    const combined = [];
+    remoteRows.concat(STARTER_TESTIMONIALS).forEach(item => {
+      const txt = String((item && item.review_text) || '').trim();
+      if (!txt) return;
+      const key = (String((item && item.student_name) || '').toLowerCase() + '|' + txt.toLowerCase());
+      if (seenTexts.has(key)) return;
+      seenTexts.add(key);
+      combined.push(item);
+    });
+
+    if (combined.length > 0) {
+      publicReviewsMerged = combined;
+      renderPublicReviewsGrid();
+    }
+  } catch (e) {}
+}
+
+function initLandingPage() {
   renderCurriculum();
+  loadAndRenderPublicReviews();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initLandingPage);
+} else {
+  initLandingPage();
 }
 </script>
 </body>

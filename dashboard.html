@@ -1205,6 +1205,99 @@
         animation: none !important;
       }
     }
+
+    /* =====================================================================
+       MODAL ULASAN BINTANG, REVIEW PUBLIK & SARAN PRIVAT
+       ===================================================================== */
+    .rv-stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 8px;
+    }
+    .rv-star-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FAF6EE;
+      color: #CBBBA6;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .rv-star-btn:hover {
+      transform: translateY(-2px);
+      border-color: #F59E0B;
+      color: #F59E0B;
+    }
+    .rv-star-btn.active {
+      background: #FFF8E6;
+      border-color: #F59E0B;
+      color: #F59E0B;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+    }
+    .rv-rating-label {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      min-height: 20px;
+      margin-bottom: 14px;
+    }
+    .rv-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .rv-field-head label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      margin: 0;
+    }
+    .rv-tag-public {
+      font-size: 11px;
+      font-weight: 750;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #E8F3F5;
+      color: var(--brand-dark);
+      border: 1px solid #C6E0E5;
+    }
+    .rv-tag-private {
+      font-size: 11px;
+      font-weight: 750;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FAF3E8;
+      color: #8C5311;
+      border: 1px solid #EBDAC3;
+    }
+    .rv-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.5;
+      resize: vertical;
+      box-sizing: border-box;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .rv-textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(31, 107, 122, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -1344,9 +1437,73 @@
   </div>
 </div>
 
+<!-- MODAL: ULASAN SINGKAT & SARAN SISWA (DAY 5+ / KUNJUNGAN BERULANG) -->
+<div id="modalStudentReview" class="modal-backdrop">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <div style="font-size:11px;font-weight:850;letter-spacing:0.6px;color:var(--brand);margin-bottom:3px">SUARA PESERTA ASDOS</div>
+        <h3 style="margin:0;line-height:1.3">Gimana Pengalaman Belajarmu?</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeStudentReviewModal(true)" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="padding:18px 20px 20px;max-height:80vh;overflow-y:auto">
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.5">
+        Masukan singkat kamu sangat berarti supaya materi dan bimbingan di kelas makin mudah dipahami.
+      </p>
+
+      <form onsubmit="event.preventDefault(); submitStudentReviewModal();">
+        <div class="rv-stars-row" id="rvStarsRow" role="radiogroup" aria-label="Rating bintang">
+          <button type="button" class="rv-star-btn" data-star="1" onclick="setStudentReviewRating(1)" aria-label="1 bintang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" class="rv-star-btn" data-star="2" onclick="setStudentReviewRating(2)" aria-label="2 bintang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" class="rv-star-btn" data-star="3" onclick="setStudentReviewRating(3)" aria-label="3 bintang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" class="rv-star-btn" data-star="4" onclick="setStudentReviewRating(4)" aria-label="4 bintang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <button type="button" class="rv-star-btn" data-star="5" onclick="setStudentReviewRating(5)" aria-label="5 bintang">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+        </div>
+        <div class="rv-rating-label" id="rvRatingLabel">Pilih bintang 1 - 5 di atas</div>
+
+        <div style="margin-bottom:14px">
+          <div class="rv-field-head">
+            <label for="rvReviewInput">Review / Kesan Belajar</label>
+            <span class="rv-tag-public">Tampil di halaman utama</span>
+          </div>
+          <textarea id="rvReviewInput" class="rv-textarea" rows="3" maxlength="800" placeholder="Ceritakan kesan kamu selama belajar di Asdos Digital..."></textarea>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <div class="rv-field-head">
+            <label for="rvSuggestionInput">Saran &amp; Masukan</label>
+            <span class="rv-tag-private">Privat (Khusus Admin)</span>
+          </div>
+          <textarea id="rvSuggestionInput" class="rv-textarea" rows="2" maxlength="1000" placeholder="Opsional: ada materi tambahan, fitur, atau hal yang perlu kami perbaiki?"></textarea>
+        </div>
+
+        <div id="rvErrorNotice" class="auth-notice danger" style="display:none;margin-bottom:12px"></div>
+
+        <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center">
+          <button type="button" class="btn-outline" style="padding:10px 15px;font-size:13px" onclick="closeStudentReviewModal(true)">Nanti Saja</button>
+          <button type="submit" id="btnSubmitStudentReview" class="btn-save" style="padding:10px 18px;font-size:13.5px">Kirim Ulasan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261202-f2"></script>
+<script src="lms-db.js?v=20261207-rev1"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
 <script>
 // ==========================================================================
@@ -1990,6 +2147,10 @@ function renderDashboard() {
   // Inisialisasi gestur sentuh (thumb swipe)
   initSwipeGestures();
   goToDashboardTab(currentTabIndex, false);
+
+  // Catat kunjungan & jadwalkan cek pop-up ulasan (Day 5+ atau 4x visit)
+  recordDashboardVisit();
+  scheduleStudentReviewCheck(student, overall);
 }
 
 // ==========================================================================
@@ -3210,9 +3371,267 @@ async function doLogout() {
     currentTabIndex = 0;
     tabScrollPositions = { 0: null, 1: null, 2: null };
     isMobileProfileExpanded = false;
+    hasCheckedStudentReviewInSession = false;
+    if (reviewPromptTimerId) {
+      clearTimeout(reviewPromptTimerId);
+      reviewPromptTimerId = null;
+    }
     learnGalleryState.status = 'all';
     learnGalleryState.query = '';
     renderDashboard();
+  }
+}
+
+// ==========================================================================
+// POP-UP ULASAN BINTANG, REVIEW PUBLIK & SARAN PRIVAT (DAY 5+ / 4x VISIT)
+// ==========================================================================
+const KEY_REVIEW_VISIT_LOG = 'asdos_dash_visit_log_v1';
+const KEY_REVIEW_DISMISS_PREFIX = 'asdos_review_dismiss_';
+const REVIEW_MIN_VISIT_GAP_MS = 30 * 60 * 1000; // Maks 1 visit terhitung per 30 menit
+const REVIEW_SNOOZE_MS = 3 * 24 * 60 * 60 * 1000; // Tunda 3 hari jika user klik "Nanti Saja"
+const REVIEW_RATING_LABELS = {
+  1: 'Perlu banyak perbaikan',
+  2: 'Kurang memuaskan',
+  3: 'Cukup membantu',
+  4: 'Bagus & mudah diikuti',
+  5: 'Luar biasa, sangat membantu!'
+};
+
+let currentReviewRating = 0;
+let currentReviewTriggerSource = '';
+let hasCheckedStudentReviewInSession = false;
+let reviewPromptTimerId = null;
+
+function recordDashboardVisit() {
+  try {
+    const raw = localStorage.getItem(KEY_REVIEW_VISIT_LOG);
+    const data = raw ? JSON.parse(raw) : { count: 0, lastVisitAt: 0 };
+    const now = Date.now();
+    const last = Number(data.lastVisitAt) || 0;
+    let count = Number(data.count) || 0;
+    if (!last || (now - last) >= REVIEW_MIN_VISIT_GAP_MS) {
+      count += 1;
+      localStorage.setItem(KEY_REVIEW_VISIT_LOG, JSON.stringify({ count: count, lastVisitAt: now }));
+    }
+    return count;
+  } catch (e) {
+    return 1;
+  }
+}
+
+function getDashboardVisitCount() {
+  try {
+    const raw = localStorage.getItem(KEY_REVIEW_VISIT_LOG);
+    const data = raw ? JSON.parse(raw) : null;
+    return (data && Number(data.count)) ? Number(data.count) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function isDay5ReachedForReview(overall) {
+  if (overall && Number(overall.completedDays) >= 4) return true;
+  try {
+    const day5Steps = localStorage.getItem('asdos_day5_steps');
+    if (day5Steps) {
+      const arr = JSON.parse(day5Steps);
+      if (Array.isArray(arr) && arr.some(Boolean)) return true;
+    }
+    const day5Pos = localStorage.getItem('asdos_day5_pos');
+    if (day5Pos !== null && Number(day5Pos) > 0) return true;
+    const rawProg = localStorage.getItem('asdos_lms_progress_v32') || localStorage.getItem('asdos_lms_progress_v31');
+    if (rawProg) {
+      const parsed = JSON.parse(rawProg);
+      if (parsed && Array.isArray(parsed.day5) && parsed.day5.some(Boolean)) return true;
+    }
+    const lastActRaw = localStorage.getItem('asdos_lms_last_activity_v1');
+    if (lastActRaw) {
+      const lastAct = JSON.parse(lastActRaw);
+      if (lastAct && lastAct.kind === 'day' && Number(lastAct.day) >= 5) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function getReviewDismissInfo(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) return { count: 0, nextAskAt: 0 };
+  try {
+    const raw = localStorage.getItem(KEY_REVIEW_DISMISS_PREFIX + cleanEmail);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      count: (parsed && Number(parsed.count)) ? Number(parsed.count) : 0,
+      nextAskAt: (parsed && Number(parsed.nextAskAt)) ? Number(parsed.nextAskAt) : 0
+    };
+  } catch (e) {
+    return { count: 0, nextAskAt: 0 };
+  }
+}
+
+function markReviewDismissed(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) return;
+  const prev = getReviewDismissInfo(cleanEmail);
+  try {
+    localStorage.setItem(KEY_REVIEW_DISMISS_PREFIX + cleanEmail, JSON.stringify({
+      count: prev.count + 1,
+      nextAskAt: Date.now() + REVIEW_SNOOZE_MS
+    }));
+  } catch (e) {}
+}
+
+function scheduleStudentReviewCheck(student, overall) {
+  if (hasCheckedStudentReviewInSession) return;
+  if (!student || !student.email || !student.hasSetUsername) return;
+  hasCheckedStudentReviewInSession = true;
+
+  const day5Ok = isDay5ReachedForReview(overall);
+  const visits = getDashboardVisitCount();
+  const visitOk = visits >= 4;
+  if (!day5Ok && !visitOk) return;
+
+  const dismissInfo = getReviewDismissInfo(student.email);
+  if (dismissInfo.count >= 3 || Date.now() < dismissInfo.nextAskAt) return;
+
+  const triggerSource = day5Ok ? 'day_5_plus' : ('visit_' + visits);
+  if (reviewPromptTimerId) clearTimeout(reviewPromptTimerId);
+
+  reviewPromptTimerId = setTimeout(async () => {
+    const curStudent = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+    if (!curStudent || !curStudent.email || !curStudent.hasSetUsername) return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+
+    const alreadySubmitted = (window.LMS_DB && window.LMS_DB.hasStudentSubmittedReview)
+      ? await window.LMS_DB.hasStudentSubmittedReview(curStudent.email)
+      : false;
+    if (alreadySubmitted) return;
+
+    if (!document.querySelector('.modal-backdrop.open')) {
+      openStudentReviewModal(triggerSource);
+    }
+  }, 2400);
+}
+
+function setStudentReviewRating(starVal) {
+  const num = Math.max(1, Math.min(5, Number(starVal) || 0));
+  currentReviewRating = num;
+  document.querySelectorAll('#rvStarsRow .rv-star-btn').forEach(btn => {
+    const s = Number(btn.dataset.star || 0);
+    btn.classList.toggle('active', s > 0 && s <= num);
+  });
+  const lbl = document.getElementById('rvRatingLabel');
+  if (lbl) {
+    lbl.textContent = REVIEW_RATING_LABELS[num] || 'Pilih bintang 1 - 5 di atas';
+  }
+  const err = document.getElementById('rvErrorNotice');
+  if (err) err.style.display = 'none';
+}
+
+function openStudentReviewModal(triggerSource = 'manual') {
+  currentReviewRating = 0;
+  currentReviewTriggerSource = triggerSource || 'manual';
+  document.querySelectorAll('#rvStarsRow .rv-star-btn').forEach(btn => btn.classList.remove('active'));
+  const lbl = document.getElementById('rvRatingLabel');
+  if (lbl) lbl.textContent = 'Pilih bintang 1 - 5 di atas';
+  const revIn = document.getElementById('rvReviewInput');
+  const sugIn = document.getElementById('rvSuggestionInput');
+  const err = document.getElementById('rvErrorNotice');
+  if (revIn) revIn.value = '';
+  if (sugIn) sugIn.value = '';
+  if (err) err.style.display = 'none';
+
+  const modal = document.getElementById('modalStudentReview');
+  if (modal) {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+
+function closeStudentReviewModal(recordSnooze = false) {
+  const modal = document.getElementById('modalStudentReview');
+  if (!modal || !modal.classList.contains('open')) return;
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  if (recordSnooze) {
+    const curStudent = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+    if (curStudent && curStudent.email) {
+      markReviewDismissed(curStudent.email);
+    }
+  }
+}
+
+async function submitStudentReviewModal() {
+  const err = document.getElementById('rvErrorNotice');
+  const btn = document.getElementById('btnSubmitStudentReview');
+  const revIn = document.getElementById('rvReviewInput');
+  const sugIn = document.getElementById('rvSuggestionInput');
+
+  const reviewText = (revIn ? revIn.value : '').trim();
+  const suggestionText = (sugIn ? sugIn.value : '').trim();
+
+  if (!currentReviewRating || currentReviewRating < 1 || currentReviewRating > 5) {
+    if (err) {
+      err.textContent = 'Silakan pilih rating 1 sampai 5 bintang terlebih dahulu.';
+      err.style.display = 'block';
+    }
+    return;
+  }
+
+  if (!reviewText && !suggestionText) {
+    if (err) {
+      err.textContent = 'Mohon isi ulasan singkat atau saran Anda sebelum mengirim.';
+      err.style.display = 'block';
+    }
+    return;
+  }
+
+  const student = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+  if (!student || !student.email) {
+    if (err) {
+      err.textContent = 'Sesi login tidak ditemukan. Silakan refresh halaman.';
+      err.style.display = 'block';
+    }
+    return;
+  }
+
+  if (err) err.style.display = 'none';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Mengirim...';
+  }
+
+  try {
+    const res = await window.LMS_DB.submitStudentReview({
+      studentEmail: student.email,
+      studentName: student.username || student.name || 'Peserta Asdos',
+      rating: currentReviewRating,
+      reviewText: reviewText,
+      suggestionText: suggestionText,
+      triggerSource: currentReviewTriggerSource
+    });
+
+    if (res && res.success) {
+      closeStudentReviewModal(false);
+      playSuccessTone();
+      window.showToast('Terima kasih! Ulasan & masukan kamu sudah tersimpan.');
+    } else {
+      if (err) {
+        err.textContent = (res && res.message) ? res.message : 'Gagal mengirim ulasan. Coba lagi.';
+        err.style.display = 'block';
+      }
+    }
+  } catch (e) {
+    if (err) {
+      err.textContent = 'Terjadi gangguan koneksi. Coba kirim ulang sebentar lagi.';
+      err.style.display = 'block';
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Kirim Ulasan';
+    }
   }
 }
 
@@ -3223,6 +3642,7 @@ window.addEventListener('click', (e) => {
     closeVideoModal();
     closeEditUsernameModal();
     closePromptDetailModal();
+    closeStudentReviewModal(true);
   }
 });
 

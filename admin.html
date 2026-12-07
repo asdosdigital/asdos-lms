@@ -639,6 +639,121 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* Ulasan & Saran Siswa Admin Panel */
+    .admin-rv-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 640px) {
+      .admin-rv-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .admin-rv-metric-card {
+        padding: 10px 8px !important;
+      }
+      .admin-rv-metric-val {
+        font-size: 19px !important;
+      }
+      .admin-rv-metric-lbl {
+        font-size: 10.5px !important;
+      }
+    }
+    .admin-rv-metric-card {
+      background: #FAF6EE;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .admin-rv-metric-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--brand-dark);
+      line-height: 1.15;
+    }
+    .admin-rv-metric-lbl {
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .admin-rv-list {
+      display: grid;
+      gap: 14px;
+    }
+    .admin-rv-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 12px rgba(80, 55, 30, 0.04);
+    }
+    .admin-rv-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .admin-rv-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #F59E0B;
+      vertical-align: middle;
+    }
+    .admin-rv-badge-pub {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--leaf);
+      color: var(--go-dark);
+      border: 1px solid var(--leaf-line);
+    }
+    .admin-rv-badge-priv {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FFF3BF;
+      color: #8C5311;
+      border: 1px solid #E8CF6A;
+    }
+    .admin-rv-review-box {
+      background: #FAF8F4;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .admin-rv-suggestion-box {
+      background: #FFF9EB;
+      border: 1.5px solid #F0D9A7;
+      border-radius: 12px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      color: #4A3211;
+      line-height: 1.5;
+    }
+    .admin-rv-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
   </style>
 </head>
 <body>
@@ -715,6 +830,9 @@
     </button>
     <button type="button" class="atab-btn" onclick="switchAdminTab('sec-prompts')">
       Bank Prompt
+    </button>
+    <button type="button" class="atab-btn" onclick="switchAdminTab('sec-reviews')">
+      Ulasan &amp; Saran (<span id="countAdminReviews">0</span>)
     </button>
     <button type="button" class="atab-btn" onclick="switchAdminTab('sec-database')">
       Database Cloud &amp; Backup
@@ -1086,7 +1204,54 @@
   </section>
 
   <!-- =================================================================== -->
-  <!-- TAB 5: DATABASE & BACKUP                                            -->
+  <!-- TAB 5: ULASAN BINTANG, REVIEW PUBLIK & SARAN PRIVAT SISWA           -->
+  <!-- =================================================================== -->
+  <section id="sec-reviews" class="tab-section">
+    <div class="panel-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h3 style="margin:0 0 4px">Ulasan &amp; Saran Peserta</h3>
+          <p class="pdesc" style="margin:0">Bintang 4–5 otomatis tampil di halaman utama (Landing Page). Bintang 1–3 &amp; seluruh <strong>Saran Privat</strong> hanya terlihat di sini sampai Anda setujui.</p>
+        </div>
+        <button type="button" class="btn-subtle" onclick="loadAdminReviews(true)" id="btnRefreshAdminReviews">
+          Muat Ulang dari Cloud
+        </button>
+      </div>
+
+      <div class="admin-rv-metrics" id="adminReviewsMetrics">
+        <div class="admin-rv-metric-card">
+          <div class="admin-rv-metric-val" id="rvMetricAvg">0.0</div>
+          <div class="admin-rv-metric-lbl">Rata-rata Bintang</div>
+        </div>
+        <div class="admin-rv-metric-card">
+          <div class="admin-rv-metric-val" id="rvMetricPublished" style="color:var(--go)">0</div>
+          <div class="admin-rv-metric-lbl">Tayang di Landing Page</div>
+        </div>
+        <div class="admin-rv-metric-card">
+          <div class="admin-rv-metric-val" id="rvMetricUnreadSug" style="color:#B45309">0</div>
+          <div class="admin-rv-metric-lbl">Saran Belum Dibaca</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
+        <input type="search" id="adminReviewSearch" placeholder="Cari nama, email, isi review, atau saran..." oninput="renderAdminReviews()" style="flex:1;min-width:210px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminReviewFilter" onchange="renderAdminReviews()" style="width:auto;min-width:190px;padding:8px 12px;font-size:13px;background:#ffffff">
+          <option value="all">Semua Ulasan</option>
+          <option value="published">Tayang di Landing Page</option>
+          <option value="hidden">Menunggu / Disembunyikan</option>
+          <option value="has_suggestion">Memiliki Saran Privat</option>
+          <option value="unread_suggestion">Saran Belum Dibaca</option>
+        </select>
+      </div>
+
+      <div id="adminReviewsList" class="admin-rv-list">
+        <div style="padding:24px;text-align:center;color:var(--muted);font-size:13.5px">Memuat daftar ulasan siswa...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- TAB 6: DATABASE & BACKUP                                            -->
   <!-- =================================================================== -->
   <section id="sec-database" class="tab-section">
     <div class="panel-box">
@@ -1434,7 +1599,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261202-pg2"></script>
+<script src="lms-db.js?v=20261207-rev1"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -1491,6 +1656,7 @@ async function doAdminLogin() {
   if (res.success) {
     window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
     checkAdminAuth();
+    loadAdminReviews(false);
   } else {
     if (errBox) {
       errBox.textContent = res.message;
@@ -1556,6 +1722,8 @@ function switchAdminTab(secId) {
 
   if (secId === 'sec-modules') {
     refreshCategorySelect();
+  } else if (secId === 'sec-reviews') {
+    loadAdminReviews(false);
   }
 }
 
@@ -2866,6 +3034,223 @@ function handleDeletePrompt(id) {
 }
 
 // ==========================================================================
+// 6B. ULASAN BINTANG, REVIEW PUBLIK & SARAN PRIVAT PESERTA
+// ==========================================================================
+let adminReviewsCache = [];
+let hasLoadedAdminReviews = false;
+
+function buildAdminStarsSvg(ratingNum) {
+  const n = Math.max(1, Math.min(5, Number(ratingNum) || 0));
+  let s = '<span class="admin-rv-stars" aria-label="' + n + ' bintang">';
+  for (let i = 1; i <= 5; i++) {
+    const styleAttr = i <= n ? '' : ' style="color:#E5DAC7"';
+    s += '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"' + styleAttr + '><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  }
+  s += '</span>';
+  return s;
+}
+
+async function loadAdminReviews(force = false) {
+  if (!window.LMS_DB || !window.LMS_DB.fetchAllReviewsForAdmin) return;
+  if (hasLoadedAdminReviews && !force) {
+    renderAdminReviews();
+    return;
+  }
+
+  const btn = document.getElementById('btnRefreshAdminReviews');
+  const box = document.getElementById('adminReviewsList');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Memuat...';
+  }
+
+  try {
+    const res = await window.LMS_DB.fetchAllReviewsForAdmin();
+    if (res && res.success) {
+      adminReviewsCache = Array.isArray(res.reviews) ? res.reviews : [];
+      hasLoadedAdminReviews = true;
+      renderAdminReviews();
+    } else if (box) {
+      box.innerHTML = '<div style="padding:22px;text-align:center;color:var(--danger-ink);background:var(--danger-bg);border:1px solid #F5C2C7;border-radius:14px;font-size:13.5px">' +
+        escPrompt((res && res.message) ? res.message : 'Gagal memuat ulasan. Pastikan Skema SQL tabel student_reviews sudah dijalankan di Supabase.') +
+        '</div>';
+    }
+  } catch (e) {
+    if (box) {
+      box.innerHTML = '<div style="padding:22px;text-align:center;color:var(--danger-ink);font-size:13.5px">Gagal terhubung ke server ulasan.</div>';
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Muat Ulang dari Cloud';
+    }
+  }
+}
+
+function renderAdminReviews() {
+  const box = document.getElementById('adminReviewsList');
+  const countTab = document.getElementById('countAdminReviews');
+  const avgEl = document.getElementById('rvMetricAvg');
+  const pubEl = document.getElementById('rvMetricPublished');
+  const unreadEl = document.getElementById('rvMetricUnreadSug');
+
+  const total = adminReviewsCache.length;
+  if (countTab) countTab.textContent = String(total);
+
+  const avg = total > 0
+    ? (adminReviewsCache.reduce((s, r) => s + (Number(r.rating) || 0), 0) / total).toFixed(1)
+    : '0.0';
+  const pubCount = adminReviewsCache.filter(r => r && r.is_published).length;
+  const unreadSugCount = adminReviewsCache.filter(r => r && String(r.suggestion_text || '').trim() && !r.is_suggestion_read).length;
+
+  if (avgEl) avgEl.textContent = avg + ' / 5';
+  if (pubEl) pubEl.textContent = String(pubCount);
+  if (unreadEl) unreadEl.textContent = String(unreadSugCount);
+
+  if (!box) return;
+
+  const q = (document.getElementById('adminReviewSearch')?.value || '').trim().toLowerCase();
+  const filterMode = document.getElementById('adminReviewFilter')?.value || 'all';
+
+  const filtered = adminReviewsCache.filter(r => {
+    if (!r) return false;
+    const hasSug = String(r.suggestion_text || '').trim().length > 0;
+    if (filterMode === 'published' && !r.is_published) return false;
+    if (filterMode === 'hidden' && r.is_published) return false;
+    if (filterMode === 'has_suggestion' && !hasSug) return false;
+    if (filterMode === 'unread_suggestion' && (!hasSug || r.is_suggestion_read)) return false;
+
+    if (q) {
+      const hay = [r.student_name, r.student_email, r.review_text, r.suggestion_text].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    box.innerHTML = '<div style="padding:26px;text-align:center;color:var(--muted);font-size:13.5px;border:1.5px dashed var(--line);border-radius:14px">' +
+      (total === 0 ? 'Belum ada ulasan dari peserta. Pop-up akan otomatis muncul ke peserta yang mencapai Day 5 atau 4x kunjungan.' : 'Tidak ada ulasan yang cocok dengan filter ini.') +
+      '</div>';
+    return;
+  }
+
+  box.innerHTML = filtered.map(r => {
+    const rid = escPrompt(r.id);
+    const name = escPrompt(r.student_name || 'Peserta');
+    const email = escPrompt(r.student_email || '');
+    const rating = Math.max(1, Math.min(5, Number(r.rating) || 0));
+    const reviewTxt = String(r.review_text || '').trim();
+    const suggestionTxt = String(r.suggestion_text || '').trim();
+    const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    const pubBadge = r.is_published
+      ? '<span class="admin-rv-badge-pub">Tayang di Landing Page</span>'
+      : '<span class="admin-rv-badge-priv">Privat / Menunggu Admin</span>';
+
+    const reviewBlock = reviewTxt
+      ? '<div class="admin-rv-review-box"><div style="font-size:11px;font-weight:850;color:var(--brand);margin-bottom:4px">REVIEW PUBLIK</div>' + escPrompt(reviewTxt) + '</div>'
+      : '<div style="font-size:12.5px;color:var(--muted);font-style:italic;margin-bottom:10px">(Siswa tidak mengisi kolom review publik)</div>';
+
+    let suggestionBlock = '';
+    if (suggestionTxt) {
+      const readBadge = r.is_suggestion_read
+        ? '<span style="font-size:10.5px;font-weight:750;color:var(--go-dark);background:#E6F4E4;padding:1px 7px;border-radius:99px">Sudah Dibaca</span>'
+        : '<span style="font-size:10.5px;font-weight:800;color:#9A3412;background:#FFEDD5;padding:1px 7px;border-radius:99px">Saran Baru</span>';
+      suggestionBlock =
+        '<div class="admin-rv-suggestion-box">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">' +
+        '<span style="font-size:11px;font-weight:850;color:#8C5311">SARAN PRIVAT (HANYA ADMIN)</span>' + readBadge +
+        '</div>' +
+        '<div>' + escPrompt(suggestionTxt) + '</div>' +
+        '</div>';
+    }
+
+    const btnTogglePubLabel = r.is_published ? 'Sembunyikan dari Landing' : 'Tampilkan di Landing Page';
+    const btnMarkReadHtml = (suggestionTxt && !r.is_suggestion_read)
+      ? '<button type="button" class="btn-outline" style="padding:6px 11px;font-size:12px" data-review-id="' + rid + '" onclick="markAdminSuggestionRead(this.dataset.reviewId, this)">Tandai Saran Dibaca</button>'
+      : '';
+
+    return (
+      '<article class="admin-rv-card">' +
+      '<div class="admin-rv-head">' +
+      '<div>' +
+      '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+      '<strong style="font-size:15px;color:var(--brand-dark)">' + name + '</strong>' +
+      buildAdminStarsSvg(rating) +
+      '<span style="font-size:12px;font-weight:800;color:var(--ink)">(' + rating + '/5)</span>' +
+      '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + email + (dateStr ? ' &bull; ' + escPrompt(dateStr) : '') + '</div>' +
+      '</div>' +
+      pubBadge +
+      '</div>' +
+      reviewBlock +
+      suggestionBlock +
+      '<div class="admin-rv-actions">' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="btn-outline" style="padding:6px 12px;font-size:12px" data-review-id="' + rid + '" data-next-pub="' + (r.is_published ? '0' : '1') + '" onclick="toggleAdminReviewPublish(this.dataset.reviewId, this.dataset.nextPub === \'1\', this)">' + btnTogglePubLabel + '</button>' +
+      btnMarkReadHtml +
+      '</div>' +
+      '<button type="button" class="btn-del" data-review-id="' + rid + '" onclick="deleteAdminReview(this.dataset.reviewId, this)">Hapus</button>' +
+      '</div>' +
+      '</article>'
+    );
+  }).join('');
+}
+
+async function toggleAdminReviewPublish(id, nextPublished, btn) {
+  if (!window.LMS_DB || !window.LMS_DB.updateStudentReviewAdmin) return;
+  if (btn) btn.disabled = true;
+  try {
+    const res = await window.LMS_DB.updateStudentReviewAdmin(id, { is_published: Boolean(nextPublished) });
+    if (res && res.success) {
+      const idx = adminReviewsCache.findIndex(r => String(r.id) === String(id));
+      if (idx >= 0) adminReviewsCache[idx].is_published = Boolean(nextPublished);
+      renderAdminReviews();
+      window.showToast(nextPublished ? 'Ulasan ditampilkan di Landing Page!' : 'Ulasan disembunyikan dari Landing Page.');
+    } else {
+      window.showToast((res && res.message) ? res.message : 'Gagal memperbarui status ulasan.');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function markAdminSuggestionRead(id, btn) {
+  if (!window.LMS_DB || !window.LMS_DB.updateStudentReviewAdmin) return;
+  if (btn) btn.disabled = true;
+  try {
+    const res = await window.LMS_DB.updateStudentReviewAdmin(id, { is_suggestion_read: true });
+    if (res && res.success) {
+      const idx = adminReviewsCache.findIndex(r => String(r.id) === String(id));
+      if (idx >= 0) adminReviewsCache[idx].is_suggestion_read = true;
+      renderAdminReviews();
+      window.showToast('Saran ditandai sudah dibaca.');
+    } else {
+      window.showToast((res && res.message) ? res.message : 'Gagal memperbarui status saran.');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function deleteAdminReview(id, btn) {
+  if (!confirm('Hapus ulasan dan saran ini secara permanen?')) return;
+  if (!window.LMS_DB || !window.LMS_DB.deleteStudentReviewAdmin) return;
+  if (btn) btn.disabled = true;
+  try {
+    const res = await window.LMS_DB.deleteStudentReviewAdmin(id);
+    if (res && res.success) {
+      adminReviewsCache = adminReviewsCache.filter(r => String(r.id) !== String(id));
+      renderAdminReviews();
+      window.showToast('Ulasan telah dihapus.');
+    } else {
+      window.showToast((res && res.message) ? res.message : 'Gagal menghapus ulasan.');
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ==========================================================================
 // 7. SUPABASE & BACKUP
 // ==========================================================================
 function downloadBackup() {
@@ -2984,6 +3369,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const cfg = window.LMS_DB.getSupabaseConfig();
   if (cfg.url) document.getElementById('sbUrlInput').value = cfg.url;
   if (cfg.anonKey) document.getElementById('sbKeyInput').value = cfg.anonKey;
+  if (window.LMS_DB && window.LMS_DB.getCurrentAdmin && window.LMS_DB.getCurrentAdmin()) {
+    loadAdminReviews(false);
+  }
 });
 </script>
 

@@ -1,0 +1,51 @@
+# PRD & Master Context — Asdos Digital Academy (LMS)
+
+## ZONA ATAS: SPESIFIKASI SISTEM BERJALAN (REVERSE-PRD)
+
+### 1. Identitas Produk & Masalah yang Diselesaikan
+- **Nama Produk**: Asdos Digital Academy (`akademianimasi.my.id`)
+- **Tujuan**: Portal pembelajaran (LMS) statis + cloud database untuk peserta kelas Animasi AI (Program Fundamental 7 Hari, Modul Builder Interaktif, dan Prompt Gallery) beserta Panel Admin & Landing Page.
+
+### 2. Peran Pengguna
+- **Calon Pembeli / Pengunjung Publik (`index.html`)**: Melihat penawaran kelas, kurikulum 7 hari, testimoni peserta, FAQ, dan mencoba Day 1 gratis.
+- **Siswa / Member (`dashboard.html`, `module.html`, `v3.2/day1..day7`)**: Login tanpa password via OTP/kode aktivasi (whitelist Lynk.id, maks 2 perangkat aktif per email), belajar materi bertahap, menyalin & memfavoritkan Prompt Gallery.
+- **Admin / Pengajar (`admin.html`, `builder.html`)**: Login admin (`haniyo.sakyamuni@gmail.com`, `hamisesashanu@gmail.com`), kelola whitelist siswa, kurikulum/kategori modul, modul builder, Informasi & Tools Asdos, dan Prompt Gallery Studio.
+
+### 3. Arsitektur & Lingkungan Kerja
+- **Frontend**: Multi-page Web Statis (HTML5, Vanilla CSS, Vanilla JS) — di-host di GitHub Pages (`akademianimasi.my.id`, repo `asdosdigital/asdos-lms`, branch `main`).
+- **Backend / Database Cloud**: Supabase REST API (`lms-db.js`) + `localStorage` / `sessionStorage` cache lokal.
+- **Palet Desain**: "Dapur Hangat" (`--bg: #FFF9F0`, `--ink: #2A2420`, `--brand: #1F6B7A`, `--go: #2E7D4F`, `--line: #E8DCCB`, font sans-serif bersih, ikon SVG vektor minimalis, responsif mobile-first).
+
+### 4. Halaman Utama Sistem
+- `index.html` — Landing page + preview kurikulum Day 1–7 + section testimoni ("Kesan Peserta yang Sudah Mencoba").
+- `dashboard.html` — Ruang belajar siswa (Branded Asdos loader, profil ringkas collapsible mobile, Smart "Terakhir Dipelajari", tab adaptif Belajar / Prompt Gallery / Informasi dengan memori scroll per-tab, pencarian & filter).
+- `module.html` — Pemutar langkah modul interaktif Studio Builder dengan sinkron progres ke `student_progress`.
+- `v3.2/day1-v3.2.html` s/d `day7-v3.2.html` — Modul inti 7 hari dengan curriculum drawer (`lms-core.js`).
+- `admin.html` & `builder.html` — Panel manajemen LMS dan editor modul langkah-demi-langkah.
+
+---
+
+## ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
+
+### Status Arsitektur Aktif
+- **Domain Resmi**: `https://akademianimasi.my.id` (GitHub Pages + file `CNAME`).
+- **Data Engine Bersama**: `lms-db.js` (seluruh halaman membaca/menulis ke Supabase + cache `localStorage`).
+
+### Skema Tabel Supabase Terkini (`lms-db.js` -> `SUPABASE_SQL_SCHEMA`)
+1. `whitelist_students`: `id`, `email` (unique), `username`, `note`, `created_at`
+2. `lms_global_settings`: `key` (PK: `courses`, `info_settings`, `prompts`, `prompt_categories`, `activation_code_config`, `builder_card_*`), `value` (JSONB), `updated_at`
+3. `trusted_devices`: `id`, `student_email`, `device_token` (unique), `device_name`, `expires_at`, `last_active`
+4. `course_categories` & `course_cards`: struktur katalog kursus relasional
+5. `student_progress`: `id`, `student_email`, `course_id`, `progress_state` (JSONB), `last_active`, unique `(student_email, course_id)`
+6. `student_reviews`: `id`, `student_email` (unique), `student_name`, `rating` (1–5), `review_text` (publik), `suggestion_text` (privat admin), `is_published` (boolean: 4–5★ auto-true, 1–3★ auto-false), `is_suggestion_read`, `trigger_source`, `created_at`, `updated_at`
+
+### Logik & Aturan Bisnis Terbaru (Sistem Ulasan)
+- **Trigger Pop-up (`dashboard.html`)**: Tampil otomatis ~2.4 detik setelah render untuk siswa login (`hasSetUsername: true`) yang belum mengirim ulasan jika **Day 5+ tercapai** ATAU **>= 4 kali kunjungan unik** (maks 1 hitungan visit per 30 menit). Tombol `"Nanti Saja"` menunda 3 hari (maks 3x pengingat).
+- **Privasi Data (`lms-db.js` & `index.html`)**: Landing page `index.html` hanya memanggil `fetchPublicReviews()` (`select=id,student_name,rating,review_text,created_at&is_published=eq.true`) sehingga `suggestion_text` & `student_email` tidak pernah dikirim ke browser publik; `admin.html` (`sec-reviews`) mengelola seluruh review & saran privat.
+
+### Log Pembaruan Resmi Terakhir
+- Prompt Gallery Studio di `dashboard.html` & `admin.html` (termasuk perbaikan overlay modal editor `#modalAdminPromptEditor`).
+- Upgrade LX & Mobile UX Dashboard Fase 1–3 (memori scroll per-tab, profil ringkas mobile, Smart Continue, pencarian/filter/accordion Belajar, navigasi adaptif desktop vs mobile).
+- Branded Asdos loading stage ("Sebentar, Asdos lagi siap-siap...") dengan timeout pengaman 4.5 detik di `dashboard.html`.
+- Pemasangan custom domain `akademianimasi.my.id` via `CNAME`.
+- Implementasi Sistem Ulasan Bintang, Review Publik & Saran Privat Siswa lintas `lms-db.js`, `dashboard.html`, `index.html`, dan `admin.html`.
