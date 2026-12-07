@@ -1503,7 +1503,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261207-rev1"></script>
+<script src="lms-db.js?v=20261207-rev2"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
 <script>
 // ==========================================================================
@@ -3400,6 +3400,7 @@ const REVIEW_RATING_LABELS = {
 let currentReviewRating = 0;
 let currentReviewTriggerSource = '';
 let hasCheckedStudentReviewInSession = false;
+let forceReviewModalFromUrl = false;
 let reviewPromptTimerId = null;
 
 function recordDashboardVisit() {
@@ -3484,6 +3485,16 @@ function scheduleStudentReviewCheck(student, overall) {
   if (hasCheckedStudentReviewInSession) return;
   if (!student || !student.email || !student.hasSetUsername) return;
   hasCheckedStudentReviewInSession = true;
+
+  if (forceReviewModalFromUrl) {
+    forceReviewModalFromUrl = false;
+    setTimeout(() => {
+      if (!document.querySelector('.modal-backdrop.open')) {
+        openStudentReviewModal('share_link_dashboard');
+      }
+    }, 350);
+    return;
+  }
 
   const day5Ok = isDay5ReachedForReview(overall);
   const visits = getDashboardVisitCount();
@@ -3687,11 +3698,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     await runWithTimeout(window.LMS_DB.syncGlobalSettingsFromSupabase(), remainingNetworkMs, false);
   }
 
-  // 3. Deteksi URL parameter aktivasi mandiri
+  // 3. Deteksi URL parameter aktivasi mandiri & link cepat ulasan (?ulasan=1)
   try {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('mode') === 'activate' || urlParams.has('activate')) {
       authState.authMode = 'activate';
+    }
+    if (urlParams.get('ulasan') === '1' || urlParams.has('ulasan')) {
+      forceReviewModalFromUrl = true;
     }
   } catch(e){}
 

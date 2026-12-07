@@ -1211,11 +1211,29 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
         <div>
           <h3 style="margin:0 0 4px">Ulasan &amp; Saran Peserta</h3>
-          <p class="pdesc" style="margin:0">Bintang 4–5 otomatis tampil di halaman utama (Landing Page). Bintang 1–3 &amp; seluruh <strong>Saran Privat</strong> hanya terlihat di sini sampai Anda setujui.</p>
+          <p class="pdesc" style="margin:0">Bintang 4–5 otomatis tampil di halaman utama (Landing Page). Bintang 1–3, jalur lupa email, &amp; seluruh <strong>Saran Privat</strong> hanya terlihat di sini sampai Anda setujui.</p>
         </div>
         <button type="button" class="btn-subtle" onclick="loadAdminReviews(true)" id="btnRefreshAdminReviews">
           Muat Ulang dari Cloud
         </button>
+      </div>
+
+      <!-- Bagikan Link Ulasan Alumni -->
+      <div style="background:#F4F9F5;border:1.5px solid #C8E3CF;border-radius:14px;padding:14px 16px;margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div style="min-width:220px;flex:1">
+            <div style="font-size:13px;font-weight:850;color:var(--go-dark);margin-bottom:3px">Bagikan Link Form Ulasan ke Member Lama</div>
+            <div style="font-size:12.5px;color:#2D5A42;line-height:1.45">Member lama bisa isi bintang, review &amp; saran langsung tanpa OTP (punya opsi lupa email Lynk.id).</div>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <code id="adminShareReviewUrl" style="background:#FFFFFF;border:1px solid #C8E3CF;padding:5px 10px;border-radius:8px;font-size:12px;color:var(--brand-dark);font-weight:750">https://akademianimasi.my.id/ulasan.html</code>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn-save" style="padding:8px 14px;font-size:12.5px;border-radius:10px" onclick="copyShareReviewLink()">Salin Link Ulasan</button>
+            <button type="button" class="btn-outline" style="padding:8px 14px;font-size:12.5px;background:#FFFFFF" onclick="copyShareReviewWaTemplate()">Salin Pesan WA</button>
+            <a href="ulasan.html" target="_blank" rel="noopener" class="btn-outline" style="padding:8px 12px;font-size:12.5px;background:#FFFFFF;text-decoration:none">Buka Form</a>
+          </div>
+        </div>
       </div>
 
       <div class="admin-rv-metrics" id="adminReviewsMetrics">
@@ -1599,7 +1617,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261207-rev1"></script>
+<script src="lms-db.js?v=20261207-rev2"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -3142,6 +3160,10 @@ function renderAdminReviews() {
     const reviewTxt = String(r.review_text || '').trim();
     const suggestionTxt = String(r.suggestion_text || '').trim();
     const dateStr = r.created_at ? new Date(r.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    const isUnverifiedAlumni = r.trigger_source === 'share_link_unverified';
+    const srcBadge = isUnverifiedAlumni
+      ? '<span style="font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;margin-left:6px">Alumni (Lupa Email - Cek Dulu)</span>'
+      : '';
     const pubBadge = r.is_published
       ? '<span class="admin-rv-badge-pub">Tayang di Landing Page</span>'
       : '<span class="admin-rv-badge-priv">Privat / Menunggu Admin</span>';
@@ -3178,7 +3200,7 @@ function renderAdminReviews() {
       buildAdminStarsSvg(rating) +
       '<span style="font-size:12px;font-weight:800;color:var(--ink)">(' + rating + '/5)</span>' +
       '</div>' +
-      '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + email + (dateStr ? ' &bull; ' + escPrompt(dateStr) : '') + '</div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + email + (dateStr ? ' &bull; ' + escPrompt(dateStr) : '') + srcBadge + '</div>' +
       '</div>' +
       pubBadge +
       '</div>' +
@@ -3247,6 +3269,37 @@ async function deleteAdminReview(id, btn) {
     }
   } finally {
     if (btn) btn.disabled = false;
+  }
+}
+
+function getShareReviewUrl() {
+  if (typeof location !== 'undefined' && location.hostname && location.hostname !== '127.0.0.1' && location.hostname !== 'localhost') {
+    return location.origin + '/ulasan.html';
+  }
+  return 'https://akademianimasi.my.id/ulasan.html';
+}
+
+function copyShareReviewLink() {
+  const url = getShareReviewUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => window.showToast('Link ulasan disalin: ' + url)).catch(() => prompt('Salin link ini:', url));
+  } else {
+    prompt('Salin link ini:', url);
+  }
+}
+
+function copyShareReviewWaTemplate() {
+  const url = getShareReviewUrl();
+  const text =
+    'Halo Kak, apa kabar belajar animasi AI-nya? \n\n' +
+    'Boleh minta waktunya 20 detik untuk kasih rating bintang & review singkat tentang kelas Asdos Digital? ' +
+    'Kalau ada saran materi atau fitur baru juga bisa ditulis di sana (khusus dibaca tim Asdos saja).\n\n' +
+    'Isi lewat link ini ya Kak:\n' + url + '\n\n' +
+    'Terima kasih banyak, sukses terus karyanya!';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => window.showToast('Template pesan WhatsApp berhasil disalin!')).catch(() => prompt('Salin pesan WA ini:', text));
+  } else {
+    prompt('Salin pesan WA ini:', text);
   }
 }
 

@@ -2582,6 +2582,41 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     }
   }
 
+  async function verifyWhitelistEmailInCloud(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      return { found: false, username: '' };
+    }
+    const localList = getWhitelist();
+    const localItem = localList.find(it => it && String(it.email || '').trim().toLowerCase() === cleanEmail);
+    if (localItem) {
+      return { found: true, username: (localItem.username || '').trim() };
+    }
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { found: false, username: '' };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}&select=email,username&limit=1`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      if (!resp.ok) return { found: false, username: '' };
+      const rows = await resp.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        return { found: true, username: String((rows[0] && rows[0].username) || '').trim() };
+      }
+      return { found: false, username: '' };
+    } catch (e) {
+      return { found: false, username: '' };
+    }
+  }
+
   async function submitStudentReview(input) {
     const cleanEmail = String((input && input.studentEmail) || '').trim().toLowerCase();
     const cleanName = String((input && input.studentName) || 'Peserta Asdos').trim() || 'Peserta Asdos';
@@ -2589,9 +2624,11 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     const reviewText = String((input && input.reviewText) || '').trim();
     const suggestionText = String((input && input.suggestionText) || '').trim();
     const triggerSource = String((input && input.triggerSource) || '').trim();
+    const allowOverwrite = (input && typeof input.allowOverwrite === 'boolean') ? input.allowOverwrite : true;
+    const forceUnverifiedPending = Boolean(input && input.forceUnverifiedPending);
 
     if (!cleanEmail) {
-      return { success: false, message: 'Sesi siswa tidak ditemukan. Silakan login ulang.' };
+      return { success: false, message: 'Identitas pengirim belum lengkap. Silakan lengkapi email atau kontak Anda.' };
     }
     if (!ratingNum || ratingNum < 1 || ratingNum > 5) {
       return { success: false, message: 'Silakan pilih rating 1 sampai 5 bintang terlebih dahulu.' };
@@ -2600,8 +2637,21 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
       return { success: false, message: 'Tuliskan review singkat atau saran Anda terlebih dahulu.' };
     }
 
-    // Auto-Publish Cerdas: 4-5 bintang otomatis tampil di Landing Page; 1-3 bintang masuk moderasi Admin dulu
-    const isPublished = ratingNum >= 4;
+    // Jika allowOverwrite === false (mis. form publik tanpa OTP), tolak jika email ini sudah pernah ulasan
+    if (!allowOverwrite) {
+      const exists = await hasStudentSubmittedReview(cleanEmail);
+      if (exists) {
+        return {
+          success: false,
+          alreadyExists: true,
+          message: 'Email ini sudah pernah mengirimkan ulasan sebelumnya. Untuk mengubah ulasan, silakan login lewat Ruang Belajar.'
+        };
+      }
+    }
+
+    // Auto-Publish Cerdas: hanya 4-5 bintang terverifikasi otomatis tampil;
+    // bintang 1-3 atau jalur lupa email (forceUnverifiedPending) masuk moderasi Admin dulu
+    const isPublished = forceUnverifiedPending ? false : (ratingNum >= 4);
     const nowIso = new Date().toISOString();
 
     const payload = {
@@ -2628,18 +2678,32 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
 
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?on_conflict=student_email`, {
+      const endpoint = allowOverwrite
+        ? `${cleanUrl}/rest/v1/student_reviews?on_conflict=student_email`
+        : `${cleanUrl}/rest/v1/student_reviews`;
+      const preferHeader = allowOverwrite
+        ? 'resolution=merge-duplicates,return=representation'
+        : 'return=representation';
+
+      const resp = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'apikey': cfg.anonKey,
           'Authorization': `Bearer ${cfg.anonKey}`,
           'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates,return=representation'
+          'Prefer': preferHeader
         },
         body: JSON.stringify(payload)
       });
 
       if (!resp.ok) {
+        if (resp.status === 409) {
+          return {
+            success: false,
+            alreadyExists: true,
+            message: 'Email ini sudah pernah mengirimkan ulasan sebelumnya. Untuk mengubah ulasan, silakan login lewat Ruang Belajar.'
+          };
+        }
         const errTxt = await resp.text().catch(() => '');
         if (errTxt.includes('student_reviews') || resp.status === 404) {
           return { success: false, message: 'Tabel ulasan belum aktif di Supabase. Hubungi Admin untuk menjalankan Skema SQL terbaru.' };
@@ -2891,6 +2955,7 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     getStudentProgress,
     fetchStudentProgressFromSupabase,
     hasStudentSubmittedReview,
+    verifyWhitelistEmailInCloud,
     submitStudentReview,
     fetchPublicReviews,
     fetchAllReviewsForAdmin,
