@@ -18,11 +18,11 @@
 
 ### 4. Halaman Utama Sistem
 - `index.html` — Landing page + preview kurikulum Day 1–7 + section testimoni ("Kesan Peserta yang Sudah Mencoba").
-- `dashboard.html` — Ruang belajar siswa (Branded Asdos loader, profil ringkas collapsible mobile, Smart "Terakhir Dipelajari", tab adaptif Belajar / Prompt Gallery / Informasi dengan memori scroll per-tab, pencarian & filter, pop-up ulasan Day 5+/4x visit & `?ulasan=1`).
+- `dashboard.html` — Ruang belajar siswa (Branded Asdos loader, header adaptif dengan tombol sidebar kiri + judul dinamis + avatar kanan, slide-in sidebar drawer `#studentSidebarDrawer`, dock mobile 4 tombol Belajar/Prompt/Info & Tools/Menu, profil ringkas collapsible mobile, Smart "Terakhir Dipelajari", tab Belajar / Prompt Gallery / Info & Tools dengan memori scroll per-tab, pencarian & filter, Prompt Gallery yang otomatis menyembunyikan prompt berstatus `isHidden`, serta pop-up ulasan Day 5+/4x visit & `?ulasan=1`).
 - `ulasan.html` — Form ulasan & saran mandiri untuk dibagikan ke alumni/member lama (alur cepat tanpa OTP via cek whitelist `verifyWhitelistEmailInCloud`, anti-timpa `allowOverwrite: false`, & jalur fallback *Lupa Email* dengan status `is_published: false`).
 - `module.html` — Pemutar langkah modul interaktif Studio Builder dengan sinkron progres ke `student_progress`.
 - `v3.2/day1-v3.2.html` s/d `day7-v3.2.html` — Modul inti 7 hari dengan curriculum drawer (`lms-core.js`).
-- `admin.html` & `builder.html` — Panel manajemen LMS dan editor modul langkah-demi-langkah.
+- `admin.html` & `builder.html` — Panel manajemen LMS (`sec-prompts` mendukung Hide/Show per prompt, filter status tampil/tersembunyi, serta checkbox sembunyikan di editor modal) dan editor modul langkah-demi-langkah.
 
 ---
 
@@ -51,3 +51,5 @@
 - Pemasangan custom domain `akademianimasi.my.id` via `CNAME`.
 - Implementasi Sistem Ulasan Bintang, Review Publik & Saran Privat Siswa lintas `lms-db.js`, `dashboard.html`, `index.html`, dan `admin.html`.
 - Penambahan halaman `ulasan.html` (form alumni tanpa OTP dengan verifikasi email whitelist, proteksi anti-timpa `allowOverwrite: false`, jalur fallback *Lupa Email* berstatus menunggu moderasi admin, parameter cepat `dashboard.html?ulasan=1`, serta kotak salin link & template WA di `admin.html`).
+- Navigasi Sidebar Drawer Kiri & Header App-Style di `dashboard.html` + `lms-core.css` (tombol garis tiga `#btnSidebarToggle` di kiri, judul & subjudul tab dinamis, avatar inisial di kanan dengan menu cepat akun, drawer slide-in `#studentSidebarDrawer` berisi Menu Utama, Pintasan Cepat: Peta Program 7 Hari / Prompt Favorit Saya / Beri Ulasan & Saran, dan Akun, serta mobile bottom dock 4 tombol: Belajar, Prompt, Info & Tools, Menu).
+- Fitur Hide & Show per Prompt di kolom Prompts (`lms-db.js` via `togglePromptVisibility(id)` & properti `isHidden`, `admin.html` dengan badge status `Tampil`/`Tersembunyi`, tombol toggle cepat per kartu, filter `#adminPromptFilterVis`, serta checkbox `#inPromptIsHidden` di modal editor, dan penyaringan otomatis di `dashboard.html`).

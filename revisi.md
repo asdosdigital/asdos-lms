@@ -1,3 +1,3 @@
-# Rencana Revisi: Kosong (Semua Fitur Terbaru Sudah Diterapkan)
+# Papan Draf Revisi Sementara (revisi.md)
 
-Revisi terakhir (**Halaman Form Ulasan Alumni `ulasan.html` dengan Verifikasi 1-Email & Jalur Fallback Lupa Email + Share Tools di Admin**) telah selesai diuji di localhost dan di-push ke GitHub. Intisari sudah disinkronkan ke [prd.md](prd.md).
+_Status: Kosong / Standby — Seluruh revisi yang disetujui telah diselesaikan, diuji di localhost, dan disinkronkan ke `prd.md` (Zona Bawah)._

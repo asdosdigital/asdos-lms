@@ -9,7 +9,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="lms-core.css?v=20261202-f4">
+  <link rel="stylesheet" href="lms-core.css?v=20261207-sb1">
   <style>
     /* =====================================================================
        PALET v3 "Dapur Hangat": krem hangat + teal tenang + hijau daun
@@ -67,7 +67,60 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
+    }
+    .top-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    .btn-hamburger {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(80, 55, 30, 0.08);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn-hamburger:hover {
+      border-color: var(--brand);
+      background: #FAF6EE;
+    }
+    .btn-hamburger:active {
+      transform: scale(0.95);
+    }
+    .header-page-meta {
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    .header-page-title {
+      font-size: 16.5px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-page-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .d-none {
+      display: none !important;
     }
     .brand-link {
       display: flex;
@@ -83,9 +136,283 @@
       border-radius: 10px;
     }
     .top-nav-right {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .top-avatar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #E8CF6A;
+      background: #FDE68A;
+      color: #422006;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(180, 115, 30, 0.14);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .top-avatar-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(180, 115, 30, 0.22);
+    }
+    .top-avatar-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 235px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(42, 36, 32, 0.16);
+      padding: 12px;
+      z-index: 2500;
+      display: none;
+    }
+    .top-avatar-menu.open {
+      display: block;
+    }
+    .tam-head {
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #EFE5D6;
+    }
+    .tam-head strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tam-head span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tam-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease;
+    }
+    .tam-item:hover {
+      background: #FAF5EC;
+    }
+    .tam-item.danger {
+      color: var(--danger-ink);
+    }
+    .tam-item.danger:hover {
+      background: var(--danger-bg);
+    }
+
+    /* =====================================================================
+       LEFT SIDEBAR NAVIGATION DRAWER
+       ===================================================================== */
+    .sb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 36, 32, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .sb-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sb-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 288px;
+      max-width: 85vw;
+      background: #FFFDF9;
+      border-right: 1.5px solid var(--line);
+      box-shadow: 12px 0 36px rgba(42, 36, 32, 0.18);
+      z-index: 3010;
+      transform: translateX(-105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .sb-drawer.open {
+      transform: translateX(0);
+    }
+    .sb-head {
+      padding: 16px 16px 14px;
+      border-bottom: 1.5px solid #EFE5D6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFF9F0;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sb-brand img {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .sb-brand-texts strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--brand-dark);
+      line-height: 1.2;
+    }
+    .sb-brand-texts span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .sb-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-close-btn:hover {
+      background: #FAF3E8;
+      color: var(--ink);
+    }
+    .sb-student-box {
+      margin: 12px 14px 4px;
+      padding: 11px 12px;
+      background: #FAF4EA;
+      border: 1.2px solid #EADCCB;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sb-student-ava {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #FDE68A;
+      border: 1.5px solid #E8CF6A;
+      color: #422006;
+      font-size: 14px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-student-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .sb-student-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sb-student-info span {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--go-dark);
+    }
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+    }
+    .sb-group-label {
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #8C7B6B;
+      padding: 8px 10px 6px;
+    }
+    .sb-nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+      text-align: left;
+      text-decoration: none;
+      margin-bottom: 3px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .sb-nav-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      stroke-width: 2.1;
+      fill: none;
+      flex-shrink: 0;
+    }
+    .sb-nav-item:hover {
+      background: #F5EDE0;
+    }
+    .sb-nav-item.active {
+      background: var(--brand);
+      color: #FFFFFF;
+      font-weight: 850;
+      box-shadow: 0 4px 12px rgba(31, 107, 122, 0.22);
+    }
+    .sb-nav-item.active svg {
+      stroke: #FFFFFF;
+    }
+    .sb-footer {
+      padding: 10px 12px 14px;
+      border-top: 1.5px solid #EFE5D6;
+      background: #FFF9F0;
+    }
+    .sb-nav-item.danger {
+      color: var(--danger-ink);
+    }
+    .sb-nav-item.danger svg {
+      stroke: var(--danger-ink);
+    }
+    .sb-nav-item.danger:hover {
+      background: var(--danger-bg);
     }
     .user-tag {
       background: #ffffff;
@@ -1304,15 +1631,44 @@
 
 <header class="top-nav">
   <div class="wrap top-nav-in">
-    <a class="brand-link" href="index.html">
-      <img src="asdos-square.png" alt="Asdos Digital">
-      <span>asdos digital academy</span>
-    </a>
+    <div class="top-nav-left">
+      <button type="button" id="btnSidebarToggle" class="btn-hamburger d-none" onclick="toggleStudentSidebar()" aria-label="Buka menu sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <div class="header-page-meta d-none" id="headerPageMeta">
+        <div class="header-page-title" id="headerPageTitle">Materi Belajar</div>
+        <div class="header-page-sub" id="headerPageSub">Langkah praktik animasi AI harian</div>
+      </div>
+      <a class="brand-link" id="headerBrandLink" href="index.html">
+        <img src="asdos-square.png" alt="Asdos Digital">
+        <span>asdos digital academy</span>
+      </a>
+    </div>
     <div id="topUserNav" class="top-nav-right">
       <!-- Dinamis via JS -->
     </div>
   </div>
 </header>
+
+<!-- LEFT SIDEBAR NAVIGATION DRAWER -->
+<div class="sb-backdrop" id="studentSidebarBackdrop" onclick="closeStudentSidebar()"></div>
+<aside class="sb-drawer" id="studentSidebarDrawer" aria-label="Menu Navigasi Siswa" aria-hidden="true">
+  <div class="sb-head">
+    <div class="sb-brand">
+      <img src="asdos-square.png" alt="Asdos Digital">
+      <div class="sb-brand-texts">
+        <strong>Asdos Digital Academy</strong>
+        <span>Ruang Belajar Siswa</span>
+      </div>
+    </div>
+    <button type="button" class="sb-close-btn" onclick="closeStudentSidebar()" aria-label="Tutup menu">
+      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div id="studentSidebarDynamicBody" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <!-- Dinamis via JS saat login -->
+  </div>
+</aside>
 
 <main class="wrap" id="dashboardMainArea">
   <div class="asdos-loader-stage" id="asdosLoadingStage" role="status" aria-live="polite" aria-label="Memuat Ruang Belajar">
@@ -1340,7 +1696,7 @@
   </div>
 </main>
 
-<!-- FLOATING BOTTOM NAVIGATION (UNIVERSAL DOCK) -->
+<!-- FLOATING BOTTOM NAVIGATION (MOBILE DOCK 4 TOMBOL) -->
 <nav class="mobile-bottom-nav d-none" id="mobileBottomNav" aria-label="Navigasi Menu Belajar">
   <button type="button" class="mobile-bottom-btn active" data-tab-index="0" onclick="goToDashboardTab(0)">
     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
@@ -1352,7 +1708,11 @@
   </button>
   <button type="button" class="mobile-bottom-btn" data-tab-index="2" onclick="goToDashboardTab(2)">
     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-    <span>Informasi</span>
+    <span>Info &amp; Tools</span>
+  </button>
+  <button type="button" class="mobile-bottom-btn" id="btnDockSidebarMenu" onclick="toggleStudentSidebar()" aria-label="Buka menu lengkap">
+    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    <span>Menu</span>
   </button>
 </nav>
 
@@ -1503,7 +1863,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261207-rev2"></script>
+<script src="lms-db.js?v=20261207-rev3"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
 <script>
 // ==========================================================================
@@ -1575,6 +1935,145 @@ function syncSwipeViewportHeight() {
   }
 }
 
+const HEADER_TAB_META = [
+  { title: 'Materi Belajar', sub: 'Langkah praktik animasi AI harian' },
+  { title: 'Prompt Gallery', sub: 'Kumpulan prompt siap salin & panduan' },
+  { title: 'Info & Tools', sub: 'Kontak mentor, link praktik & alat bantu' }
+];
+
+function updateHeaderTabMeta(index) {
+  const meta = HEADER_TAB_META[index] || HEADER_TAB_META[0];
+  const titleEl = document.getElementById('headerPageTitle');
+  const subEl = document.getElementById('headerPageSub');
+  if (titleEl) titleEl.textContent = meta.title;
+  if (subEl) subEl.textContent = meta.sub;
+}
+
+function setHeaderAuthenticatedMode(isLoggedIn) {
+  const btnHam = document.getElementById('btnSidebarToggle');
+  const pageMeta = document.getElementById('headerPageMeta');
+  const brandLink = document.getElementById('headerBrandLink');
+  if (btnHam) btnHam.classList.toggle('d-none', !isLoggedIn);
+  if (pageMeta) pageMeta.classList.toggle('d-none', !isLoggedIn);
+  if (brandLink) brandLink.classList.toggle('d-none', !!isLoggedIn);
+}
+
+function openStudentSidebar() {
+  closeTopAvatarMenu();
+  const backdrop = document.getElementById('studentSidebarBackdrop');
+  const drawer = document.getElementById('studentSidebarDrawer');
+  const btn = document.getElementById('btnSidebarToggle');
+  if (backdrop) backdrop.classList.add('open');
+  if (drawer) {
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeStudentSidebar() {
+  const backdrop = document.getElementById('studentSidebarBackdrop');
+  const drawer = document.getElementById('studentSidebarDrawer');
+  const btn = document.getElementById('btnSidebarToggle');
+  if (backdrop) backdrop.classList.remove('open');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  if (!document.querySelector('.modal-backdrop.open')) {
+    document.body.style.overflow = '';
+  }
+}
+
+function toggleStudentSidebar() {
+  const drawer = document.getElementById('studentSidebarDrawer');
+  if (drawer && drawer.classList.contains('open')) {
+    closeStudentSidebar();
+  } else {
+    openStudentSidebar();
+  }
+}
+
+function toggleTopAvatarMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('topAvatarMenu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function closeTopAvatarMenu() {
+  const menu = document.getElementById('topAvatarMenu');
+  if (menu) menu.classList.remove('open');
+}
+
+function openFavoritePromptsFromMenu() {
+  closeStudentSidebar();
+  goToDashboardTab(1);
+  if (typeof setPromptGalleryCategory === 'function') {
+    setPromptGalleryCategory('Favorit');
+  }
+}
+
+function renderStudentSidebarContent(student, levelInfo, overall) {
+  const body = document.getElementById('studentSidebarDynamicBody');
+  if (!body || !student) return;
+  const displayName = student.username || student.name || 'Peserta';
+  const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
+
+  body.innerHTML =
+    '<div class="sb-student-box">' +
+    '<div class="sb-student-ava">' + escapeHtml(initial) + '</div>' +
+    '<div class="sb-student-info">' +
+    '<strong>' + escapeHtml(displayName) + '</strong>' +
+    '<span>Level ' + (levelInfo ? levelInfo.levelNumber : 1) + ' &bull; ' + (overall ? overall.percent : 0) + '% Tuntas</span>' +
+    '</div>' +
+    '</div>' +
+    '<div class="sb-scroll">' +
+    '<div class="sb-group-label">Menu Utama</div>' +
+    '<button type="button" class="sb-nav-item" data-sb-tab="0" onclick="goToDashboardTab(0); closeStudentSidebar();">' +
+    '<svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>' +
+    '<span>Materi Belajar</span>' +
+    '</button>' +
+    '<button type="button" class="sb-nav-item" data-sb-tab="1" onclick="goToDashboardTab(1); closeStudentSidebar();">' +
+    '<svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>' +
+    '<span>Prompt Gallery</span>' +
+    '</button>' +
+    '<button type="button" class="sb-nav-item" data-sb-tab="2" onclick="goToDashboardTab(2); closeStudentSidebar();">' +
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
+    '<span>Info &amp; Tools</span>' +
+    '</button>' +
+    '<div class="sb-group-label" style="margin-top:8px">Pintasan Cepat</div>' +
+    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openModal7Day();">' +
+    '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
+    '<span>Peta Program 7 Hari</span>' +
+    '</button>' +
+    '<button type="button" class="sb-nav-item" onclick="openFavoritePromptsFromMenu();">' +
+    '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+    '<span>Prompt Favorit Saya</span>' +
+    '</button>' +
+    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openStudentReviewModal(\'sidebar\');">' +
+    '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+    '<span>Beri Ulasan &amp; Saran</span>' +
+    '</button>' +
+    '<div class="sb-group-label" style="margin-top:8px">Akun &amp; Bantuan</div>' +
+    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openEditUsernameModal();">' +
+    '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
+    '<span>Ganti Nama Publik</span>' +
+    '</button>' +
+    '<a class="sb-nav-item" href="index.html">' +
+    '<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' +
+    '<span>Halaman Depan Kelas</span>' +
+    '</a>' +
+    '</div>' +
+    '<div class="sb-footer">' +
+    '<button type="button" class="sb-nav-item danger" onclick="closeStudentSidebar(); doLogout();">' +
+    '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
+    '<span>Keluar Akun</span>' +
+    '</button>' +
+    '</div>';
+}
+
 function goToDashboardTab(index, smooth = true) {
   if (index < 0) index = 0;
   if (index > 2) index = 2;
@@ -1593,11 +2092,16 @@ function goToDashboardTab(index, smooth = true) {
     track.style.transform = `translateX(-${index * (100 / 3)}%)`;
   }
 
-  // Sync tombol aktif di Desktop tab dan Mobile bottom nav
-  document.querySelectorAll('.dash-tab-btn, .mobile-bottom-btn').forEach(btn => {
+  // Sync tombol aktif di Desktop tab, Mobile bottom nav, Sidebar, dan Judul Header
+  document.querySelectorAll('.dash-tab-btn, .mobile-bottom-btn[data-tab-index]').forEach(btn => {
     const btnIdx = parseInt(btn.dataset.tabIndex, 10);
     btn.classList.toggle('active', btnIdx === index);
   });
+  document.querySelectorAll('#studentSidebarDynamicBody .sb-nav-item[data-sb-tab]').forEach(btn => {
+    const btnIdx = parseInt(btn.dataset.sbTab, 10);
+    btn.classList.toggle('active', btnIdx === index);
+  });
+  updateHeaderTabMeta(index);
 
   syncSwipeViewportHeight();
 
@@ -1805,6 +2309,8 @@ function renderDashboard() {
 
   // KONDISI 1: BELUM MASUK AKUN
   if (!student) {
+    setHeaderAuthenticatedMode(false);
+    closeStudentSidebar();
     if (bottomNav) bottomNav.classList.add('d-none');
 
     userNav.innerHTML = `
@@ -1924,6 +2430,8 @@ function renderDashboard() {
 
   // KONDISI 1.5: SUDAH MASUK TAPI BELUM ATUR USERNAME / NAMA PUBLIK (FIRST-TIME ONBOARDING)
   if (!student.hasSetUsername || authState.step === 'setup_username') {
+    setHeaderAuthenticatedMode(false);
+    closeStudentSidebar();
     if (bottomNav) bottomNav.classList.add('d-none');
 
     userNav.innerHTML = `
@@ -1967,15 +2475,8 @@ function renderDashboard() {
   }
 
   // KONDISI 2: SUDAH MASUK AKUN & SUDAH ATUR USERNAME
+  setHeaderAuthenticatedMode(true);
   if (bottomNav) bottomNav.classList.remove('d-none');
-
-  userNav.innerHTML = `
-    <span class="user-tag">
-      <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>${escapeHtml(student.username || student.name)}</span>
-    </span>
-    <button type="button" class="btn-exit" onclick="doLogout()">Keluar</button>
-  `;
 
   const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
   const levelInfo = window.LMS_DB.getStudentLevel(overall.completedDays);
@@ -1986,6 +2487,32 @@ function renderDashboard() {
   const continueTarget = getSmartContinueTarget(categories, overall);
   const badgeSrc = levelInfo.badgeSvg || ('assets/badges/level-' + levelInfo.levelNumber + '.svg');
   const displayStudentName = student.username || student.name;
+  const avatarInitial = (displayStudentName || 'A').trim().charAt(0).toUpperCase() || 'A';
+
+  userNav.innerHTML = `
+    <button type="button" class="top-avatar-btn" onclick="toggleTopAvatarMenu(event)" title="${escapeHtml(displayStudentName)}" aria-label="Menu akun ${escapeHtml(displayStudentName)}">
+      ${escapeHtml(avatarInitial)}
+    </button>
+    <div class="top-avatar-menu" id="topAvatarMenu">
+      <div class="tam-head">
+        <strong>${escapeHtml(displayStudentName)}</strong>
+        <span>${escapeHtml(student.email)}</span>
+      </div>
+      <button type="button" class="tam-item" onclick="closeTopAvatarMenu(); openEditUsernameModal();">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        <span>Ganti Nama Publik</span>
+      </button>
+      <button type="button" class="tam-item" onclick="closeTopAvatarMenu(); openStudentSidebar();">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        <span>Buka Sidebar Menu</span>
+      </button>
+      <button type="button" class="tam-item danger" onclick="closeTopAvatarMenu(); doLogout();">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Keluar Akun</span>
+      </button>
+    </div>
+  `;
+  renderStudentSidebarContent(student, levelInfo, overall);
 
   // Render HTML Struktur Lengkap dengan Navigasi Atas & Carousel Slide
   main.innerHTML = `
@@ -2045,7 +2572,7 @@ function renderDashboard() {
       </button>
       <button type="button" class="dash-tab-btn" role="tab" data-tab-index="2" onclick="goToDashboardTab(2)">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span>Informasi</span>
+        <span>Info &amp; Tools</span>
       </button>
     </div>
 
@@ -2637,12 +3164,16 @@ function getPromptVisualTheme(category) {
   };
 }
 
+function getVisiblePrompts(prompts) {
+  return (prompts || []).filter(p => p && !p.isHidden);
+}
+
 function getFilteredPrompts(prompts) {
   const favs = getFavoritePromptIds();
   const q = (promptGalleryState.query || '').trim().toLowerCase();
   const cat = promptGalleryState.category || 'Semua';
 
-  return (prompts || []).filter(p => {
+  return getVisiblePrompts(prompts).filter(p => {
     const pCat = inferPromptCategory(p);
     if (cat === 'Favorit') {
       if (!favs.has(p.id)) return false;
@@ -2659,11 +3190,12 @@ function getFilteredPrompts(prompts) {
 }
 
 function renderPromptsGalleryControls(prompts) {
+  const visibleAll = getVisiblePrompts(prompts);
   const tabs = getPromptFilterTabs();
   if (!tabs.includes(promptGalleryState.category)) {
     promptGalleryState.category = 'Semua';
   }
-  const filtered = getFilteredPrompts(prompts);
+  const filtered = getFilteredPrompts(visibleAll);
   return `
     <div class="prompt-gallery-controls">
       <div class="pg-search-row">
@@ -2671,7 +3203,7 @@ function renderPromptsGalleryControls(prompts) {
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="search" id="pgSearchInput" class="pg-search-input" value="${escapeHtml(promptGalleryState.query)}" placeholder="Cari gaya animasi, prompt video, revisi, atau tool..." oninput="onPromptSearchInput(this.value)">
         </div>
-        <span class="pg-count-pill" id="promptGalleryCount">${filtered.length} dari ${(prompts || []).length} prompt</span>
+        <span class="pg-count-pill" id="promptGalleryCount">${filtered.length} dari ${visibleAll.length} prompt</span>
       </div>
       <div class="prompt-cat-bar" id="promptCatBar">
         ${tabs.map(cat => `
@@ -2698,15 +3230,15 @@ function setPromptGalleryCategory(cat) {
 }
 
 function refreshPromptGalleryGrid() {
-  const allPrompts = window.LMS_DB ? window.LMS_DB.getPrompts() : [];
+  const visiblePrompts = getVisiblePrompts(window.LMS_DB ? window.LMS_DB.getPrompts() : []);
   const grid = document.getElementById('promptGalleryGrid');
   const countEl = document.getElementById('promptGalleryCount');
   if (grid) {
-    grid.innerHTML = renderPromptsHtml(allPrompts);
+    grid.innerHTML = renderPromptsHtml(visiblePrompts);
   }
   if (countEl) {
-    const filtered = getFilteredPrompts(allPrompts);
-    countEl.textContent = `${filtered.length} dari ${allPrompts.length} prompt`;
+    const filtered = getFilteredPrompts(visiblePrompts);
+    countEl.textContent = `${filtered.length} dari ${visiblePrompts.length} prompt`;
   }
   syncSwipeViewportHeight();
 }
@@ -3646,7 +4178,7 @@ async function submitStudentReviewModal() {
   }
 }
 
-// Close modals when clicking backdrop
+// Close modals & avatar popover on backdrop/outside click + Escape key
 window.addEventListener('click', (e) => {
   if (e.target.classList.contains('modal-backdrop')) {
     closeModal7Day();
@@ -3654,6 +4186,16 @@ window.addEventListener('click', (e) => {
     closeEditUsernameModal();
     closePromptDetailModal();
     closeStudentReviewModal(true);
+  }
+  if (!e.target.closest || (!e.target.closest('#topAvatarMenu') && !e.target.closest('.top-avatar-btn'))) {
+    closeTopAvatarMenu();
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeStudentSidebar();
+    closeTopAvatarMenu();
   }
 });
 

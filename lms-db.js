@@ -1713,6 +1713,15 @@
     return true;
   }
 
+  function togglePromptVisibility(id) {
+    const list = getPrompts();
+    const idx = list.findIndex(p => String(p.id) === String(id));
+    if (idx < 0) return { success: false, message: 'Prompt tidak ditemukan.' };
+    list[idx].isHidden = !list[idx].isHidden;
+    savePrompts(list);
+    return { success: true, isHidden: !!list[idx].isHidden, prompt: list[idx] };
+  }
+
   function getPromptCategories() {
     try {
       const raw = localStorage.getItem(KEY_PROMPT_CATEGORIES);
@@ -2934,6 +2943,7 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     addPrompt,
     updatePrompt,
     movePrompt,
+    togglePromptVisibility,
     deletePrompt,
     getPromptCategories,
     savePromptCategories,

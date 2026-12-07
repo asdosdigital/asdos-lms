@@ -1192,9 +1192,14 @@
       </div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
-        <input type="search" id="adminPromptSearch" placeholder="Cari judul, klasifikasi, isi prompt, atau tool..." oninput="renderAdminPrompts()" style="flex:1;min-width:210px;padding:8px 12px;font-size:13px;background:#ffffff">
-        <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="width:auto;min-width:170px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <input type="search" id="adminPromptSearch" placeholder="Cari judul, klasifikasi, isi prompt, atau tool..." oninput="renderAdminPrompts()" style="flex:1;min-width:200px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="width:auto;min-width:165px;padding:8px 12px;font-size:13px;background:#ffffff">
           <option value="Semua">Semua Klasifikasi</option>
+        </select>
+        <select id="adminPromptFilterVis" onchange="renderAdminPrompts()" style="width:auto;min-width:150px;padding:8px 12px;font-size:13px;background:#ffffff">
+          <option value="all">Semua Status</option>
+          <option value="visible">Sedang Tampil</option>
+          <option value="hidden">Tersembunyi</option>
         </select>
         <span id="adminPromptCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#ffffff;border:1px solid var(--line);padding:6px 12px;border-radius:999px">0 Prompt</span>
       </div>
@@ -1604,6 +1609,16 @@
 
           <label style="display:block;font-size:12px;font-weight:850;color:var(--brand-dark);margin-bottom:6px">Pratinjau Kartu Siswa (Tampilan Depan):</label>
           <div class="admin-live-mini-card" id="adminPromptLivePreview"></div>
+
+          <div style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px">
+            <label style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:750;cursor:pointer;margin:0">
+              <input type="checkbox" id="inPromptIsHidden" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer">
+              <div>
+                <span style="color:var(--brand-dark)">Sembunyikan prompt ini dari Dashboard Siswa</span>
+                <div style="font-size:11.5px;color:var(--muted);font-weight:normal;margin-top:1px">Simpan sebagai draft / arsip tanpa menghapus prompt.</div>
+              </div>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -1617,7 +1632,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261207-rev2"></script>
+<script src="lms-db.js?v=20261207-rev3"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -2866,10 +2881,14 @@ function renderAdminPrompts() {
 
   const q = (document.getElementById('adminPromptSearch')?.value || '').trim().toLowerCase();
   const catFilter = document.getElementById('adminPromptFilterCat')?.value || 'Semua';
+  const visFilter = document.getElementById('adminPromptFilterVis')?.value || 'all';
 
   const filtered = list.filter(p => {
     const pCat = inferAdminPromptCategory(p);
+    const isHidden = !!p.isHidden;
     if (catFilter !== 'Semua' && pCat !== catFilter) return false;
+    if (visFilter === 'visible' && isHidden) return false;
+    if (visFilter === 'hidden' && !isHidden) return false;
     if (q) {
       const hay = [p.title, p.targetTool, p.description, p.shortSummary, p.exampleNote, p.promptText, pCat].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -2877,8 +2896,9 @@ function renderAdminPrompts() {
     return true;
   });
 
+  const hiddenCount = list.filter(p => !!p.isHidden).length;
   if (countBadge) {
-    countBadge.textContent = `${filtered.length} dari ${list.length} Prompt`;
+    countBadge.textContent = `${filtered.length} dari ${list.length} Prompt` + (hiddenCount > 0 ? ` (${hiddenCount} Tersembunyi)` : '');
   }
 
   if (filtered.length === 0) {
@@ -2889,6 +2909,7 @@ function renderAdminPrompts() {
   box.innerHTML = filtered.map(p => {
     const cat = inferAdminPromptCategory(p);
     const safeId = escPrompt(p.id);
+    const isHidden = !!p.isHidden;
     const thumbHtml = p.imageUrl
       ? `<img src="${escPrompt(p.imageUrl)}" alt="${escPrompt(p.title)}">`
       : `<div class="admin-pg-thumb-empty">
@@ -2896,12 +2917,20 @@ function renderAdminPrompts() {
            <span>Klik Edit untuk Tambah Visual</span>
          </div>`;
     const summaryText = (p.shortSummary && p.shortSummary.trim()) ? p.shortSummary.trim() : (p.description || 'Belum ada ringkasan');
+    const visBadgeHtml = isHidden
+      ? `<span style="position:absolute;top:8px;right:8px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">Tersembunyi</span>`
+      : `<span style="position:absolute;top:8px;right:8px;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">Tampil</span>`;
+    const toggleBtnLabel = isHidden ? 'Tampilkan' : 'Sembunyikan';
+    const toggleBtnStyle = isHidden
+      ? 'padding:5px 9px;font-size:11.5px;color:var(--go-dark);border-color:#86EFAC;background:#F0FDF4;font-weight:800'
+      : 'padding:5px 9px;font-size:11.5px';
 
     return `
-      <article class="admin-pg-card">
+      <article class="admin-pg-card" style="${isHidden ? 'opacity:0.78;background:#FAF8F5;border-style:dashed;' : ''}">
         <div class="admin-pg-thumb" data-prompt-id="${safeId}" onclick="openPromptEditorModal(this.dataset.promptId)">
           ${thumbHtml}
           <span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);color:var(--brand-dark);border:1px solid var(--line);font-size:10.5px;font-weight:850;padding:2px 9px;border-radius:99px">${escPrompt(cat)}</span>
+          ${visBadgeHtml}
         </div>
         <div class="admin-pg-body">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
@@ -2912,10 +2941,11 @@ function renderAdminPrompts() {
           <p style="margin:0;font-size:12.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escPrompt(summaryText)}</p>
         </div>
         <div class="admin-pg-foot">
-          <div style="display:flex;gap:5px">
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
             <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleMovePrompt(this.dataset.promptId, -1)" title="Geser naik">&uarr;</button>
             <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleMovePrompt(this.dataset.promptId, 1)" title="Geser turun">&darr;</button>
             <button type="button" class="btn-outline" style="padding:5px 9px;font-size:11.5px" data-prompt-id="${safeId}" onclick="handleDuplicatePrompt(this.dataset.promptId)" title="Duplikat prompt">Duplikat</button>
+            <button type="button" class="btn-outline" style="${toggleBtnStyle}" data-prompt-id="${safeId}" onclick="handleTogglePromptVisibility(this.dataset.promptId)" title="${isHidden ? 'Tampilkan di Prompt Gallery siswa' : 'Sembunyikan dari Prompt Gallery siswa'}">${toggleBtnLabel}</button>
           </div>
           <div style="display:flex;gap:6px">
             <button type="button" class="btn-save" style="padding:5px 12px;font-size:12px;border-radius:8px" data-prompt-id="${safeId}" onclick="openPromptEditorModal(this.dataset.promptId)">Edit</button>
@@ -2925,6 +2955,16 @@ function renderAdminPrompts() {
       </article>
     `;
   }).join('');
+}
+
+function handleTogglePromptVisibility(id) {
+  if (!window.LMS_DB || !window.LMS_DB.togglePromptVisibility) return;
+  const res = window.LMS_DB.togglePromptVisibility(id);
+  if (res && res.success) {
+    const title = (res.prompt && res.prompt.title) ? res.prompt.title : 'Prompt';
+    window.showToast(res.isHidden ? `Prompt "${title}" disembunyikan dari siswa.` : `Prompt "${title}" kembali ditampilkan ke siswa!`);
+    renderAdminPrompts();
+  }
 }
 
 function openPromptEditorModal(id = '') {
@@ -2952,6 +2992,8 @@ function openPromptEditorModal(id = '') {
     document.getElementById('inPromptDesc').value = p.description || '';
     document.getElementById('inPromptExample').value = p.exampleNote || '';
     document.getElementById('inPromptText').value = p.promptText || '';
+    const hidChk = document.getElementById('inPromptIsHidden');
+    if (hidChk) hidChk.checked = !!p.isHidden;
     updateAdminPromptImgPreview(p.imageUrl || '');
 
     if (heading) heading.textContent = 'Edit Prompt: ' + (p.title || '');
@@ -2969,6 +3011,8 @@ function openPromptEditorModal(id = '') {
     document.getElementById('inPromptDesc').value = '';
     document.getElementById('inPromptExample').value = '';
     document.getElementById('inPromptText').value = '';
+    const hidChk = document.getElementById('inPromptIsHidden');
+    if (hidChk) hidChk.checked = false;
     updateAdminPromptImgPreview('');
 
     if (heading) heading.textContent = 'Tambah Prompt Baru ke Gallery';
@@ -3008,7 +3052,8 @@ function handleSavePromptModal() {
     imageUrl: imageUrl,
     description: desc,
     exampleNote: exampleNote,
-    promptText: text
+    promptText: text,
+    isHidden: document.getElementById('inPromptIsHidden') ? document.getElementById('inPromptIsHidden').checked : false
   };
 
   if (editId && window.LMS_DB.updatePrompt) {
