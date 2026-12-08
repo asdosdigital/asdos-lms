@@ -1625,6 +1625,175 @@
       border-color: var(--brand);
       box-shadow: 0 0 0 3px rgba(31, 107, 122, 0.12);
     }
+
+    /* =====================================================================
+       ONBOARDING SPOTLIGHT TOUR PERTAMA LOGIN
+       ===================================================================== */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .tour-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .tour-click-guard {
+      position: fixed;
+      inset: 0;
+      background: transparent;
+      pointer-events: auto;
+    }
+    .tour-spotlight-box {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 16px;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 0 0 9999px rgba(24, 18, 14, 0.72), 0 0 0 6px rgba(31, 107, 122, 0.45);
+      pointer-events: none;
+      z-index: 955;
+      transition:
+        top 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-tooltip {
+      position: fixed;
+      z-index: 960;
+      width: min(370px, calc(100vw - 24px));
+      max-height: calc(100vh - 28px);
+      overflow-y: auto;
+      background: #FFFDF9;
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 22px 48px rgba(20, 14, 10, 0.34);
+      padding: 18px 18px 16px;
+      color: var(--ink);
+      pointer-events: auto;
+      transition: top 0.22s ease, left 0.22s ease;
+    }
+    .tour-tooltip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tour-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E8F3F5;
+      color: var(--brand-dark);
+      border: 1px solid #C6E0E5;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.3px;
+    }
+    .tour-skip-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .tour-skip-btn:hover {
+      background: #F4EBDD;
+      color: var(--ink);
+    }
+    .tour-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 850;
+      line-height: 1.3;
+      color: var(--brand-dark);
+      letter-spacing: -0.25px;
+    }
+    .tour-desc {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #4D433C;
+    }
+    .tour-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .tour-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #DDD0BE;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .tour-dot.active {
+      width: 18px;
+      background: var(--brand);
+    }
+    .tour-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+    .tour-btn-prev {
+      appearance: none;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .tour-btn-prev:hover { background: #FAF3E8; }
+    .tour-btn-next {
+      appearance: none;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      border-radius: 11px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(31, 107, 122, 0.22);
+    }
+    .tour-btn-next:hover { background: var(--brand-dark); }
+    .tour-btn-next.is-day1 {
+      background: var(--go);
+      box-shadow: 0 6px 16px rgba(46, 125, 79, 0.28);
+    }
+    .tour-btn-next.is-day1:hover { background: #23633D; }
   </style>
 </head>
 <body>
@@ -1863,6 +2032,27 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<!-- ONBOARDING SPOTLIGHT TOUR OVERLAY -->
+<div class="tour-overlay" id="onboardingTourOverlay" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-hidden="true">
+  <div class="tour-click-guard" aria-hidden="true"></div>
+  <div class="tour-spotlight-box" id="tourSpotlightBox" aria-hidden="true"></div>
+  <div class="tour-tooltip" id="tourTooltipCard">
+    <div class="tour-tooltip-top">
+      <span class="tour-step-pill" id="tourStepPill">Langkah 1 dari 6</span>
+      <button type="button" class="tour-skip-btn" id="tourSkipBtn" onclick="finishOnboardingTour(false)">Lewati</button>
+    </div>
+    <h4 class="tour-title" id="tourTitle">Selamat Datang di Kelas</h4>
+    <p class="tour-desc" id="tourDesc"></p>
+    <div class="tour-footer">
+      <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
+      <div class="tour-actions">
+        <button type="button" class="tour-btn-prev" id="tourPrevBtn" onclick="prevTourStep()">Kembali</button>
+        <button type="button" class="tour-btn-next" id="tourNextBtn" onclick="nextTourStep()">Lanjut &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="lms-db.js?v=20261207-rev3"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
 <script>
@@ -2055,6 +2245,10 @@ function renderStudentSidebarContent(student, levelInfo, overall) {
     '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openStudentReviewModal(\'sidebar\');">' +
     '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
     '<span>Beri Ulasan &amp; Saran</span>' +
+    '</button>' +
+    '<button type="button" class="sb-nav-item" id="btnSidebarTourReplay" onclick="closeStudentSidebar(); startOnboardingTour(true);">' +
+    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>' +
+    '<span>Panduan Fitur Kelas</span>' +
     '</button>' +
     '<div class="sb-group-label" style="margin-top:8px">Akun &amp; Bantuan</div>' +
     '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openEditUsernameModal();">' +
@@ -2593,7 +2787,7 @@ function renderDashboard() {
         <!-- SLIDE 0: BELAJAR -->
         <div class="dash-swipe-slide" id="slide-belajar">
           <!-- Kartu Sorotan Lanjut Belajar (Smart Last Activity) -->
-          <div class="continue-highlight-card">
+          <div class="continue-highlight-card" id="continueHighlightCard">
             <div class="ch-info">
               <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.9">${escapeHtml(continueTarget.eyebrow)}</strong>
               <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">${escapeHtml(continueTarget.title)}</h3>
@@ -2629,7 +2823,7 @@ function renderDashboard() {
         <!-- SLIDE 2: INFORMASI -->
         <div class="dash-swipe-slide" id="slide-informasi">
           <!-- Informasi Penting & Kontak Mentor -->
-          <div class="info-block">
+          <div class="info-block" id="infoMentorBlock">
             <h3>Informasi Penting Pengajar</h3>
             <ol class="info-announcement-list">
               ${(infoSettings.announcements || []).map(txt => `<li>${txt}</li>`).join('')}
@@ -2677,6 +2871,7 @@ function renderDashboard() {
 
   // Catat kunjungan & jadwalkan cek pop-up ulasan (Day 5+ atau 4x visit)
   recordDashboardVisit();
+  scheduleOnboardingTourCheck(student, overall);
   scheduleStudentReviewCheck(student, overall);
 }
 
@@ -2898,7 +3093,7 @@ function renderLearnGalleryControls(categories, overall) {
   ];
 
   return `
-    <div class="prompt-gallery-controls" style="margin-bottom:20px">
+    <div class="prompt-gallery-controls" id="learnGalleryControls" style="margin-bottom:20px">
       <div class="pg-search-row">
         <div class="pg-search-wrap">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -3197,7 +3392,7 @@ function renderPromptsGalleryControls(prompts) {
   }
   const filtered = getFilteredPrompts(visibleAll);
   return `
-    <div class="prompt-gallery-controls">
+    <div class="prompt-gallery-controls" id="promptGalleryControls">
       <div class="pg-search-row">
         <div class="pg-search-wrap">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -3771,6 +3966,7 @@ async function submitSaveUsername() {
 
   if (res.success) {
     authState.step = 'dashboard';
+    scheduleOnboardingAfterUsername = true;
     playSuccessTone();
     window.showToast('Selamat datang di Akademi Asdos, ' + res.username + '!');
     renderDashboard();
@@ -4016,12 +4212,13 @@ function markReviewDismissed(email) {
 function scheduleStudentReviewCheck(student, overall) {
   if (hasCheckedStudentReviewInSession) return;
   if (!student || !student.email || !student.hasSetUsername) return;
+  if (forceOnboardingTourFromUrl || isOnboardingTourOpen()) return;
   hasCheckedStudentReviewInSession = true;
 
   if (forceReviewModalFromUrl) {
     forceReviewModalFromUrl = false;
     setTimeout(() => {
-      if (!document.querySelector('.modal-backdrop.open')) {
+      if (!document.querySelector('.modal-backdrop.open') && !isOnboardingTourOpen()) {
         openStudentReviewModal('share_link_dashboard');
       }
     }, 350);
@@ -4042,7 +4239,7 @@ function scheduleStudentReviewCheck(student, overall) {
   reviewPromptTimerId = setTimeout(async () => {
     const curStudent = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
     if (!curStudent || !curStudent.email || !curStudent.hasSetUsername) return;
-    if (document.querySelector('.modal-backdrop.open')) return;
+    if (document.querySelector('.modal-backdrop.open') || isOnboardingTourOpen()) return;
     const activeTag = document.activeElement ? document.activeElement.tagName : '';
     if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
 
@@ -4192,8 +4389,333 @@ window.addEventListener('click', (e) => {
   }
 });
 
+// ==========================================================================
+// ONBOARDING SPOTLIGHT TOUR PERTAMA LOGIN
+// ==========================================================================
+const KEY_TOUR_DONE_PREFIX = 'asdos_lms_tour_done_v1:';
+let forceOnboardingTourFromUrl = false;
+let scheduleOnboardingAfterUsername = false;
+let hasCheckedOnboardingTourInSession = false;
+let onboardingTourTimerId = null;
+let onboardingTourState = {
+  active: false,
+  stepIndex: 0
+};
+
+const ONBOARDING_TOUR_STEPS = [
+  {
+    tab: 0,
+    target: '#studentProfileCard',
+    title: 'Profil, Level & Nama Publik',
+    desc: 'Di sini kamu bisa pantau persentase kelas selesai dan level belajarmu. Klik Detail (di HP) atau tombol Ganti Nama kalau mau ubah nama publik.',
+    ctaLabel: 'Lanjut \u2192'
+  },
+  {
+    tab: 0,
+    target: '#learnGalleryControls',
+    title: 'Cari & Filter Materi Belajar',
+    desc: 'Seluruh modul kelas (Program 7 Hari & modul tambahan) tersusun tepat di bawah bar ini. Kamu bisa ketik topik atau filter status Belum Selesai / Selesai.',
+    ctaLabel: 'Lanjut \u2192'
+  },
+  {
+    tab: 1,
+    target: '#promptGalleryControls',
+    title: 'Prompt Gallery Siap Pakai',
+    desc: 'Butuh inspirasi gaya animasi, prompt video, atau prompt revisi? Pilih kategori, tandai \u2605 Favorit, atau langsung salin prompt dari kartu di bawah.',
+    ctaLabel: 'Lanjut \u2192'
+  },
+  {
+    tab: 2,
+    target: '#infoMentorBlock',
+    title: 'Tanya Mentor & Tools Asdos',
+    desc: 'Bingung waktu praktik? Buka tab Info & Tools ini untuk chat WhatsApp Mentor secara langsung dan mengakses Link Praktik serta Tools Asdos di bawahnya.',
+    ctaLabel: 'Lanjut \u2192'
+  },
+  {
+    tab: 0,
+    target: '#btnSidebarToggle',
+    stickyTarget: true,
+    title: 'Menu Samping (\u2630) & Pintasan Cepat',
+    desc: 'Klik ikon garis tiga ini kapan saja untuk lompat cepat ke Peta Program 7 Hari, Prompt Favorit, Beri Ulasan, atau memutar ulang panduan ini.',
+    ctaLabel: 'Lanjut \u2192'
+  },
+  {
+    tab: 0,
+    target: '#continueHighlightCard',
+    isFinal: true,
+    title: 'Semua Siap! Mulai dari Day 1',
+    desc: 'Kamu sudah mengenal semua fitur ruang belajar. Supaya praktikmu urut dan cepat paham, yuk langsung mulai dari materi pertama (Day 1).',
+    ctaLabel: 'Mulai dari Day 1 \u2192'
+  }
+];
+
+function isOnboardingTourOpen() {
+  return Boolean(onboardingTourState && onboardingTourState.active);
+}
+
+function isTourDoneForStudent(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return false;
+  try {
+    return localStorage.getItem(KEY_TOUR_DONE_PREFIX + clean) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function markTourDoneForStudent(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return;
+  try {
+    localStorage.setItem(KEY_TOUR_DONE_PREFIX + clean, '1');
+  } catch (e) {}
+}
+
+function isBrandNewStudentProgress(overall) {
+  if (overall && Number(overall.completedDays || 0) > 0) return false;
+  try {
+    if (localStorage.getItem('asdos_lms_last_activity_v1')) return false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith('asdos_module_progress_') || k.startsWith('asdos_module_completed_') || k.startsWith('asdos_video_')) {
+        return false;
+      }
+    }
+  } catch (e) {}
+  return true;
+}
+
+function getDay1StartUrl() {
+  try {
+    if (window.ASDOS_CURRICULUM && Array.isArray(window.ASDOS_CURRICULUM)) {
+      const d1 = window.ASDOS_CURRICULUM.find(c => Number(c.day) === 1);
+      if (d1 && d1.url) return d1.url;
+    }
+  } catch (e) {}
+  return 'v3.2/day1-v3.2.html';
+}
+
+function scheduleOnboardingTourCheck(student, overall) {
+  if (!student || !student.email || !student.hasSetUsername) return;
+
+  if (forceOnboardingTourFromUrl) {
+    forceOnboardingTourFromUrl = false;
+    hasCheckedOnboardingTourInSession = true;
+    if (onboardingTourTimerId) clearTimeout(onboardingTourTimerId);
+    onboardingTourTimerId = setTimeout(() => {
+      if (!document.querySelector('.modal-backdrop.open')) {
+        startOnboardingTour(true);
+      }
+    }, 350);
+    return;
+  }
+
+  if (hasCheckedOnboardingTourInSession && !scheduleOnboardingAfterUsername) return;
+  hasCheckedOnboardingTourInSession = true;
+
+  const fromNameSetup = scheduleOnboardingAfterUsername;
+  scheduleOnboardingAfterUsername = false;
+
+  if (!fromNameSetup) {
+    if (isTourDoneForStudent(student.email)) return;
+    if (!isBrandNewStudentProgress(overall)) return;
+  } else if (isTourDoneForStudent(student.email)) {
+    return;
+  }
+
+  if (onboardingTourTimerId) clearTimeout(onboardingTourTimerId);
+  onboardingTourTimerId = setTimeout(() => {
+    const cur = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+    if (!cur || !cur.email || !cur.hasSetUsername) return;
+    if (document.querySelector('.modal-backdrop.open')) return;
+    startOnboardingTour(false);
+  }, 550);
+}
+
+function startOnboardingTour(manualTrigger = false) {
+  const overlay = document.getElementById('onboardingTourOverlay');
+  if (!overlay) return;
+  closeStudentSidebar();
+  closeTopAvatarMenu();
+
+  onboardingTourState.active = true;
+  onboardingTourState.stepIndex = 0;
+
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  goToTourStep(0);
+}
+
+function goToTourStep(idx) {
+  if (!onboardingTourState.active) return;
+  const total = ONBOARDING_TOUR_STEPS.length;
+  const safeIdx = Math.max(0, Math.min(total - 1, Number(idx) || 0));
+  onboardingTourState.stepIndex = safeIdx;
+  const step = ONBOARDING_TOUR_STEPS[safeIdx];
+
+  if (typeof step.tab === 'number' && typeof goToDashboardTab === 'function') {
+    goToDashboardTab(step.tab, false);
+  }
+
+  const pillEl = document.getElementById('tourStepPill');
+  const titleEl = document.getElementById('tourTitle');
+  const descEl = document.getElementById('tourDesc');
+  const prevBtn = document.getElementById('tourPrevBtn');
+  const nextBtn = document.getElementById('tourNextBtn');
+  const skipBtn = document.getElementById('tourSkipBtn');
+  const dotsEl = document.getElementById('tourDots');
+
+  if (pillEl) pillEl.textContent = `Langkah ${safeIdx + 1} dari ${total}`;
+  if (titleEl) titleEl.textContent = step.title;
+  if (descEl) descEl.textContent = step.desc;
+
+  if (dotsEl) {
+    dotsEl.innerHTML = ONBOARDING_TOUR_STEPS.map((_, i) =>
+      `<span class="tour-dot ${i === safeIdx ? 'active' : ''}"></span>`
+    ).join('');
+  }
+
+  if (prevBtn) {
+    prevBtn.style.display = safeIdx > 0 ? 'inline-flex' : 'none';
+  }
+  if (skipBtn) {
+    skipBtn.textContent = step.isFinal ? 'Jelajahi Dulu' : 'Lewati';
+  }
+  if (nextBtn) {
+    nextBtn.textContent = step.ctaLabel || (step.isFinal ? 'Mulai dari Day 1 \u2192' : 'Lanjut \u2192');
+    nextBtn.classList.toggle('is-day1', Boolean(step.isFinal));
+  }
+
+  positionTourElements(true);
+}
+
+function positionTourElements(allowScroll = false) {
+  if (!onboardingTourState.active) return;
+  const step = ONBOARDING_TOUR_STEPS[onboardingTourState.stepIndex];
+  const box = document.getElementById('tourSpotlightBox');
+  const tooltip = document.getElementById('tourTooltipCard');
+  if (!step || !box || !tooltip) return;
+
+  const targetEl = document.querySelector(step.target);
+  const navEl = document.querySelector('.top-nav');
+  const bottomDock = document.getElementById('mobileBottomNav');
+  const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+  const topSafe = (navEl ? navEl.offsetHeight : 64) + 10;
+  const isDockVisible = bottomDock && bottomDock.offsetParent !== null && !bottomDock.classList.contains('d-none');
+  const bottomSafe = (isDockVisible ? 78 : 16);
+
+  if (!targetEl) {
+    box.style.width = '0px';
+    box.style.height = '0px';
+    const tw = tooltip.offsetWidth || Math.min(370, vw - 24);
+    const th = tooltip.offsetHeight || 220;
+    tooltip.style.left = Math.max(12, Math.round((vw - tw) / 2)) + 'px';
+    tooltip.style.top = Math.max(16, Math.round((vh - th) / 2)) + 'px';
+    return;
+  }
+
+  if (allowScroll && !step.stickyTarget) {
+    const rawRect = targetEl.getBoundingClientRect();
+    const desiredTop = step.isFinal ? Math.max(topSafe + 12, Math.round(vh * 0.22)) : (topSafe + 12);
+    if (rawRect.top < topSafe || rawRect.bottom > vh - bottomSafe - 110) {
+      const targetY = Math.max(0, Math.round(window.scrollY + rawRect.top - desiredTop));
+      window.scrollTo(0, targetY);
+    }
+  }
+
+  const rect = targetEl.getBoundingClientRect();
+  const pad = 6;
+  const boxLeft = Math.max(6, Math.round(rect.left - pad));
+  const boxTop = Math.max(6, Math.round(rect.top - pad));
+  const boxWidth = Math.min(vw - boxLeft - 6, Math.max(24, Math.round(rect.width + pad * 2)));
+  const boxHeight = Math.min(vh - boxTop - 6, Math.max(24, Math.round(rect.height + pad * 2)));
+
+  box.style.left = boxLeft + 'px';
+  box.style.top = boxTop + 'px';
+  box.style.width = boxWidth + 'px';
+  box.style.height = boxHeight + 'px';
+
+  const tw = tooltip.offsetWidth || Math.min(370, vw - 24);
+  const th = tooltip.offsetHeight || 230;
+  const gap = 14;
+
+  let tipLeft = vw < 540
+    ? Math.max(12, Math.round((vw - tw) / 2))
+    : Math.max(16, Math.min(vw - tw - 16, boxLeft));
+
+  const spaceBelow = (vh - bottomSafe) - (boxTop + boxHeight);
+  const spaceAbove = boxTop - 16;
+
+  let tipTop;
+  if (spaceBelow >= th + gap) {
+    tipTop = boxTop + boxHeight + gap;
+  } else if (spaceAbove >= th + gap) {
+    tipTop = boxTop - th - gap;
+  } else if (spaceBelow >= spaceAbove) {
+    tipTop = Math.min(vh - th - bottomSafe, boxTop + boxHeight + 10);
+  } else {
+    tipTop = Math.max(12, boxTop - th - 10);
+  }
+  tipTop = Math.max(12, Math.min(vh - th - 12, Math.round(tipTop)));
+
+  tooltip.style.left = Math.round(tipLeft) + 'px';
+  tooltip.style.top = Math.round(tipTop) + 'px';
+}
+
+function nextTourStep() {
+  if (!onboardingTourState.active) return;
+  const step = ONBOARDING_TOUR_STEPS[onboardingTourState.stepIndex];
+  if (step && step.isFinal) {
+    finishOnboardingTour(true);
+    return;
+  }
+  goToTourStep(onboardingTourState.stepIndex + 1);
+}
+
+function prevTourStep() {
+  if (!onboardingTourState.active) return;
+  goToTourStep(onboardingTourState.stepIndex - 1);
+}
+
+function finishOnboardingTour(goDay1 = false) {
+  const overlay = document.getElementById('onboardingTourOverlay');
+  onboardingTourState.active = false;
+  if (overlay) {
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  const student = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
+  if (student && student.email) {
+    markTourDoneForStudent(student.email);
+  }
+
+  if (goDay1) {
+    window.location.href = getDay1StartUrl();
+    return;
+  }
+
+  if (typeof goToDashboardTab === 'function') {
+    goToDashboardTab(0, false);
+  }
+  window.showToast('Panduan selesai! Klik "Panduan Fitur Kelas" di menu \u2630 jika ingin mengulang.');
+}
+
+window.addEventListener('resize', () => {
+  if (isOnboardingTourOpen()) positionTourElements(false);
+});
+window.addEventListener('scroll', () => {
+  if (isOnboardingTourOpen()) positionTourElements(false);
+}, { passive: true });
+
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (isOnboardingTourOpen()) {
+      finishOnboardingTour(false);
+      return;
+    }
     closeStudentSidebar();
     closeTopAvatarMenu();
   }
@@ -4248,6 +4770,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (urlParams.get('ulasan') === '1' || urlParams.has('ulasan')) {
       forceReviewModalFromUrl = true;
+    }
+    if (urlParams.get('tour') === '1' || urlParams.has('tour')) {
+      forceOnboardingTourFromUrl = true;
     }
   } catch(e){}
 
