@@ -1533,6 +1533,62 @@
     });
   }
 
+  const STORAGE_MEDIA_BUCKET = 'lms-media';
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = String(dataUrl || '').split(',');
+    const metaMatch = parts[0].match(/data:([^;]+);base64/i);
+    const mimeType = metaMatch ? metaMatch[1] : 'image/jpeg';
+    const binary = atob(parts[1] || '');
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+  }
+
+  async function uploadImageAsset(file, options = {}) {
+    const opts = options || {};
+    const maxWidth = opts.maxWidth || 900;
+    const quality = opts.quality || 0.82;
+    const folder = String(opts.folder || 'uploads').replace(/[^a-z0-9/_-]/gi, '').replace(/^\/+|\/+$/g, '') || 'uploads';
+
+    const dataUrl = await compressAndReadImage(file, maxWidth, quality);
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: true, url: dataUrl, storage: false };
+    }
+
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const blob = dataUrlToBlob(dataUrl);
+      const ext = (blob.type === 'image/png') ? 'png' : ((blob.type === 'image/webp') ? 'webp' : 'jpg');
+      const randHex = Math.random().toString(16).slice(2, 8);
+      const objectPath = `${folder}/${Date.now()}-${randHex}.${ext}`;
+
+      const resp = await fetch(`${cleanUrl}/storage/v1/object/${STORAGE_MEDIA_BUCKET}/${objectPath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': blob.type || 'image/jpeg',
+          'x-upsert': 'true',
+          'cache-control': '31536000'
+        },
+        body: blob
+      });
+
+      if (resp.ok) {
+        const publicUrl = `${cleanUrl}/storage/v1/object/public/${STORAGE_MEDIA_BUCKET}/${objectPath}`;
+        return { success: true, url: publicUrl, storage: true };
+      }
+      return { success: true, url: dataUrl, storage: false, status: resp.status };
+    } catch(e) {
+      return { success: true, url: dataUrl, storage: false };
+    }
+  }
+
   // ==========================================================================
   // INFORMASI & TOOLS SETTINGS
   // ==========================================================================
@@ -2606,6 +2662,20 @@ CREATE POLICY "Akses publik update ulasan" ON public.student_reviews FOR UPDATE 
 
 DROP POLICY IF EXISTS "Akses publik hapus ulasan" ON public.student_reviews;
 CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE USING (true);
+
+-- Bucket Storage Publik untuk Gambar Baru (Thumbnail, Prompt Gallery, & Step Modul)
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('lms-media', 'lms-media', true)
+ON CONFLICT (id) DO UPDATE SET public = true;
+
+DROP POLICY IF EXISTS "Publik baca lms-media" ON storage.objects;
+CREATE POLICY "Publik baca lms-media" ON storage.objects FOR SELECT USING (bucket_id = 'lms-media');
+
+DROP POLICY IF EXISTS "Publik upload lms-media" ON storage.objects;
+CREATE POLICY "Publik upload lms-media" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'lms-media');
+
+DROP POLICY IF EXISTS "Publik update lms-media" ON storage.objects;
+CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (bucket_id = 'lms-media');
 `;
 
   // ==========================================================================
@@ -3130,6 +3200,7 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     toggleCategoryVisibility,
     findCardById,
     compressAndReadImage,
+    uploadImageAsset,
     getInfoSettings,
     saveInfoSettings,
     saveMentorsConfig,

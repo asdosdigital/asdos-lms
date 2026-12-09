@@ -1632,7 +1632,7 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261209-egress1"></script>
+<script src="lms-db.js?v=20261209-egress2"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -2232,16 +2232,21 @@ async function handleThumbnailUpload(event, inputId, previewId) {
   if (!file) return;
 
   try {
-    const dataUrl = await window.LMS_DB.compressAndReadImage(file, 800, 0.82);
+    const res = window.LMS_DB.uploadImageAsset
+      ? await window.LMS_DB.uploadImageAsset(file, { folder: 'thumbnails', maxWidth: 800, quality: 0.82 })
+      : { url: await window.LMS_DB.compressAndReadImage(file, 800, 0.82), storage: false };
+    const imgUrl = res.url;
     const input = document.getElementById(inputId);
     const preview = document.getElementById(previewId);
     if (input) {
-      input.value = dataUrl;
+      input.value = imgUrl;
     }
     if (preview) {
-      preview.src = dataUrl;
+      preview.src = imgUrl;
     }
-    window.showToast('Foto berhasil diunggah dan dioptimalkan!');
+    window.showToast(res.storage
+      ? 'Thumbnail berhasil diunggah ke Supabase Storage CDN!'
+      : 'Foto dioptimalkan (jalankan SQL bucket lms-media agar tersimpan ke Storage).');
   } catch (err) {
     alert(err.message || 'Gagal memproses berkas foto.');
   } finally {
@@ -2812,11 +2817,16 @@ async function handleAdminPromptImageUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   try {
-    const dataUrl = await window.LMS_DB.compressAndReadImage(file, 900, 0.82);
+    const res = window.LMS_DB.uploadImageAsset
+      ? await window.LMS_DB.uploadImageAsset(file, { folder: 'prompts', maxWidth: 900, quality: 0.82 })
+      : { url: await window.LMS_DB.compressAndReadImage(file, 900, 0.82), storage: false };
+    const imgUrl = res.url;
     const input = document.getElementById('inPromptImage');
-    if (input) input.value = dataUrl;
-    updateAdminPromptImgPreview(dataUrl);
-    window.showToast('Visual prompt berhasil diunggah & dikompres!');
+    if (input) input.value = imgUrl;
+    updateAdminPromptImgPreview(imgUrl);
+    window.showToast(res.storage
+      ? 'Visual prompt berhasil diunggah ke Storage CDN!'
+      : 'Visual dioptimalkan (jalankan SQL bucket lms-media agar tersimpan ke Storage).');
   } catch (err) {
     alert(err.message || 'Gagal memproses gambar.');
   } finally {

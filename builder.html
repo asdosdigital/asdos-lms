@@ -1444,7 +1444,7 @@
 
 <div id="studioToast" class="studio-toast" role="status"></div>
 
-<script src="lms-db.js?v=20261209-egress1"></script>
+<script src="lms-db.js?v=20261209-egress2"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script>
 // ==========================================================================
@@ -2187,20 +2187,27 @@ async function handleImageFileUpload(bIdx, event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   try {
-    let dataUrl = '';
-    if (window.LMS_DB && window.LMS_DB.compressAndReadImage) {
-      dataUrl = await window.LMS_DB.compressAndReadImage(file, 1000, 0.84);
+    let imgUrl = '';
+    let fromStorage = false;
+    if (window.LMS_DB && window.LMS_DB.uploadImageAsset) {
+      const res = await window.LMS_DB.uploadImageAsset(file, { folder: 'builder-steps', maxWidth: 1000, quality: 0.84 });
+      imgUrl = res.url;
+      fromStorage = !!res.storage;
+    } else if (window.LMS_DB && window.LMS_DB.compressAndReadImage) {
+      imgUrl = await window.LMS_DB.compressAndReadImage(file, 1000, 0.84);
     } else {
-      dataUrl = await new Promise((resolve, reject) => {
+      imgUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (e) => resolve(e.target.result);
         reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
         reader.readAsDataURL(file);
       });
     }
-    updateBlockProp(bIdx, 'imgUrl', dataUrl);
+    updateBlockProp(bIdx, 'imgUrl', imgUrl);
     renderEditor();
-    showToast('Gambar berhasil diunggah & dioptimalkan!', true);
+    showToast(fromStorage
+      ? 'Gambar langkah berhasil diunggah ke Storage CDN!'
+      : 'Gambar dioptimalkan (jalankan SQL bucket lms-media untuk Storage).', true);
   } catch (err) {
     alert(err.message || 'Gagal memproses gambar.');
   } finally {
@@ -4217,17 +4224,22 @@ async function handleThumbnailUpload(event, inputId, previewId) {
   if (!file) return;
 
   try {
-    const dataUrl = await window.LMS_DB.compressAndReadImage(file, 800, 0.82);
+    const res = window.LMS_DB.uploadImageAsset
+      ? await window.LMS_DB.uploadImageAsset(file, { folder: 'thumbnails', maxWidth: 800, quality: 0.82 })
+      : { url: await window.LMS_DB.compressAndReadImage(file, 800, 0.82), storage: false };
+    const imgUrl = res.url;
     const input = document.getElementById(inputId);
     const preview = document.getElementById(previewId);
     if (input) {
-      input.value = dataUrl;
+      input.value = imgUrl;
     }
     if (preview) {
-      preview.src = dataUrl;
+      preview.src = imgUrl;
     }
     updateCourseMeta();
-    showToast('Foto berhasil diunggah dan dioptimalkan!', true);
+    showToast(res.storage
+      ? 'Thumbnail diunggah ke Storage CDN!'
+      : 'Foto dioptimalkan (jalankan SQL bucket lms-media untuk Storage).', true);
   } catch (err) {
     alert(err.message || 'Gagal memproses berkas foto.');
   } finally {
