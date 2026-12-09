@@ -417,73 +417,158 @@
     }
   }
 
-  async function syncWhitelistFromSupabase() {
+  async function syncSingleWhitelistEmailFromSupabase(email) {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (!cleanEmail) return null;
     const cfg = getSupabaseConfig();
-    if (!cfg || !cfg.url || !cfg.anonKey) return false;
+    if (!cfg || !cfg.url || !cfg.anonKey) return null;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?select=email,username,note,created_at`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
+      const resp = await fetch(
+        `${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}&select=email,username,note,created_at&limit=1`,
+        {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
         }
-      });
-      if (!resp.ok) return false;
-      const remoteList = await resp.json();
-      if (!Array.isArray(remoteList) || remoteList.length === 0) return false;
+      );
+      if (!resp.ok) return null;
+      const rows = await resp.json();
+      if (!Array.isArray(rows) || rows.length === 0) return null;
 
+      const r = rows[0];
+      const remoteUsername = (r.username || '').trim();
       const localList = getWhitelist();
-      const map = new Map();
-      localList.forEach(item => {
-        if (item && item.email) map.set(item.email.trim().toLowerCase(), item);
-      });
+      const existing = localList.find(item => item && item.email && item.email.toLowerCase() === cleanEmail);
+      const normalized = {
+        email: cleanEmail,
+        username: remoteUsername,
+        hasSetUsername: !!remoteUsername,
+        note: r.note || (existing ? existing.note : 'Pembelian Lynk.id'),
+        dateAdded: r.created_at || (existing ? existing.dateAdded : new Date().toISOString())
+      };
 
-      let changed = false;
-      remoteList.forEach(r => {
-        if (!r || !r.email) return;
-        const key = r.email.trim().toLowerCase();
-        const existing = map.get(key);
-        if (existing) {
-          if (r.username && r.username.trim() && existing.username !== r.username.trim()) {
-            existing.username = r.username.trim();
-            existing.hasSetUsername = true;
-            changed = true;
-          }
-          if (r.note && existing.note !== r.note) {
-            existing.note = r.note;
-            changed = true;
-          }
-        } else {
-          map.set(key, {
-            email: r.email.trim().toLowerCase(),
-            username: (r.username || '').trim(),
-            hasSetUsername: !!(r.username && r.username.trim()),
-            note: r.note || 'Pembelian Lynk.id',
-            dateAdded: r.created_at || new Date().toISOString()
-          });
-          changed = true;
-        }
-      });
+      if (existing) {
+        Object.assign(existing, normalized);
+      } else {
+        localList.push(normalized);
+      }
+      saveWhitelist(localList);
 
-      if (changed) {
-        const merged = Array.from(map.values());
-        saveWhitelist(merged);
-
-        const currentStudent = getCurrentStudent();
-        if (currentStudent && currentStudent.email) {
-          const match = map.get(currentStudent.email.trim().toLowerCase());
-          if (match && match.username && currentStudent.username !== match.username) {
-            currentStudent.username = match.username;
-            currentStudent.name = match.username;
-            currentStudent.hasSetUsername = true;
+      const currentStudent = getCurrentStudent();
+      if (currentStudent && currentStudent.email && currentStudent.email.trim().toLowerCase() === cleanEmail) {
+        if (remoteUsername && currentStudent.username !== remoteUsername) {
+          currentStudent.username = remoteUsername;
+          currentStudent.name = remoteUsername;
+          currentStudent.hasSetUsername = true;
+          try {
             localStorage.setItem(KEY_SESSION, JSON.stringify(currentStudent));
-          }
+          } catch(e){}
         }
       }
-      return true;
+      return normalized;
     } catch(e) {
-      return false;
+      return null;
     }
+  }
+
+  let activeWhitelistSyncPromise = null;
+  const KEY_WHITELIST_SYNC_AT = 'asdos_lms_whitelist_sync_at_v1';
+  const WHITELIST_SYNC_TTL_MS = 10 * 60 * 1000;
+
+  async function syncWhitelistFromSupabase(force = false) {
+    if (activeWhitelistSyncPromise) return activeWhitelistSyncPromise;
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) return false;
+
+    if (!force) {
+      try {
+        const lastAt = Number(localStorage.getItem(KEY_WHITELIST_SYNC_AT) || 0);
+        const curList = getWhitelist();
+        if (lastAt && (Date.now() - lastAt) < WHITELIST_SYNC_TTL_MS && Array.isArray(curList) && curList.length > DEFAULT_WHITELIST.length) {
+          return true;
+        }
+      } catch(e){}
+    }
+
+    activeWhitelistSyncPromise = (async () => {
+      try {
+        const cleanUrl = cleanSupabaseUrl(cfg.url);
+        const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?select=email,username,note,created_at`, {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        });
+        if (!resp.ok) return false;
+        const remoteList = await resp.json();
+        if (!Array.isArray(remoteList) || remoteList.length === 0) return false;
+
+        const localList = getWhitelist();
+        const map = new Map();
+        localList.forEach(item => {
+          if (item && item.email) map.set(item.email.trim().toLowerCase(), item);
+        });
+
+        let changed = false;
+        remoteList.forEach(r => {
+          if (!r || !r.email) return;
+          const key = r.email.trim().toLowerCase();
+          const existing = map.get(key);
+          if (existing) {
+            if (r.username && r.username.trim() && existing.username !== r.username.trim()) {
+              existing.username = r.username.trim();
+              existing.hasSetUsername = true;
+              changed = true;
+            }
+            if (r.note && existing.note !== r.note) {
+              existing.note = r.note;
+              changed = true;
+            }
+          } else {
+            map.set(key, {
+              email: key,
+              username: (r.username || '').trim(),
+              hasSetUsername: !!(r.username && r.username.trim()),
+              note: r.note || 'Pembelian Lynk.id',
+              dateAdded: r.created_at || new Date().toISOString()
+            });
+            changed = true;
+          }
+        });
+
+        try { localStorage.setItem(KEY_WHITELIST_SYNC_AT, String(Date.now())); } catch(e){}
+
+        if (changed) {
+          const merged = Array.from(map.values());
+          saveWhitelist(merged);
+
+          if (typeof window !== 'undefined' && typeof window.renderWhitelistTable === 'function') {
+            window.renderWhitelistTable();
+          }
+
+          const currentStudent = getCurrentStudent();
+          if (currentStudent && currentStudent.email) {
+            const match = map.get(currentStudent.email.trim().toLowerCase());
+            if (match && match.username && currentStudent.username !== match.username) {
+              currentStudent.username = match.username;
+              currentStudent.name = match.username;
+              currentStudent.hasSetUsername = true;
+              localStorage.setItem(KEY_SESSION, JSON.stringify(currentStudent));
+            }
+          }
+        }
+        return true;
+      } catch(e) {
+        return false;
+      } finally {
+        activeWhitelistSyncPromise = null;
+      }
+    })();
+
+    return activeWhitelistSyncPromise;
   }
 
   // ==========================================================================
@@ -828,11 +913,10 @@
     if (!email) return { success: false, message: 'Email wajib diisi.' };
     const cleanEmail = email.trim().toLowerCase();
 
-    // 1. Validasi Whitelist Lynk.id
+    // 1. Validasi Whitelist Lynk.id (query 1 email saja agar hemat egress)
     let isWhitelisted = isEmailWhitelisted(cleanEmail);
     if (!isWhitelisted) {
-      // Coba sinkronisasi cepat dari Supabase jika belum ada di lokal
-      await syncWhitelistFromSupabase();
+      await syncSingleWhitelistEmailFromSupabase(cleanEmail);
       isWhitelisted = isEmailWhitelisted(cleanEmail);
       if (!isWhitelisted) {
         return {
@@ -958,9 +1042,9 @@
       return { success: false, message: 'Kode OTP tidak valid.' };
     }
 
-    // 2.5 Sinkronkan Whitelist terbaru dari Supabase agar status username langsung terbaca
+    // 2.5 Sinkronkan data email siswa ini saja dari Supabase agar status username terbaca
     if (cfg.url && cfg.anonKey) {
-      try { await syncWhitelistFromSupabase(); } catch(e){}
+      try { await syncSingleWhitelistEmailFromSupabase(cleanEmail); } catch(e){}
     }
 
     // 3. Login lokal
@@ -1103,6 +1187,11 @@
         },
         body: JSON.stringify({ last_active: nowIso })
       }).catch(() => {});
+
+      // Pastikan email perangkat terverifikasi ada di whitelist lokal + username terbaru (query 1 baris saja)
+      if (!isEmailWhitelisted(dev.student_email)) {
+        try { await syncSingleWhitelistEmailFromSupabase(dev.student_email); } catch(e){}
+      }
 
       // Set sesi murid lokal jika belum ada
       loginStudent(dev.student_email);
@@ -1852,58 +1941,10 @@
       updatedAt: new Date().toISOString()
     };
     localStorage.setItem(KEY_SUPABASE, JSON.stringify(cfg));
-    if (cfg.url && cfg.anonKey) {
-      setTimeout(syncWhitelistFromSupabase, 100);
+    if (cfg.url && cfg.anonKey && isAdminContextPage()) {
+      setTimeout(() => { syncWhitelistFromSupabase(true); }, 100);
     }
     return cfg;
-  }
-
-  async function syncWhitelistFromSupabase() {
-    const cfg = getSupabaseConfig();
-    if (!cfg || !cfg.url || !cfg.anonKey) return false;
-    try {
-      const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?select=email,username,note,created_at`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
-      });
-      if (!resp.ok) return false;
-      const data = await resp.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const cur = getWhitelist();
-        let changed = false;
-        data.forEach(item => {
-          if (!item.email) return;
-          const cleanEmail = item.email.toLowerCase();
-          const found = cur.find(x => x.email.toLowerCase() === cleanEmail);
-          if (found) {
-            // Perbarui username jika di Supabase sudah ada
-            if (item.username && found.username !== item.username) {
-              found.username = item.username;
-              changed = true;
-            }
-          } else {
-            cur.push({
-              email: cleanEmail,
-              username: item.username || '',
-              dateAdded: item.created_at || new Date().toISOString(),
-              note: item.note || 'Supabase Cloud'
-            });
-            changed = true;
-          }
-        });
-        if (changed) {
-          saveWhitelist(cur);
-          if (typeof window !== 'undefined' && window.renderWhitelistTable) {
-            window.renderWhitelistTable();
-          }
-        }
-        return true;
-      }
-    } catch(err) {}
-    return false;
   }
 
   async function pushWhitelistToSupabase(emailsArray, note = 'Input Admin Lynk.id') {
@@ -1955,13 +1996,106 @@
   }
 
   // ==========================================================================
-  // CLOUD SETTINGS SYNC (KURIKULUM, INFO, TOOLS, LINKS, BUILDER MODUL)
+  // CLOUD SETTINGS SYNC (DELTA updated_at + TTL CACHE + PAGE SCOPING)
   // ==========================================================================
+  const KEY_SETTINGS_VERSIONS = 'asdos_lms_settings_versions_v1';
+  const SETTINGS_META_TTL_MS = 10 * 60 * 1000;
+  const CORE_SETTINGS_KEYS = ['courses', 'info_settings', 'prompts', 'prompt_categories', 'activation_code_config'];
+  let activeGlobalSyncPromise = null;
+
+  function isAdminContextPage() {
+    if (typeof window === 'undefined' || !window.location || !window.location.pathname) return false;
+    const p = window.location.pathname.toLowerCase();
+    return p.endsWith('/admin.html') || p === 'admin.html' || p.endsWith('/builder.html') || p === 'builder.html';
+  }
+
+  function isBuilderContextPage() {
+    if (typeof window === 'undefined' || !window.location || !window.location.pathname) return false;
+    const p = window.location.pathname.toLowerCase();
+    return p.endsWith('/builder.html') || p === 'builder.html';
+  }
+
+  function getSettingsVersionsMeta() {
+    try {
+      const raw = localStorage.getItem(KEY_SETTINGS_VERSIONS);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object') {
+        return {
+          lastMetaCheckAt: Number(parsed.lastMetaCheckAt || 0),
+          updatedAtByKey: (parsed.updatedAtByKey && typeof parsed.updatedAtByKey === 'object') ? parsed.updatedAtByKey : {}
+        };
+      }
+    } catch(e){}
+    return { lastMetaCheckAt: 0, updatedAtByKey: {} };
+  }
+
+  function saveSettingsVersionsMeta(meta) {
+    try {
+      localStorage.setItem(KEY_SETTINGS_VERSIONS, JSON.stringify(meta));
+    } catch(e){}
+  }
+
+  function updateSettingsVersionMeta(key, updatedAt) {
+    if (!key || !updatedAt) return;
+    const meta = getSettingsVersionsMeta();
+    meta.updatedAtByKey[key] = updatedAt;
+    meta.lastMetaCheckAt = Date.now();
+    saveSettingsVersionsMeta(meta);
+  }
+
+  function getLocalStorageKeyForSetting(key) {
+    if (key === 'courses') return KEY_COURSES;
+    if (key === 'info_settings') return KEY_INFO;
+    if (key === 'prompts') return KEY_PROMPTS;
+    if (key === 'prompt_categories') return KEY_PROMPT_CATEGORIES;
+    if (key === 'activation_code_config') return KEY_ACTIVATION_CONFIG;
+    if (key && key.startsWith('builder_card_')) return 'asdos_' + key;
+    return null;
+  }
+
+  function isLocalGlobalSettingPresent(key) {
+    try {
+      const storageKey = getLocalStorageKeyForSetting(key);
+      if (!storageKey) return false;
+      const raw = localStorage.getItem(storageKey);
+      return !!(raw && raw.length > 2);
+    } catch(e) {
+      return false;
+    }
+  }
+
+  function applyGlobalSettingRowToLocal(row) {
+    if (!row || !row.key) return { coursesChanged: false, infoChanged: false };
+    let coursesChanged = false;
+    let infoChanged = false;
+
+    if (row.key === 'courses' && Array.isArray(row.value) && row.value.length > 0) {
+      localStorage.setItem(KEY_COURSES, JSON.stringify(row.value));
+      coursesChanged = true;
+    } else if (row.key === 'info_settings' && row.value && typeof row.value === 'object') {
+      localStorage.setItem(KEY_INFO, JSON.stringify(row.value));
+      infoChanged = true;
+    } else if (row.key === 'prompts' && Array.isArray(row.value)) {
+      localStorage.setItem(KEY_PROMPTS, JSON.stringify(row.value));
+      infoChanged = true;
+    } else if (row.key === 'prompt_categories' && Array.isArray(row.value)) {
+      localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value));
+      infoChanged = true;
+    } else if (row.key === 'activation_code_config' && row.value && typeof row.value === 'object') {
+      localStorage.setItem(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value));
+    } else if (row.key.startsWith('builder_card_') && row.value) {
+      localStorage.setItem('asdos_' + row.key, JSON.stringify(row.value));
+    }
+
+    return { coursesChanged, infoChanged };
+  }
+
   async function saveGlobalSettingToSupabase(key, value) {
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey || !key) return false;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const updatedAt = new Date().toISOString();
       const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?on_conflict=key`, {
         method: 'POST',
         headers: {
@@ -1973,20 +2107,44 @@
         body: JSON.stringify({
           key: key,
           value: value,
-          updated_at: new Date().toISOString()
+          updated_at: updatedAt
         })
       });
+      if (resp.ok) {
+        updateSettingsVersionMeta(key, updatedAt);
+      }
       return resp.ok;
     } catch(e) {
       return false;
     }
   }
 
-  async function getGlobalSettingFromSupabase(key) {
+  async function getGlobalSettingFromSupabase(key, force = false) {
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey || !key) return null;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const meta = getSettingsVersionsMeta();
+      const hasLocal = isLocalGlobalSettingPresent(key);
+
+      if (!force && hasLocal && meta.updatedAtByKey[key]) {
+        const headResp = await fetch(
+          `${cleanUrl}/rest/v1/lms_global_settings?key=eq.${encodeURIComponent(key)}&select=updated_at&limit=1`,
+          {
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`
+            }
+          }
+        );
+        if (headResp.ok) {
+          const headRows = await headResp.json();
+          if (Array.isArray(headRows) && headRows.length > 0 && headRows[0].updated_at === meta.updatedAtByKey[key]) {
+            return null;
+          }
+        }
+      }
+
       const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?key=eq.${encodeURIComponent(key)}&select=value,updated_at&limit=1`, {
         headers: {
           'apikey': cfg.anonKey,
@@ -1996,6 +2154,9 @@
       if (!resp.ok) return null;
       const rows = await resp.json();
       if (Array.isArray(rows) && rows.length > 0 && rows[0].value !== undefined) {
+        if (rows[0].updated_at) {
+          updateSettingsVersionMeta(key, rows[0].updated_at);
+        }
         return rows[0].value;
       }
       return null;
@@ -2098,60 +2259,104 @@
     }
   }
 
-  async function syncGlobalSettingsFromSupabase() {
+  async function syncGlobalSettingsFromSupabase(options = {}) {
+    if (activeGlobalSyncPromise) return activeGlobalSyncPromise;
+
+    const opts = (typeof options === 'boolean') ? { force: options } : (options || {});
+    const force = Boolean(opts.force || opts.forceDownload);
+    const forceDownload = Boolean(opts.forceDownload);
+    const includeBuilderCards = (typeof opts.includeBuilderCards === 'boolean')
+      ? opts.includeBuilderCards
+      : isBuilderContextPage();
+
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) return false;
-    try {
-      // 1. Sinkronkan Whitelist dan Username siswa terbaru
-      try { await syncWhitelistFromSupabase(); } catch(e){}
 
-      const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?select=key,value,updated_at`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
-      });
-      if (!resp.ok) return false;
-      const rows = await resp.json();
-      if (!Array.isArray(rows) || rows.length === 0) return false;
-
-      let hasUpdatedCourses = false;
-      let hasUpdatedInfo = false;
-
-      rows.forEach(row => {
-        if (!row || !row.key) return;
-        if (row.key === 'courses' && Array.isArray(row.value) && row.value.length > 0) {
-          localStorage.setItem(KEY_COURSES, JSON.stringify(row.value));
-          hasUpdatedCourses = true;
-        } else if (row.key === 'info_settings' && row.value && typeof row.value === 'object') {
-          localStorage.setItem(KEY_INFO, JSON.stringify(row.value));
-          hasUpdatedInfo = true;
-        } else if (row.key === 'prompts' && Array.isArray(row.value)) {
-          localStorage.setItem(KEY_PROMPTS, JSON.stringify(row.value));
-          hasUpdatedInfo = true;
-        } else if (row.key === 'prompt_categories' && Array.isArray(row.value)) {
-          localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value));
-          hasUpdatedInfo = true;
-        } else if (row.key === 'activation_code_config' && row.value && typeof row.value === 'object') {
-          localStorage.setItem(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value));
-        } else if (row.key.startsWith('builder_card_') && row.value) {
-          localStorage.setItem('asdos_' + row.key, JSON.stringify(row.value));
-        }
-      });
-
-      if (hasUpdatedCourses || hasUpdatedInfo) {
-        if (typeof window !== 'undefined') {
-          if (typeof window.renderDashboard === 'function') window.renderDashboard();
-          if (typeof window.renderCurriculum === 'function') window.renderCurriculum();
-          if (typeof window.renderCourseCategoriesAdmin === 'function') window.renderCourseCategoriesAdmin();
-          if (typeof window.renderAdminPrompts === 'function') window.renderAdminPrompts();
-        }
-      }
+    const meta = getSettingsVersionsMeta();
+    const coreCached = CORE_SETTINGS_KEYS.every(k => isLocalGlobalSettingPresent(k) && meta.updatedAtByKey[k]);
+    if (!force && !includeBuilderCards && coreCached && (Date.now() - meta.lastMetaCheckAt) < SETTINGS_META_TTL_MS) {
       return true;
-    } catch(e) {
-      return false;
     }
+
+    activeGlobalSyncPromise = (async () => {
+      try {
+        const cleanUrl = cleanSupabaseUrl(cfg.url);
+
+        // 1. Cek metadata ringan (~500 byte) — TIDAK mengunduh JSONB gambar jika versi sama
+        const metaResp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?select=key,updated_at`, {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        });
+        if (!metaResp.ok) return false;
+        const metaRows = await metaResp.json();
+        if (!Array.isArray(metaRows) || metaRows.length === 0) return false;
+
+        const staleKeys = [];
+        metaRows.forEach(r => {
+          if (!r || !r.key) return;
+          if (!includeBuilderCards && r.key.startsWith('builder_card_')) return;
+          const prevTs = meta.updatedAtByKey[r.key];
+          if (forceDownload || !prevTs || prevTs !== r.updated_at || !isLocalGlobalSettingPresent(r.key)) {
+            staleKeys.push(r.key);
+          }
+        });
+
+        meta.lastMetaCheckAt = Date.now();
+        saveSettingsVersionsMeta(meta);
+
+        if (staleKeys.length === 0) {
+          return true;
+        }
+
+        // 2. Unduh value HANYA untuk key yang benar-benar berubah atau belum tersimpan lokal
+        const inExpr = staleKeys.map(k => '"' + String(k).replace(/"/g, '\\"') + '"').join(',');
+        const resp = await fetch(
+          `${cleanUrl}/rest/v1/lms_global_settings?key=in.(${encodeURIComponent(inExpr)})&select=key,value,updated_at`,
+          {
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`
+            }
+          }
+        );
+        if (!resp.ok) return false;
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || rows.length === 0) return false;
+
+        let hasUpdatedCourses = false;
+        let hasUpdatedInfo = false;
+
+        rows.forEach(row => {
+          const applied = applyGlobalSettingRowToLocal(row);
+          if (applied.coursesChanged) hasUpdatedCourses = true;
+          if (applied.infoChanged) hasUpdatedInfo = true;
+          if (row && row.key && row.updated_at) {
+            meta.updatedAtByKey[row.key] = row.updated_at;
+          }
+        });
+
+        meta.lastMetaCheckAt = Date.now();
+        saveSettingsVersionsMeta(meta);
+
+        if (hasUpdatedCourses || hasUpdatedInfo) {
+          if (typeof window !== 'undefined') {
+            if (typeof window.renderDashboard === 'function') window.renderDashboard();
+            if (typeof window.renderCurriculum === 'function') window.renderCurriculum();
+            if (typeof window.renderCourseCategoriesAdmin === 'function') window.renderCourseCategoriesAdmin();
+            if (typeof window.renderAdminPrompts === 'function') window.renderAdminPrompts();
+          }
+        }
+        return true;
+      } catch(e) {
+        return false;
+      } finally {
+        activeGlobalSyncPromise = null;
+      }
+    })();
+
+    return activeGlobalSyncPromise;
   }
 
   async function pushAllSettingsToSupabase() {
@@ -2221,10 +2426,10 @@
     return await pushWhitelistToSupabase(list, 'Sinkronisasi Awal');
   }
 
-  // Auto-sync whitelist & global settings on load
-  if (typeof window !== 'undefined') {
-    setTimeout(syncWhitelistFromSupabase, 300);
-    setTimeout(syncGlobalSettingsFromSupabase, 600);
+  // Auto-sync hanya dijalankan pada halaman Panel Admin/Builder (hemat egress di halaman publik/harian)
+  if (typeof window !== 'undefined' && isAdminContextPage()) {
+    setTimeout(() => { syncWhitelistFromSupabase(false); }, 300);
+    setTimeout(() => { syncGlobalSettingsFromSupabase({ includeBuilderCards: isBuilderContextPage() }); }, 600);
   }
 
   const SUPABASE_SQL_SCHEMA = `-- =====================================================================
@@ -2954,6 +3159,7 @@ CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE U
     getSupabaseConfig,
     saveSupabaseConfig,
     syncWhitelistFromSupabase,
+    syncSingleWhitelistEmailFromSupabase,
     pushWhitelistToSupabase,
     getActivationConfig,
     saveActivationConfig,
