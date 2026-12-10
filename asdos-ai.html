@@ -20,6 +20,7 @@
       --brand-dark: #164F5B;
       --brand-soft: #E9F4F6;
       --go: #2E7D4F;
+      --go-soft: #E6F4E4;
       --sun: #FFF3BF;
       --sun-line: #E8CF6A;
       --danger-bg: #FFF0EC;
@@ -50,7 +51,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
       background: var(--bg);
     }
@@ -61,8 +62,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
+      gap: 10px;
+      padding: 11px 16px;
       background: rgba(255, 249, 240, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -85,9 +86,7 @@
       flex-shrink: 0;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
+    .brand-text { min-width: 0; }
 
     .brand-title {
       font-size: 16px;
@@ -129,7 +128,7 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-shrink: 0;
     }
 
@@ -137,13 +136,13 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       border: 1.5px solid var(--line);
       background: var(--card);
       color: var(--ink);
       font: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -157,6 +156,12 @@
       box-shadow: var(--shadow-sm);
     }
 
+    .btn-ghost.mentor-unlocked {
+      background: var(--go-soft);
+      border-color: #84C293;
+      color: #1F5B37;
+    }
+
     .btn-ghost svg {
       width: 15px;
       height: 15px;
@@ -165,6 +170,8 @@
       fill: none;
       flex-shrink: 0;
     }
+
+    .d-none { display: none !important; }
 
     /* CHAT FEED */
     .chat-feed {
@@ -276,15 +283,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg-row.user {
-      align-self: flex-end;
-      align-items: flex-end;
-    }
-
-    .msg-row.bot {
-      align-self: flex-start;
-      align-items: flex-start;
-    }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
 
     .msg-bubble {
       padding: 13px 16px;
@@ -312,19 +312,9 @@
       border-color: #F5C2B4;
     }
 
-    .msg-body p {
-      margin: 0 0 8px;
-    }
-
-    .msg-body p:last-child {
-      margin-bottom: 0;
-    }
-
-    .msg-body a {
-      color: var(--brand);
-      font-weight: 700;
-      text-decoration: underline;
-    }
+    .msg-body p { margin: 0 0 8px; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body a { color: var(--brand); font-weight: 700; text-decoration: underline; }
 
     .msg-body pre {
       margin: 8px 0;
@@ -344,7 +334,7 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 10px;
       padding-top: 9px;
       border-top: 1px solid var(--line);
@@ -370,8 +360,14 @@
       border-color: var(--brand);
     }
 
-    .btn-copy-reply {
+    .footer-actions {
       margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-msg-action {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -387,12 +383,23 @@
       transition: all 0.2s ease;
     }
 
-    .btn-copy-reply:hover {
+    .btn-msg-action:hover {
       color: var(--brand-dark);
       border-color: var(--brand);
     }
 
-    .btn-copy-reply svg {
+    .btn-msg-action.train-btn {
+      background: #FAF6EE;
+      color: var(--brand-dark);
+      border-color: #C9DCDF;
+    }
+
+    .btn-msg-action.train-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .btn-msg-action svg {
       width: 13px;
       height: 13px;
       stroke: currentColor;
@@ -452,9 +459,7 @@
       transition: border-color 0.2s ease;
     }
 
-    .composer-form:focus-within {
-      border-color: var(--brand);
-    }
+    .composer-form:focus-within { border-color: var(--brand); }
 
     .composer-input {
       flex: 1;
@@ -491,24 +496,235 @@
       transform: translateY(-1px);
     }
 
-    .btn-send:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn-send svg {
-      width: 19px;
-      height: 19px;
-      stroke: currentColor;
-      stroke-width: 2.3;
-      fill: none;
-    }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-send svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 2.3; fill: none; }
 
     .composer-hint {
       font-size: 11.5px;
       color: var(--muted);
       text-align: center;
       margin-top: 6px;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 36, 32, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 150;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88dvh;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 18px 48px rgba(42, 36, 32, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #FAF6EE;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2.4; fill: none; }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--brand-dark);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 13px;
+      font: inherit;
+      font-size: 14.5px;
+      color: var(--ink);
+      background: #FFFDF9;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus, .text-area:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    .text-area { min-height: 110px; resize: vertical; }
+
+    .ref-preview {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #FAF6EE;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .ref-preview strong { color: var(--brand-dark); }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-opt {
+      border: 1.5px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: var(--card);
+      transition: all 0.2s ease;
+    }
+
+    .type-opt.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .type-opt input { display: none; }
+    .type-opt strong { display: block; font-size: 13.5px; color: var(--brand-dark); }
+    .type-opt span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .modal-error {
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .memory-item {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .memory-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .memory-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .memory-badge.is-rule {
+      background: var(--sun);
+      color: #6B4D00;
+    }
+
+    .memory-content {
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .btn-del-mem {
+      border: 1px solid #F0C4B8;
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     /* TOAST */
@@ -526,20 +742,18 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.2s ease;
-      z-index: 200;
+      z-index: 250;
     }
 
-    .toast-pill.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     @media (max-width: 600px) {
       .topbar { padding: 10px 12px; }
       .brand-sub { display: none; }
       .btn-ghost span { display: none; }
-      .btn-ghost { padding: 8px 10px; }
+      .btn-ghost { padding: 7px 9px; }
       .msg-row { max-width: 94%; }
+      .type-grid { grid-template-columns: 1fr; }
       .chat-feed { padding: 14px 12px 18px; }
       .composer-wrap { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
     }
@@ -561,13 +775,21 @@
     </div>
 
     <div class="topbar-actions">
+      <button type="button" class="btn-ghost" id="btnMentorToggle" title="Aktifkan Mode Mentor untuk melatih jawaban AI">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="mentorBtnLabel">Mode Mentor</span>
+      </button>
+      <button type="button" class="btn-ghost d-none" id="btnMemoryDrawer" title="Lihat & kelola memori koreksi Mentor">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+        <span>Memori</span>
+      </button>
       <button type="button" class="btn-ghost" id="btnResetChat" title="Mulai ulang obrolan">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         <span>Reset</span>
       </button>
       <a href="dashboard.html" class="btn-ghost" title="Kembali ke Ruang Belajar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>Ruang Belajar</span>
+        <span>LMS</span>
       </a>
     </div>
   </header>
@@ -580,7 +802,7 @@
         </div>
         <div>
           <h1>Tanya Apa Saja Seputar Kelas Animasi AI</h1>
-          <p>Jawaban ditarik langsung dari Bank Materi LMS (Day 1–7, Modul, Transkrip Video, dan Prompt Gallery).</p>
+          <p>Jawaban ditarik dari Bank Materi LMS (Day 1–7, Modul, Transkrip, Prompt Gallery) dan pembaruan langsung dari Mentor.</p>
         </div>
       </div>
 
@@ -612,14 +834,121 @@
   </footer>
 </div>
 
+<!-- MODAL: MASUKKAN PIN MENTOR -->
+<div class="modal-backdrop" id="modalPin" role="dialog" aria-modal="true" aria-labelledby="modalPinTitle">
+  <div class="modal-box" style="max-width:410px">
+    <div class="modal-head">
+      <h2 id="modalPinTitle">Aktifkan Mode Mentor</h2>
+      <button type="button" class="modal-close" data-close-modal="modalPin" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="modal-body" id="pinForm" onsubmit="event.preventDefault(); submitMentorPin();">
+      <p style="margin:0;font-size:13.5px;color:var(--muted)">
+        Masukkan PIN Mentor sekali saja. Setelah terverifikasi, browser Anda akan mengingatnya otomatis agar tombol <strong>Koreksi / Ajari</strong> langsung aktif.
+      </p>
+      <div>
+        <label class="field-label" for="pinInput">PIN Mentor</label>
+        <input type="password" id="pinInput" class="text-input" placeholder="Masukkan PIN Mentor..." required autocomplete="current-password">
+      </div>
+      <div class="modal-error d-none" id="pinError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close-modal="modalPin">Batal</button>
+        <button type="submit" class="btn-primary" id="btnSubmitPin">Verifikasi &amp; Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: AJARI / KOREKSI JAWABAN BOT -->
+<div class="modal-backdrop" id="modalTrain" role="dialog" aria-modal="true" aria-labelledby="modalTrainTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalTrainTitle">Ajari / Koreksi Asdos AI</h2>
+      <button type="button" class="modal-close" data-close-modal="modalTrain" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="modal-body" id="trainForm" onsubmit="event.preventDefault(); submitTraining();">
+      <div class="ref-preview" id="trainRefPreview"></div>
+
+      <div>
+        <span class="field-label">Jenis Pembelajaran</span>
+        <div class="type-grid" id="trainTypeGrid">
+          <label class="type-opt selected" data-train-type="override">
+            <input type="radio" name="trainType" value="override" checked>
+            <strong>Koreksi Topik Ini</strong>
+            <span>Mengganti/memprioritaskan fakta untuk pertanyaan sejenis.</span>
+          </label>
+          <label class="type-opt" data-train-type="rule">
+            <input type="radio" name="trainType" value="rule">
+            <strong>Aturan Global</strong>
+            <span>Berlaku untuk semua pertanyaan (gaya jawab / kebijakan baru).</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="trainTextInput">Pembaruan / Koreksi dari Anda</label>
+        <textarea
+          id="trainTextInput"
+          class="text-area"
+          maxlength="2000"
+          required
+          placeholder="Contoh: Sekarang konsepnya berubah ya, untuk model video di Flow jangan pakai Omni 1.1 lagi tapi pakai Omni 1.2 dan tetap rasio 9:16..."
+        ></textarea>
+      </div>
+
+      <label class="check-row" id="retestCheckRow">
+        <input type="checkbox" id="retestCheckbox" checked>
+        <span>Langsung tes ulang pertanyaan ini setelah disimpan</span>
+      </label>
+
+      <div class="modal-error d-none" id="trainError"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" data-close-modal="modalTrain">Batal</button>
+        <button type="submit" class="btn-primary" id="btnSubmitTrain">Simpan ke Otak Bot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: KELOLA MEMORI KOREKSI MENTOR -->
+<div class="modal-backdrop" id="modalMemory" role="dialog" aria-modal="true" aria-labelledby="modalMemoryTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modalMemoryTitle">Memori Koreksi &amp; Aturan Mentor</h2>
+      <button type="button" class="modal-close" data-close-modal="modalMemory" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:13px;color:var(--muted)">Semua koreksi di sini langsung aktif di Web &amp; WhatsApp Bot.</span>
+        <button type="button" class="btn-primary" style="padding:7px 13px;font-size:12.5px" id="btnAddNewRule">+ Ajari Baru</button>
+      </div>
+      <div id="memoryListContainer" style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:13.5px;color:var(--muted)">Memuat memori...</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;border-top:1px solid var(--line)">
+        <button type="button" class="btn-del-mem" id="btnLogoutMentor">Kunci Mode Mentor</button>
+        <button type="button" class="btn-ghost" data-close-modal="modalMemory">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast-pill" id="toastPill" role="status"></div>
 
 <script>
   (function () {
     'use strict';
 
-    var API_ENDPOINT = 'https://jxfvwrhwidtidasctiif.supabase.co/functions/v1/web-bot-chat';
+    var BASE_FN = 'https://jxfvwrhwidtidasctiif.supabase.co/functions/v1';
+    var CHAT_ENDPOINT = BASE_FN + '/web-bot-chat';
+    var TRAIN_ENDPOINT = BASE_FN + '/web-bot-train';
     var STORAGE_SESSION_KEY = 'asdos_ai_web_session_v1';
+    var STORAGE_PIN_KEY = 'asdos_ai_mentor_pin_v1';
 
     var chatFeed = document.getElementById('chatFeed');
     var questionInput = document.getElementById('questionInput');
@@ -628,7 +957,29 @@
     var quickChips = document.getElementById('quickChips');
     var toastPill = document.getElementById('toastPill');
 
+    var btnMentorToggle = document.getElementById('btnMentorToggle');
+    var mentorBtnLabel = document.getElementById('mentorBtnLabel');
+    var btnMemoryDrawer = document.getElementById('btnMemoryDrawer');
+    var pinInput = document.getElementById('pinInput');
+    var pinError = document.getElementById('pinError');
+    var btnSubmitPin = document.getElementById('btnSubmitPin');
+
+    var trainRefPreview = document.getElementById('trainRefPreview');
+    var trainTextInput = document.getElementById('trainTextInput');
+    var trainTypeGrid = document.getElementById('trainTypeGrid');
+    var retestCheckbox = document.getElementById('retestCheckbox');
+    var retestCheckRow = document.getElementById('retestCheckRow');
+    var trainError = document.getElementById('trainError');
+    var btnSubmitTrain = document.getElementById('btnSubmitTrain');
+
+    var memoryListContainer = document.getElementById('memoryListContainer');
+    var btnAddNewRule = document.getElementById('btnAddNewRule');
+    var btnLogoutMentor = document.getElementById('btnLogoutMentor');
+
     var isBusy = false;
+    var mentorUnlocked = false;
+    var activeTrainTarget = { question: '', answer: '' };
+    var pendingReplyIdAfterPin = null;
     var replyStore = Object.create(null);
     var replyCounter = 0;
 
@@ -644,12 +995,49 @@
       }
     }
 
+    function getCachedPin() {
+      try {
+        return localStorage.getItem(STORAGE_PIN_KEY) || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function setCachedPin(pin) {
+      try {
+        if (pin) localStorage.setItem(STORAGE_PIN_KEY, pin);
+        else localStorage.removeItem(STORAGE_PIN_KEY);
+      } catch (e) {}
+    }
+
     function showToast(msg) {
       toastPill.textContent = msg;
       toastPill.classList.add('show');
       setTimeout(function () {
         toastPill.classList.remove('show');
-      }, 2200);
+      }, 2400);
+    }
+
+    function openModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
+
+    function closeModal(id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
+
+    function updateMentorUi() {
+      if (mentorUnlocked) {
+        btnMentorToggle.classList.add('mentor-unlocked');
+        mentorBtnLabel.textContent = 'Mentor Aktif';
+        btnMemoryDrawer.classList.remove('d-none');
+      } else {
+        btnMentorToggle.classList.remove('mentor-unlocked');
+        mentorBtnLabel.textContent = 'Mode Mentor';
+        btnMemoryDrawer.classList.add('d-none');
+      }
     }
 
     function escapeHtml(str) {
@@ -662,13 +1050,12 @@
     }
 
     function formatInlineText(escapedLine) {
-      var out = escapedLine
+      return escapedLine
         .replace(/(https?:\/\/[^\s<]+)/g, function (url) {
           return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
         })
         .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
         .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<em>$2</em>');
-      return out;
     }
 
     function renderFormattedMessage(container, rawText) {
@@ -706,11 +1093,9 @@
     function appendUserBubble(text) {
       var row = document.createElement('div');
       row.className = 'msg-row user';
-
       var bubble = document.createElement('div');
       bubble.className = 'msg-bubble';
       bubble.textContent = text;
-
       row.appendChild(bubble);
       chatFeed.appendChild(row);
       scrollToBottom();
@@ -719,18 +1104,16 @@
     function appendLoadingBubble() {
       var row = document.createElement('div');
       row.className = 'msg-row bot';
-
       var bubble = document.createElement('div');
       bubble.className = 'msg-bubble';
       bubble.innerHTML = '<div class="typing-dots" aria-label="Asdos AI sedang mengetik"><span></span><span></span><span></span></div>';
-
       row.appendChild(bubble);
       chatFeed.appendChild(row);
       scrollToBottom();
       return row;
     }
 
-    function appendBotBubble(data) {
+    function appendBotBubble(questionText, data) {
       var row = document.createElement('div');
       row.className = 'msg-row bot';
 
@@ -754,23 +1137,39 @@
         a.href = String(src.url);
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = src.title ? String(src.title).slice(0, 34) : 'Materi LMS';
+        a.textContent = src.title ? String(src.title).slice(0, 32) : 'Materi LMS';
         footer.appendChild(a);
       }
 
       replyCounter += 1;
       var rid = 'reply_' + replyCounter;
-      replyStore[rid] = String(data.answer || '');
+      replyStore[rid] = {
+        question: String(questionText || ''),
+        answer: String(data.answer || '')
+      };
+
+      var actions = document.createElement('div');
+      actions.className = 'footer-actions';
+
+      var trainBtn = document.createElement('button');
+      trainBtn.type = 'button';
+      trainBtn.className = 'btn-msg-action train-btn';
+      trainBtn.setAttribute('data-train-id', rid);
+      trainBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>' +
+        '<span>Koreksi / Ajari</span>';
+      actions.appendChild(trainBtn);
 
       var copyBtn = document.createElement('button');
       copyBtn.type = 'button';
-      copyBtn.className = 'btn-copy-reply';
+      copyBtn.className = 'btn-msg-action copy-btn';
       copyBtn.setAttribute('data-copy-id', rid);
       copyBtn.innerHTML =
         '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
         '<span>Salin</span>';
-      footer.appendChild(copyBtn);
+      actions.appendChild(copyBtn);
 
+      footer.appendChild(actions);
       bubble.appendChild(footer);
       row.appendChild(bubble);
 
@@ -820,11 +1219,11 @@
       try {
         var payload = {
           question: String(q),
-          senderName: 'Member Tes',
+          senderName: mentorUnlocked ? 'Mentor Tes' : 'Member Tes',
           sessionId: String(getSessionId())
         };
 
-        var resp = await fetch(API_ENDPOINT, {
+        var resp = await fetch(CHAT_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -841,16 +1240,213 @@
         if (!resp.ok || !data || data.ok !== true) {
           appendErrorBubble((data && data.error) ? String(data.error) : 'Maaf, server sedang sibuk. Coba ulangi sebentar lagi ya kak.');
         } else {
-          appendBotBubble(data);
+          appendBotBubble(q, data);
         }
       } catch (err) {
         if (loadingRow && loadingRow.parentNode) {
           loadingRow.parentNode.removeChild(loadingRow);
         }
-        appendErrorBubble('Koneksi terganggu atau server belum aktif. Pastikan Edge Function web-bot-chat sudah di-deploy ya kak.');
+        appendErrorBubble('Koneksi terganggu. Coba kirim ulang sebentar lagi ya kak.');
       } finally {
         setComposerLocked(false);
         questionInput.focus();
+      }
+    }
+
+    function selectTrainType(mode) {
+      var opts = trainTypeGrid.querySelectorAll('.type-opt');
+      for (var i = 0; i < opts.length; i++) {
+        var opt = opts[i];
+        var isMatch = opt.getAttribute('data-train-type') === mode;
+        opt.classList.toggle('selected', isMatch);
+        var radio = opt.querySelector('input[type="radio"]');
+        if (radio) radio.checked = isMatch;
+      }
+      retestCheckRow.style.display = (mode === 'override' && activeTrainTarget.question) ? 'flex' : 'none';
+    }
+
+    function openTrainModalFor(question, answer) {
+      activeTrainTarget = {
+        question: String(question || ''),
+        answer: String(answer || '')
+      };
+      trainError.classList.add('d-none');
+      trainTextInput.value = '';
+      if (activeTrainTarget.question) {
+        trainRefPreview.innerHTML = '<strong>Pertanyaan terkait:</strong> ' + escapeHtml(activeTrainTarget.question);
+        trainRefPreview.style.display = 'block';
+        selectTrainType('override');
+      } else {
+        trainRefPreview.style.display = 'none';
+        selectTrainType('rule');
+      }
+      openModal('modalTrain');
+      setTimeout(function () { trainTextInput.focus(); }, 60);
+    }
+
+    async function verifyPinRemote(pin) {
+      var resp = await fetch(TRAIN_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-mentor-pin': pin
+        },
+        body: JSON.stringify({ action: 'verify' })
+      });
+      var data = await resp.json().catch(function () { return { ok: false }; });
+      return resp.ok && data && data.ok === true;
+    }
+
+    window.submitMentorPin = async function () {
+      var pin = String(pinInput.value || '').trim();
+      if (!pin) return;
+      pinError.classList.add('d-none');
+      btnSubmitPin.disabled = true;
+      try {
+        var valid = await verifyPinRemote(pin);
+        if (!valid) {
+          pinError.textContent = 'PIN salah. Coba periksa lagi.';
+          pinError.classList.remove('d-none');
+          return;
+        }
+        setCachedPin(pin);
+        mentorUnlocked = true;
+        updateMentorUi();
+        pinInput.value = '';
+        closeModal('modalPin');
+        showToast('Mode Mentor aktif & tersimpan di browser');
+
+        if (pendingReplyIdAfterPin && replyStore[pendingReplyIdAfterPin]) {
+          var item = replyStore[pendingReplyIdAfterPin];
+          pendingReplyIdAfterPin = null;
+          openTrainModalFor(item.question, item.answer);
+        }
+      } catch (err) {
+        pinError.textContent = 'Gagal terhubung ke server verifikasi.';
+        pinError.classList.remove('d-none');
+      } finally {
+        btnSubmitPin.disabled = false;
+      }
+    };
+
+    window.submitTraining = async function () {
+      var pin = getCachedPin();
+      if (!pin) {
+        closeModal('modalTrain');
+        openModal('modalPin');
+        return;
+      }
+      var selectedRadio = trainTypeGrid.querySelector('input[name="trainType"]:checked');
+      var mode = selectedRadio ? selectedRadio.value : 'override';
+      var text = String(trainTextInput.value || '').trim();
+      if (text.length < 5) {
+        trainError.textContent = 'Tulis penjelasan koreksi minimal 5 karakter.';
+        trainError.classList.remove('d-none');
+        return;
+      }
+
+      trainError.classList.add('d-none');
+      btnSubmitTrain.disabled = true;
+
+      try {
+        var payload = mode === 'rule'
+          ? { action: 'save_rule', ruleText: text }
+          : { action: 'save_override', question: activeTrainTarget.question, correction: text };
+
+        var resp = await fetch(TRAIN_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-mentor-pin': pin
+          },
+          body: JSON.stringify(payload)
+        });
+
+        var data = await resp.json().catch(function () { return { ok: false }; });
+        if (resp.status === 401) {
+          setCachedPin('');
+          mentorUnlocked = false;
+          updateMentorUi();
+          closeModal('modalTrain');
+          openModal('modalPin');
+          showToast('Sesi PIN kedaluwarsa, masukkan ulang PIN.');
+          return;
+        }
+        if (!resp.ok || !data || data.ok !== true) {
+          trainError.textContent = (data && data.error) ? String(data.error) : 'Gagal menyimpan koreksi.';
+          trainError.classList.remove('d-none');
+          return;
+        }
+
+        var shouldRetest = mode === 'override' && activeTrainTarget.question && retestCheckbox.checked;
+        var retestQuestion = activeTrainTarget.question;
+        closeModal('modalTrain');
+        showToast('Berhasil diajarkan ke Asdos AI!');
+
+        if (shouldRetest) {
+          sendQuestion(retestQuestion);
+        }
+      } catch (err) {
+        trainError.textContent = 'Koneksi gagal saat menyimpan.';
+        trainError.classList.remove('d-none');
+      } finally {
+        btnSubmitTrain.disabled = false;
+      }
+    };
+
+    async function loadMemoryList() {
+      var pin = getCachedPin();
+      if (!pin) return;
+      memoryListContainer.innerHTML = '<div style="font-size:13.5px;color:var(--muted)">Memuat memori...</div>';
+
+      try {
+        var resp = await fetch(TRAIN_ENDPOINT, {
+          method: 'GET',
+          headers: { 'x-mentor-pin': pin }
+        });
+        var data = await resp.json().catch(function () { return { ok: false }; });
+        if (!resp.ok || !data || data.ok !== true) {
+          memoryListContainer.innerHTML = '<div class="modal-error">Gagal memuat daftar memori.</div>';
+          return;
+        }
+
+        memoryListContainer.innerHTML = '';
+        var rules = Array.isArray(data.rules) ? data.rules : [];
+        var overrides = Array.isArray(data.overrides) ? data.overrides : [];
+
+        if (rules.length === 0 && overrides.length === 0) {
+          memoryListContainer.innerHTML = '<div style="font-size:13.5px;color:var(--muted)">Belum ada koreksi atau aturan khusus. Klik <strong>Koreksi / Ajari</strong> di bawah balasan AI untuk mulai melatih.</div>';
+          return;
+        }
+
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          var card = document.createElement('div');
+          card.className = 'memory-item';
+          card.innerHTML =
+            '<div class="memory-item-head">' +
+              '<span class="memory-badge is-rule">Aturan Global</span>' +
+              '<button type="button" class="btn-del-mem" data-del-rule="' + escapeHtml(r.id) + '">Hapus</button>' +
+            '</div>' +
+            '<div class="memory-content">' + escapeHtml(r.ruleText) + '</div>';
+          memoryListContainer.appendChild(card);
+        }
+
+        for (var j = 0; j < overrides.length; j++) {
+          var ov = overrides[j];
+          var oCard = document.createElement('div');
+          oCard.className = 'memory-item';
+          oCard.innerHTML =
+            '<div class="memory-item-head">' +
+              '<span class="memory-badge">Koreksi Topik</span>' +
+              '<button type="button" class="btn-del-mem" data-del-override="' + escapeHtml(ov.source_key) + '">Hapus</button>' +
+            '</div>' +
+            '<div style="font-size:13px;font-weight:750;color:var(--brand-dark)">' + escapeHtml(ov.title || '') + '</div>' +
+            '<div class="memory-content">' + escapeHtml(ov.content || '') + '</div>';
+          memoryListContainer.appendChild(oCard);
+        }
+      } catch (err) {
+        memoryListContainer.innerHTML = '<div class="modal-error">Koneksi gagal saat memuat memori.</div>';
       }
     }
 
@@ -874,17 +1470,111 @@
     });
 
     chatFeed.addEventListener('click', function (e) {
-      var btn = e.target.closest('.btn-copy-reply');
-      if (!btn) return;
-      var rid = btn.getAttribute('data-copy-id');
-      var txt = rid ? replyStore[rid] : '';
-      if (!txt) return;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(function () {
-          showToast('Jawaban disalin!');
-        }).catch(function () {
-          showToast('Gagal menyalin teks.');
+      var copyBtn = e.target.closest('.copy-btn');
+      if (copyBtn) {
+        var cid = copyBtn.getAttribute('data-copy-id');
+        var item = cid ? replyStore[cid] : null;
+        if (item && item.answer && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(item.answer).then(function () {
+            showToast('Jawaban disalin!');
+          }).catch(function () {
+            showToast('Gagal menyalin teks.');
+          });
+        }
+        return;
+      }
+
+      var trainBtn = e.target.closest('.train-btn');
+      if (trainBtn) {
+        var tid = trainBtn.getAttribute('data-train-id');
+        var tItem = tid ? replyStore[tid] : null;
+        if (!tItem) return;
+        if (!mentorUnlocked) {
+          pendingReplyIdAfterPin = tid;
+          pinError.classList.add('d-none');
+          openModal('modalPin');
+          setTimeout(function () { pinInput.focus(); }, 60);
+          return;
+        }
+        openTrainModalFor(tItem.question, tItem.answer);
+      }
+    });
+
+    btnMentorToggle.addEventListener('click', function () {
+      if (mentorUnlocked) {
+        openModal('modalMemory');
+        loadMemoryList();
+      } else {
+        pendingReplyIdAfterPin = null;
+        pinError.classList.add('d-none');
+        openModal('modalPin');
+        setTimeout(function () { pinInput.focus(); }, 60);
+      }
+    });
+
+    btnMemoryDrawer.addEventListener('click', function () {
+      openModal('modalMemory');
+      loadMemoryList();
+    });
+
+    btnAddNewRule.addEventListener('click', function () {
+      closeModal('modalMemory');
+      openTrainModalFor('', '');
+    });
+
+    btnLogoutMentor.addEventListener('click', function () {
+      setCachedPin('');
+      mentorUnlocked = false;
+      updateMentorUi();
+      closeModal('modalMemory');
+      showToast('Mode Mentor dikunci');
+    });
+
+    trainTypeGrid.addEventListener('click', function (e) {
+      var opt = e.target.closest('.type-opt');
+      if (!opt) return;
+      var mode = opt.getAttribute('data-train-type');
+      if (mode) selectTrainType(mode);
+    });
+
+    memoryListContainer.addEventListener('click', async function (e) {
+      var delBtn = e.target.closest('.btn-del-mem');
+      if (!delBtn) return;
+      var pin = getCachedPin();
+      if (!pin) return;
+      var ruleId = delBtn.getAttribute('data-del-rule');
+      var sourceKey = delBtn.getAttribute('data-del-override');
+      delBtn.disabled = true;
+      try {
+        var payload = ruleId
+          ? { action: 'delete_rule', ruleId: ruleId }
+          : { action: 'delete_override', sourceKey: sourceKey };
+        var resp = await fetch(TRAIN_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-mentor-pin': pin },
+          body: JSON.stringify(payload)
         });
+        if (resp.ok) {
+          showToast('Memori dihapus');
+          loadMemoryList();
+        } else {
+          delBtn.disabled = false;
+          showToast('Gagal menghapus memori');
+        }
+      } catch (err) {
+        delBtn.disabled = false;
+        showToast('Koneksi terganggu');
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      var closeBtn = e.target.closest('[data-close-modal]');
+      if (closeBtn) {
+        closeModal(closeBtn.getAttribute('data-close-modal'));
+        return;
+      }
+      if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+        e.target.classList.remove('open');
       }
     });
 
@@ -898,6 +1588,21 @@
       showToast('Obrolan dibersihkan');
       questionInput.focus();
     });
+
+    // Cek PIN yang sudah tersimpan di cache browser saat halaman dibuka
+    (async function restoreCachedMentor() {
+      var savedPin = getCachedPin();
+      if (!savedPin) return;
+      try {
+        var valid = await verifyPinRemote(savedPin);
+        if (valid) {
+          mentorUnlocked = true;
+          updateMentorUi();
+        } else {
+          setCachedPin('');
+        }
+      } catch (e) {}
+    })();
   })();
 </script>
 </body>
