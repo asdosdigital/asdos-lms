@@ -274,7 +274,7 @@
     .msg-row {
       display: flex;
       flex-direction: column;
-      max-width: 88%;
+      max-width: 90%;
       animation: fadeSlide 0.2s ease;
     }
 
@@ -312,12 +312,17 @@
       border-color: #F5C2B4;
     }
 
-    .msg-body p { margin: 0 0 8px; }
-    .msg-body p:last-child { margin-bottom: 0; }
-    .msg-body a { color: var(--brand); font-weight: 700; text-decoration: underline; }
+    .msg-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .msg-body p { margin: 0; }
+    .msg-body a.text-link { color: var(--brand); font-weight: 700; text-decoration: underline; }
 
     .msg-body pre {
-      margin: 8px 0;
+      margin: 2px 0;
       padding: 11px 13px;
       border-radius: 12px;
       background: #FAF6EE;
@@ -330,12 +335,208 @@
       color: var(--ink);
     }
 
+    /* INLINE ACTION BUTTONS */
+    .inline-btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .inline-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #B6D7DD;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 13.5px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .inline-action-btn.is-lms {
+      background: #FAF6EE;
+      border-color: var(--line);
+      color: var(--ink);
+    }
+
+    .inline-action-btn:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .inline-action-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* INLINE MINI VIDEO CARD */
+    .inline-video-card {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 15px;
+      border: 1.5px solid var(--line);
+      background: #FAF6EE;
+      margin: 2px 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .inline-video-card:hover {
+      border-color: var(--brand);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .video-thumb-btn {
+      position: relative;
+      width: 126px;
+      height: 74px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      padding: 0;
+      background: #1F2937;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .video-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .video-thumb-btn:hover img { transform: scale(1.04); }
+
+    .video-play-badge {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(22, 79, 91, 0.28);
+    }
+
+    .video-play-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--brand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .video-play-circle svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      margin-left: 2px;
+    }
+
+    .video-card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .video-card-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--go);
+    }
+
+    .video-card-title {
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--brand-dark);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .video-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn-watch-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-watch-inline:hover { background: var(--brand-dark); }
+    .btn-watch-inline svg { width: 12px; height: 12px; fill: currentColor; }
+
+    .btn-open-lms-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-open-lms-inline:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .btn-open-lms-inline svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
     .msg-footer {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 7px;
-      margin-top: 10px;
+      margin-top: 11px;
       padding-top: 9px;
       border-top: 1px solid var(--line);
     }
@@ -510,7 +711,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(42, 36, 32, 0.45);
+      background: rgba(42, 36, 32, 0.5);
       backdrop-filter: blur(4px);
       display: none;
       align-items: center;
@@ -523,12 +724,12 @@
 
     .modal-box {
       width: 100%;
-      max-width: 540px;
-      max-height: 88dvh;
+      max-width: 560px;
+      max-height: 90dvh;
       background: var(--card);
       border: 2px solid var(--line);
       border-radius: 22px;
-      box-shadow: 0 18px 48px rgba(42, 36, 32, 0.2);
+      box-shadow: 0 18px 48px rgba(42, 36, 32, 0.22);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -540,14 +741,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 15px 18px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--line);
       background: #FAF6EE;
     }
 
     .modal-head h2 {
       margin: 0;
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--brand-dark);
     }
@@ -563,6 +764,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .modal-close svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2.4; fill: none; }
@@ -573,6 +775,32 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .video-modal-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0F172A;
+    }
+
+    .video-modal-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: #FAF6EE;
+      flex-wrap: wrap;
     }
 
     .field-label {
@@ -671,6 +899,10 @@
       font: inherit;
       font-size: 14px;
       font-weight: 750;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
@@ -752,7 +984,9 @@
       .brand-sub { display: none; }
       .btn-ghost span { display: none; }
       .btn-ghost { padding: 7px 9px; }
-      .msg-row { max-width: 94%; }
+      .msg-row { max-width: 95%; }
+      .inline-video-card { flex-direction: column; gap: 9px; }
+      .video-thumb-btn { width: 100%; height: 152px; }
       .type-grid { grid-template-columns: 1fr; }
       .chat-feed { padding: 14px 12px 18px; }
       .composer-wrap { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
@@ -802,16 +1036,16 @@
         </div>
         <div>
           <h1>Tanya Apa Saja Seputar Kelas Animasi AI</h1>
-          <p>Jawaban ditarik dari Bank Materi LMS (Day 1–7, Modul, Transkrip, Prompt Gallery) dan pembaruan langsung dari Mentor.</p>
+          <p>Jawaban langsung dilengkapi tombol buka tools, video tutorial dengan thumbnail, dan link ke halaman materi LMS.</p>
         </div>
       </div>
 
       <div class="chips-label">Coba pertanyaan cepat</div>
       <div class="quick-chips" id="quickChips">
-        <button type="button" class="chip-btn" data-question="Gimana cara bikin karakter konsisten di sepanjang video?">Karakter konsisten di video</button>
+        <button type="button" class="chip-btn" data-question="Gimana cara bikin voice over AI di Day 5?">Cara bikin Voice Over (Day 5)</button>
+        <button type="button" class="chip-btn" data-question="Gimana cara bikin gambar kucing pertama di Google Flow Day 1?">Latihan pertama di Flow (Day 1)</button>
         <button type="button" class="chip-btn" data-question="Buatkan prompt character sheet karakter kucing oren lucu">Buatkan prompt character sheet</button>
         <button type="button" class="chip-btn" data-question="Gimana cara hemat kredit Google Flow?">Trik hemat kredit Flow</button>
-        <button type="button" class="chip-btn" data-question="Cara masukin Voice Over dari Google AI Studio ke CapCut gimana?">Masukin Voice Over ke CapCut</button>
       </div>
     </section>
   </main>
@@ -832,6 +1066,27 @@
     </form>
     <div class="composer-hint">Untuk kendala login LMS atau pembelian kredit Flow, hubungi WhatsApp Mentor di Ruang Belajar.</div>
   </footer>
+</div>
+
+<!-- MODAL: PEMUTAR VIDEO TUTORIAL -->
+<div class="modal-backdrop" id="modalVideoPlayer" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <div class="modal-box" style="max-width:680px">
+    <div class="modal-head">
+      <h2 id="videoModalTitle">Video Tutorial LMS</h2>
+      <button type="button" class="modal-close" id="btnCloseVideoModal" aria-label="Tutup pemutar video">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="video-modal-frame-wrap">
+      <iframe id="videoModalIframe" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
+    <div class="video-modal-foot">
+      <span style="font-size:13px;color:var(--muted)" id="videoModalHint">Tonton tutorial atau buka halaman materinya langsung.</span>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary d-none" id="videoModalPageLink">
+        <span id="videoModalPageLabel">Buka Halaman Materi</span>
+      </a>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL: MASUKKAN PIN MENTOR -->
@@ -976,6 +1231,13 @@
     var btnAddNewRule = document.getElementById('btnAddNewRule');
     var btnLogoutMentor = document.getElementById('btnLogoutMentor');
 
+    var modalVideoPlayer = document.getElementById('modalVideoPlayer');
+    var videoModalTitle = document.getElementById('videoModalTitle');
+    var videoModalIframe = document.getElementById('videoModalIframe');
+    var videoModalPageLink = document.getElementById('videoModalPageLink');
+    var videoModalPageLabel = document.getElementById('videoModalPageLabel');
+    var btnCloseVideoModal = document.getElementById('btnCloseVideoModal');
+
     var isBusy = false;
     var mentorUnlocked = false;
     var activeTrainTarget = { question: '', answer: '' };
@@ -996,11 +1258,7 @@
     }
 
     function getCachedPin() {
-      try {
-        return localStorage.getItem(STORAGE_PIN_KEY) || '';
-      } catch (e) {
-        return '';
-      }
+      try { return localStorage.getItem(STORAGE_PIN_KEY) || ''; } catch (e) { return ''; }
     }
 
     function setCachedPin(pin) {
@@ -1013,9 +1271,7 @@
     function showToast(msg) {
       toastPill.textContent = msg;
       toastPill.classList.add('show');
-      setTimeout(function () {
-        toastPill.classList.remove('show');
-      }, 2400);
+      setTimeout(function () { toastPill.classList.remove('show'); }, 2400);
     }
 
     function openModal(id) {
@@ -1024,8 +1280,25 @@
     }
 
     function closeModal(id) {
+      if (id === 'modalVideoPlayer') {
+        videoModalIframe.src = '';
+      }
       var el = document.getElementById(id);
       if (el) el.classList.remove('open');
+    }
+
+    function openVideoPlayer(title, videoId, pageUrl, pageLabel) {
+      if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return;
+      videoModalTitle.textContent = title || 'Video Tutorial LMS';
+      videoModalIframe.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0&playsinline=1';
+      if (pageUrl && pageUrl.indexOf('https://') === 0) {
+        videoModalPageLink.href = pageUrl;
+        videoModalPageLabel.textContent = pageLabel || 'Buka Halaman Materi';
+        videoModalPageLink.classList.remove('d-none');
+      } else {
+        videoModalPageLink.classList.add('d-none');
+      }
+      openModal('modalVideoPlayer');
     }
 
     function updateMentorUi() {
@@ -1052,10 +1325,174 @@
     function formatInlineText(escapedLine) {
       return escapedLine
         .replace(/(https?:\/\/[^\s<]+)/g, function (url) {
-          return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+          return '<a class="text-link" href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
         })
         .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
         .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<em>$2</em>');
+    }
+
+    function createActionButtonEl(label, url, kind) {
+      var wrap = document.createElement('div');
+      wrap.className = 'inline-btn-wrap';
+
+      var a = document.createElement('a');
+      a.className = 'inline-action-btn' + (kind === 'lms' ? ' is-lms' : '');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+
+      var icoHtml = kind === 'lms'
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M8 7h8"></path></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+
+      a.innerHTML = icoHtml;
+      var span = document.createElement('span');
+      span.textContent = label;
+      a.appendChild(span);
+
+      wrap.appendChild(a);
+      return wrap;
+    }
+
+    function createVideoCardEl(title, videoId, pageUrl, pageLabel) {
+      var card = document.createElement('div');
+      card.className = 'inline-video-card';
+
+      var thumbBtn = document.createElement('button');
+      thumbBtn.type = 'button';
+      thumbBtn.className = 'video-thumb-btn';
+      thumbBtn.setAttribute('data-play-vid', videoId);
+      thumbBtn.setAttribute('data-play-title', title);
+      if (pageUrl) thumbBtn.setAttribute('data-play-page', pageUrl);
+      if (pageLabel) thumbBtn.setAttribute('data-play-label', pageLabel);
+      thumbBtn.setAttribute('aria-label', 'Tonton video ' + title);
+
+      var img = document.createElement('img');
+      img.src = 'https://i.ytimg.com/vi/' + videoId + '/mqdefault.jpg';
+      img.alt = title;
+      img.loading = 'lazy';
+      thumbBtn.appendChild(img);
+
+      var overlay = document.createElement('span');
+      overlay.className = 'video-play-badge';
+      overlay.innerHTML = '<span class="video-play-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg></span>';
+      thumbBtn.appendChild(overlay);
+      card.appendChild(thumbBtn);
+
+      var info = document.createElement('div');
+      info.className = 'video-card-info';
+
+      var eye = document.createElement('div');
+      eye.className = 'video-card-eyebrow';
+      eye.textContent = 'Video Tutorial LMS';
+      info.appendChild(eye);
+
+      var titleEl = document.createElement('div');
+      titleEl.className = 'video-card-title';
+      titleEl.textContent = title;
+      info.appendChild(titleEl);
+
+      var actions = document.createElement('div');
+      actions.className = 'video-card-actions';
+
+      var watchBtn = document.createElement('button');
+      watchBtn.type = 'button';
+      watchBtn.className = 'btn-watch-inline';
+      watchBtn.setAttribute('data-play-vid', videoId);
+      watchBtn.setAttribute('data-play-title', title);
+      if (pageUrl) watchBtn.setAttribute('data-play-page', pageUrl);
+      if (pageLabel) watchBtn.setAttribute('data-play-label', pageLabel);
+      watchBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg><span>Tonton Video</span>';
+      actions.appendChild(watchBtn);
+
+      if (pageUrl && pageUrl.indexOf('https://') === 0) {
+        var pageLink = document.createElement('a');
+        pageLink.className = 'btn-open-lms-inline';
+        pageLink.href = pageUrl;
+        pageLink.target = '_blank';
+        pageLink.rel = 'noopener noreferrer';
+        pageLink.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+        var lbl = document.createElement('span');
+        lbl.textContent = pageLabel || 'Buka Materi';
+        pageLink.appendChild(lbl);
+        actions.appendChild(pageLink);
+      }
+
+      info.appendChild(actions);
+      card.appendChild(info);
+      return card;
+    }
+
+    function appendTextParagraph(container, textLines) {
+      if (!textLines || textLines.length === 0) return;
+      var cleaned = [];
+      for (var i = 0; i < textLines.length; i++) {
+        cleaned.push(formatInlineText(escapeHtml(textLines[i])));
+      }
+      var p = document.createElement('p');
+      p.innerHTML = cleaned.join('<br>');
+      container.appendChild(p);
+    }
+
+    function renderTextChunkWithTags(container, text) {
+      var lines = String(text || '').split(/\r?\n/);
+      var buffer = [];
+      var btnRegex = /^\s*\[\[BTN\|([^|\]]+)\|(https:\/\/[^|\]]+)(?:\|([^|\]]*))?\]\]\s*$/;
+      var vidRegex = /^\s*\[\[VIDEO\|([^|\]]+)\|([a-zA-Z0-9_-]{11})(?:\|([^|\]]*))?(?:\|([^|\]]*))?\]\]\s*$/;
+      var inlineTagRegex = /\[\[(BTN|VIDEO)\|[^\]]+\]\]/g;
+
+      function flushBuffer() {
+        if (buffer.length > 0) {
+          appendTextParagraph(container, buffer);
+          buffer = [];
+        }
+      }
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var bm = line.match(btnRegex);
+        if (bm) {
+          flushBuffer();
+          container.appendChild(createActionButtonEl(bm[1].trim(), bm[2].trim(), (bm[3] || 'lms').trim()));
+          continue;
+        }
+        var vmMatch = line.match(vidRegex);
+        if (vmMatch) {
+          flushBuffer();
+          container.appendChild(createVideoCardEl(vmMatch[1].trim(), vmMatch[2].trim(), (vmMatch[3] || '').trim(), (vmMatch[4] || '').trim()));
+          continue;
+        }
+
+        // Tangani jika tag menempel di akhir kalimat pada baris yang sama
+        var extracted = [];
+        var plainLine = line.replace(inlineTagRegex, function (fullTag) {
+          extracted.push(fullTag);
+          return '';
+        }).trim();
+
+        if (plainLine) {
+          buffer.push(plainLine);
+        } else if (extracted.length === 0) {
+          flushBuffer();
+          continue;
+        }
+
+        if (extracted.length > 0) {
+          flushBuffer();
+          for (var j = 0; j < extracted.length; j++) {
+            var subBtn = extracted[j].match(btnRegex);
+            if (subBtn) {
+              container.appendChild(createActionButtonEl(subBtn[1].trim(), subBtn[2].trim(), (subBtn[3] || 'lms').trim()));
+              continue;
+            }
+            var subVid = extracted[j].match(vidRegex);
+            if (subVid) {
+              container.appendChild(createVideoCardEl(subVid[1].trim(), subVid[2].trim(), (subVid[3] || '').trim(), (subVid[4] || '').trim()));
+            }
+          }
+        }
+      }
+      flushBuffer();
     }
 
     function renderFormattedMessage(container, rawText) {
@@ -1069,21 +1506,17 @@
           pre.textContent = codeText;
           container.appendChild(pre);
         } else {
-          var blocks = part.trim().split(/\n{2,}/);
-          for (var j = 0; j < blocks.length; j++) {
-            var block = blocks[j].trim();
-            if (!block) continue;
-            var p = document.createElement('p');
-            var lines = block.split(/\r?\n/);
-            var htmlLines = [];
-            for (var k = 0; k < lines.length; k++) {
-              htmlLines.push(formatInlineText(escapeHtml(lines[k])));
-            }
-            p.innerHTML = htmlLines.join('<br>');
-            container.appendChild(p);
-          }
+          renderTextChunkWithTags(container, part);
         }
       }
+    }
+
+    function stripTagsForClipboard(rawText) {
+      return String(rawText || '')
+        .replace(/\[\[BTN\|([^|\]]+)\|([^|\]]+)(?:\|[^|\]]*)?\]\]/g, '$1: $2')
+        .replace(/\[\[VIDEO\|([^|\]]+)\|([a-zA-Z0-9_-]{11})(?:\|([^|\]]*))?(?:\|[^|\]]*)?\]\]/g, function (_, t, id, pUrl) {
+          return t + ' (https://youtu.be/' + id + (pUrl ? ' · ' + pUrl : '') + ')';
+        });
     }
 
     function scrollToBottom() {
@@ -1145,7 +1578,7 @@
       var rid = 'reply_' + replyCounter;
       replyStore[rid] = {
         question: String(questionText || ''),
-        answer: String(data.answer || '')
+        answer: stripTagsForClipboard(data.answer || '')
       };
 
       var actions = document.createElement('div');
@@ -1470,6 +1903,17 @@
     });
 
     chatFeed.addEventListener('click', function (e) {
+      var playBtn = e.target.closest('[data-play-vid]');
+      if (playBtn) {
+        openVideoPlayer(
+          playBtn.getAttribute('data-play-title') || '',
+          playBtn.getAttribute('data-play-vid') || '',
+          playBtn.getAttribute('data-play-page') || '',
+          playBtn.getAttribute('data-play-label') || ''
+        );
+        return;
+      }
+
       var copyBtn = e.target.closest('.copy-btn');
       if (copyBtn) {
         var cid = copyBtn.getAttribute('data-copy-id');
@@ -1498,6 +1942,10 @@
         }
         openTrainModalFor(tItem.question, tItem.answer);
       }
+    });
+
+    btnCloseVideoModal.addEventListener('click', function () {
+      closeModal('modalVideoPlayer');
     });
 
     btnMentorToggle.addEventListener('click', function () {
@@ -1574,6 +2022,9 @@
         return;
       }
       if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+        if (e.target.id === 'modalVideoPlayer') {
+          videoModalIframe.src = '';
+        }
         e.target.classList.remove('open');
       }
     });
@@ -1589,7 +2040,6 @@
       questionInput.focus();
     });
 
-    // Cek PIN yang sudah tersimpan di cache browser saat halaman dibuka
     (async function restoreCachedMentor() {
       var savedPin = getCachedPin();
       if (!savedPin) return;
