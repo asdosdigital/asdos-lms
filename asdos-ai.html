@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FFF9F0">
+  <title>Tanya Asdos AI — Asdos Digital Academy</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="icon" type="image/png" href="asdos-square.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --card: #FFFFFF;
+      --ink: #2A2420;
+      --muted: #5E544C;
+      --line: #E8DCCB;
+      --brand: #1F6B7A;
+      --brand-dark: #164F5B;
+      --brand-soft: #E9F4F6;
+      --go: #2E7D4F;
+      --sun: #FFF3BF;
+      --sun-line: #E8CF6A;
+      --danger-bg: #FFF0EC;
+      --danger-ink: #8A2A12;
+      --shadow-sm: 0 4px 14px rgba(42, 36, 32, 0.05);
+      --shadow-md: 0 10px 28px rgba(42, 36, 32, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--bg);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 249, 240, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      object-fit: cover;
+      border: 1.5px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--sun);
+      border: 1px solid var(--sun-line);
+      color: var(--brand-dark);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--go);
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-ghost svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* CHAT FEED */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .welcome-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .welcome-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .welcome-ico svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.1;
+      fill: none;
+    }
+
+    .welcome-card h1 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .welcome-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .chips-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 12px 0 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FAF6EE;
+      color: var(--brand-dark);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 650;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    /* MESSAGE BUBBLES */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 88%;
+      animation: fadeSlide 0.2s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.bot {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      padding: 13px 16px;
+      border-radius: 18px;
+      word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg-row.user .msg-bubble {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-bottom-right-radius: 6px;
+    }
+
+    .msg-row.bot .msg-bubble {
+      background: var(--card);
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      border-bottom-left-radius: 6px;
+    }
+
+    .msg-row.error .msg-bubble {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: #F5C2B4;
+    }
+
+    .msg-body p {
+      margin: 0 0 8px;
+    }
+
+    .msg-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .msg-body a {
+      color: var(--brand);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .msg-body pre {
+      margin: 8px 0;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #FAF6EE;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      color: var(--ink);
+    }
+
+    .msg-footer {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+    }
+
+    .source-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FAF6EE;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--brand-dark);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .source-pill:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+    }
+
+    .btn-copy-reply {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy-reply:hover {
+      color: var(--brand-dark);
+      border-color: var(--brand);
+    }
+
+    .btn-copy-reply svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .msg-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    /* TYPING DOTS */
+    .typing-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+      opacity: 0.4;
+      animation: bounceDot 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.35; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    /* COMPOSER */
+    .composer-wrap {
+      flex-shrink: 0;
+      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255, 249, 240, 0.96);
+      border-top: 1px solid var(--line);
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 18px;
+      padding: 8px 10px 8px 14px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s ease;
+    }
+
+    .composer-form:focus-within {
+      border-color: var(--brand);
+    }
+
+    .composer-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      line-height: 1.45;
+      resize: none;
+      max-height: 130px;
+      min-height: 24px;
+      padding: 4px 0;
+    }
+
+    .btn-send {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-send svg {
+      width: 19px;
+      height: 19px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+    }
+
+    .composer-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* TOAST */
+    .toast-pill {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; }
+      .brand-sub { display: none; }
+      .btn-ghost span { display: none; }
+      .btn-ghost { padding: 8px 10px; }
+      .msg-row { max-width: 94%; }
+      .chat-feed { padding: 14px 12px 18px; }
+      .composer-wrap { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-group">
+      <img src="asdos-square.png" alt="Asdos Digital Academy" class="brand-logo" width="38" height="38">
+      <div class="brand-text">
+        <div class="brand-title">
+          <span>Asdos AI</span>
+          <span class="status-badge"><span class="status-dot"></span> Mode Uji Q&amp;A</span>
+        </div>
+        <div class="brand-sub">Tanya materi LMS Day 1–7, Flow, Character Sheet &amp; Prompt</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button type="button" class="btn-ghost" id="btnResetChat" title="Mulai ulang obrolan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        <span>Reset</span>
+      </button>
+      <a href="dashboard.html" class="btn-ghost" title="Kembali ke Ruang Belajar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        <span>Ruang Belajar</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="chat-feed" id="chatFeed" aria-live="polite">
+    <section class="welcome-card" id="welcomeCard">
+      <div class="welcome-head">
+        <div class="welcome-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <h1>Tanya Apa Saja Seputar Kelas Animasi AI</h1>
+          <p>Jawaban ditarik langsung dari Bank Materi LMS (Day 1–7, Modul, Transkrip Video, dan Prompt Gallery).</p>
+        </div>
+      </div>
+
+      <div class="chips-label">Coba pertanyaan cepat</div>
+      <div class="quick-chips" id="quickChips">
+        <button type="button" class="chip-btn" data-question="Gimana cara bikin karakter konsisten di sepanjang video?">Karakter konsisten di video</button>
+        <button type="button" class="chip-btn" data-question="Buatkan prompt character sheet karakter kucing oren lucu">Buatkan prompt character sheet</button>
+        <button type="button" class="chip-btn" data-question="Gimana cara hemat kredit Google Flow?">Trik hemat kredit Flow</button>
+        <button type="button" class="chip-btn" data-question="Cara masukin Voice Over dari Google AI Studio ke CapCut gimana?">Masukin Voice Over ke CapCut</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="composer-wrap">
+    <form class="composer-form" id="chatForm" onsubmit="event.preventDefault(); handleFormSubmit();">
+      <textarea
+        id="questionInput"
+        class="composer-input"
+        rows="1"
+        maxlength="600"
+        placeholder="Ketik pertanyaan seputar materi LMS di sini..."
+        aria-label="Pertanyaan Anda"
+      ></textarea>
+      <button type="submit" class="btn-send" id="btnSend" aria-label="Kirim pertanyaan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </form>
+    <div class="composer-hint">Untuk kendala login LMS atau pembelian kredit Flow, hubungi WhatsApp Mentor di Ruang Belajar.</div>
+  </footer>
+</div>
+
+<div class="toast-pill" id="toastPill" role="status"></div>
+
+<script>
+  (function () {
+    'use strict';
+
+    var API_ENDPOINT = 'https://jxfvwrhwidtidasctiif.supabase.co/functions/v1/web-bot-chat';
+    var STORAGE_SESSION_KEY = 'asdos_ai_web_session_v1';
+
+    var chatFeed = document.getElementById('chatFeed');
+    var questionInput = document.getElementById('questionInput');
+    var btnSend = document.getElementById('btnSend');
+    var btnResetChat = document.getElementById('btnResetChat');
+    var quickChips = document.getElementById('quickChips');
+    var toastPill = document.getElementById('toastPill');
+
+    var isBusy = false;
+    var replyStore = Object.create(null);
+    var replyCounter = 0;
+
+    function getSessionId() {
+      try {
+        var existing = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (existing) return existing;
+        var created = 'sess_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(STORAGE_SESSION_KEY, created);
+        return created;
+      } catch (e) {
+        return 'sess_temp';
+      }
+    }
+
+    function showToast(msg) {
+      toastPill.textContent = msg;
+      toastPill.classList.add('show');
+      setTimeout(function () {
+        toastPill.classList.remove('show');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatInlineText(escapedLine) {
+      var out = escapedLine
+        .replace(/(https?:\/\/[^\s<]+)/g, function (url) {
+          return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>';
+        })
+        .replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>')
+        .replace(/(^|[\s(])_([^_\n]+)_/g, '$1<em>$2</em>');
+      return out;
+    }
+
+    function renderFormattedMessage(container, rawText) {
+      var segments = String(rawText || '').split('```');
+      for (var i = 0; i < segments.length; i++) {
+        var part = segments[i];
+        if (!part) continue;
+        if (i % 2 === 1) {
+          var codeText = part.replace(/^[a-zA-Z]+\r?\n/, '').trim();
+          var pre = document.createElement('pre');
+          pre.textContent = codeText;
+          container.appendChild(pre);
+        } else {
+          var blocks = part.trim().split(/\n{2,}/);
+          for (var j = 0; j < blocks.length; j++) {
+            var block = blocks[j].trim();
+            if (!block) continue;
+            var p = document.createElement('p');
+            var lines = block.split(/\r?\n/);
+            var htmlLines = [];
+            for (var k = 0; k < lines.length; k++) {
+              htmlLines.push(formatInlineText(escapeHtml(lines[k])));
+            }
+            p.innerHTML = htmlLines.join('<br>');
+            container.appendChild(p);
+          }
+        }
+      }
+    }
+
+    function scrollToBottom() {
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+    }
+
+    function appendUserBubble(text) {
+      var row = document.createElement('div');
+      row.className = 'msg-row user';
+
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = text;
+
+      row.appendChild(bubble);
+      chatFeed.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendLoadingBubble() {
+      var row = document.createElement('div');
+      row.className = 'msg-row bot';
+
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.innerHTML = '<div class="typing-dots" aria-label="Asdos AI sedang mengetik"><span></span><span></span><span></span></div>';
+
+      row.appendChild(bubble);
+      chatFeed.appendChild(row);
+      scrollToBottom();
+      return row;
+    }
+
+    function appendBotBubble(data) {
+      var row = document.createElement('div');
+      row.className = 'msg-row bot';
+
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+
+      var body = document.createElement('div');
+      body.className = 'msg-body';
+      renderFormattedMessage(body, data.answer || '');
+      bubble.appendChild(body);
+
+      var footer = document.createElement('div');
+      footer.className = 'msg-footer';
+
+      var sources = Array.isArray(data.sources) ? data.sources : [];
+      for (var i = 0; i < sources.length; i++) {
+        var src = sources[i];
+        if (!src || !src.url) continue;
+        var a = document.createElement('a');
+        a.className = 'source-pill';
+        a.href = String(src.url);
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = src.title ? String(src.title).slice(0, 34) : 'Materi LMS';
+        footer.appendChild(a);
+      }
+
+      replyCounter += 1;
+      var rid = 'reply_' + replyCounter;
+      replyStore[rid] = String(data.answer || '');
+
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn-copy-reply';
+      copyBtn.setAttribute('data-copy-id', rid);
+      copyBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>' +
+        '<span>Salin</span>';
+      footer.appendChild(copyBtn);
+
+      bubble.appendChild(footer);
+      row.appendChild(bubble);
+
+      var meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      var sec = typeof data.latencyMs === 'number' ? (data.latencyMs / 1000).toFixed(1) + ' detik' : '';
+      meta.textContent = (data.modelUsed ? data.modelUsed : 'Asdos AI') + (sec ? ' · ' + sec : '');
+      row.appendChild(meta);
+
+      chatFeed.appendChild(row);
+      scrollToBottom();
+    }
+
+    function appendErrorBubble(errMsg) {
+      var row = document.createElement('div');
+      row.className = 'msg-row bot error';
+      var bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.textContent = errMsg;
+      row.appendChild(bubble);
+      chatFeed.appendChild(row);
+      scrollToBottom();
+    }
+
+    function setComposerLocked(locked) {
+      isBusy = locked;
+      btnSend.disabled = locked;
+      questionInput.disabled = locked;
+    }
+
+    function autoResizeTextarea() {
+      questionInput.style.height = 'auto';
+      questionInput.style.height = Math.min(questionInput.scrollHeight, 130) + 'px';
+    }
+
+    async function sendQuestion(rawText) {
+      var q = String(rawText || '').trim();
+      if (!q || isBusy) return;
+
+      setComposerLocked(true);
+      questionInput.value = '';
+      autoResizeTextarea();
+      appendUserBubble(q);
+
+      var loadingRow = appendLoadingBubble();
+
+      try {
+        var payload = {
+          question: String(q),
+          senderName: 'Member Tes',
+          sessionId: String(getSessionId())
+        };
+
+        var resp = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        var data = await resp.json().catch(function () {
+          return { ok: false, error: 'Respons server tidak valid.' };
+        });
+
+        if (loadingRow && loadingRow.parentNode) {
+          loadingRow.parentNode.removeChild(loadingRow);
+        }
+
+        if (!resp.ok || !data || data.ok !== true) {
+          appendErrorBubble((data && data.error) ? String(data.error) : 'Maaf, server sedang sibuk. Coba ulangi sebentar lagi ya kak.');
+        } else {
+          appendBotBubble(data);
+        }
+      } catch (err) {
+        if (loadingRow && loadingRow.parentNode) {
+          loadingRow.parentNode.removeChild(loadingRow);
+        }
+        appendErrorBubble('Koneksi terganggu atau server belum aktif. Pastikan Edge Function web-bot-chat sudah di-deploy ya kak.');
+      } finally {
+        setComposerLocked(false);
+        questionInput.focus();
+      }
+    }
+
+    window.handleFormSubmit = function () {
+      sendQuestion(questionInput.value);
+    };
+
+    questionInput.addEventListener('input', autoResizeTextarea);
+    questionInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendQuestion(questionInput.value);
+      }
+    });
+
+    quickChips.addEventListener('click', function (e) {
+      var btn = e.target.closest('.chip-btn');
+      if (!btn || isBusy) return;
+      var q = btn.getAttribute('data-question');
+      if (q) sendQuestion(q);
+    });
+
+    chatFeed.addEventListener('click', function (e) {
+      var btn = e.target.closest('.btn-copy-reply');
+      if (!btn) return;
+      var rid = btn.getAttribute('data-copy-id');
+      var txt = rid ? replyStore[rid] : '';
+      if (!txt) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          showToast('Jawaban disalin!');
+        }).catch(function () {
+          showToast('Gagal menyalin teks.');
+        });
+      }
+    });
+
+    btnResetChat.addEventListener('click', function () {
+      if (isBusy) return;
+      var rows = chatFeed.querySelectorAll('.msg-row');
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].parentNode.removeChild(rows[i]);
+      }
+      replyStore = Object.create(null);
+      showToast('Obrolan dibersihkan');
+      questionInput.focus();
+    });
+  })();
+</script>
+</body>
+</html>
