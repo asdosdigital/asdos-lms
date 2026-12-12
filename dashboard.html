@@ -746,7 +746,7 @@
       text-decoration: underline;
     }
 
-    /* Floating Bottom Navigation Dock (Mobile/Tablet <= 768px; Desktop uses top tab bar) */
+    /* Floating Bottom Navigation Dock (High-Contrast Asdos Deep Brand Teal + Warm Sun) */
     .mobile-bottom-nav {
       display: none;
       position: fixed;
@@ -756,11 +756,11 @@
       width: calc(100% - 32px);
       max-width: 420px;
       z-index: 1000;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(22, 79, 91, 0.96);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid var(--line);
-      box-shadow: 0 12px 32px rgba(42, 36, 32, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+      border: 1.5px solid rgba(255, 243, 191, 0.3);
+      box-shadow: 0 14px 34px rgba(22, 79, 91, 0.34), 0 3px 10px rgba(0, 0, 0, 0.14);
       border-radius: 999px;
       padding: 6px;
       align-items: center;
@@ -783,7 +783,7 @@
       border: 0;
       outline: none;
       background: transparent;
-      color: var(--muted);
+      color: rgba(255, 249, 240, 0.84);
       font-size: 12px;
       font-weight: 750;
       cursor: pointer;
@@ -795,25 +795,26 @@
     .mobile-bottom-btn svg {
       width: 20px;
       height: 20px;
-      stroke: var(--muted);
+      stroke: rgba(255, 249, 240, 0.84);
       stroke-width: 2.2;
       fill: none;
       transition: stroke 0.2s, transform 0.2s;
     }
     .mobile-bottom-btn:hover:not(.active) {
-      background: #FBF6EC;
-      color: var(--ink);
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
     }
     .mobile-bottom-btn:hover:not(.active) svg {
-      stroke: var(--ink);
+      stroke: #FFFFFF;
     }
     .mobile-bottom-btn.active {
-      background: var(--leaf);
+      background: var(--sun);
       color: var(--brand-dark);
       font-weight: 850;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
     }
     .mobile-bottom-btn.active svg {
-      stroke: var(--brand);
+      stroke: var(--brand-dark);
       transform: translateY(-1px);
     }
 
@@ -1794,6 +1795,162 @@
       box-shadow: 0 6px 16px rgba(46, 125, 79, 0.28);
     }
     .tour-btn-next.is-day1:hover { background: #23633D; }
+
+    /* STUDIO RAKIT PROMPT (PRIMARY DI TAB PROMPT) */
+    .studio-launcher-card {
+      background: linear-gradient(135deg, #164F5B 0%, #1F6B7A 100%);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 26px rgba(22, 79, 91, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .studio-launcher-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .studio-launcher-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .studio-launcher-card h3 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 850;
+      letter-spacing: -0.3px;
+      color: #FFFFFF;
+    }
+    .studio-launcher-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.9);
+      max-width: 540px;
+    }
+    .studio-cta-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 13px;
+      background: #FFF3BF;
+      color: #164F5B;
+      font-size: 14px;
+      font-weight: 850;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .studio-cta-primary:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .studio-quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .studio-quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .studio-quick-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+    .studio-quick-btn strong { font-size: 12.5px; font-weight: 800; }
+    .studio-quick-btn span { font-size: 11px; opacity: 0.84; }
+
+    /* SEKUNDER: KATALOG PROMPT KETENGAN */
+    .ketengan-details {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .ketengan-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .ketengan-summary::-webkit-details-marker { display: none; }
+    .ketengan-summary-left strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .ketengan-summary-left span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .ketengan-summary-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ketengan-count-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FAF4EC;
+      border: 1px solid var(--line);
+      color: var(--brand-dark);
+    }
+    .ketengan-chevron {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      stroke-width: 2.3;
+      fill: none;
+      transition: transform 0.2s ease;
+    }
+    .ketengan-details[open] .ketengan-chevron { transform: rotate(180deg); }
+    .ketengan-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    @media (max-width: 560px) {
+      .studio-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .studio-cta-primary { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1872,8 +2029,8 @@
     <span>Belajar</span>
   </button>
   <button type="button" class="mobile-bottom-btn" data-tab-index="1" onclick="goToDashboardTab(1)">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-    <span>Prompt</span>
+    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>
+    <span>Rakit Prompt</span>
   </button>
   <button type="button" class="mobile-bottom-btn" data-tab-index="2" onclick="goToDashboardTab(2)">
     <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -2127,7 +2284,7 @@ function syncSwipeViewportHeight() {
 
 const HEADER_TAB_META = [
   { title: 'Materi Belajar', sub: 'Langkah praktik animasi AI harian' },
-  { title: 'Prompt Gallery', sub: 'Kumpulan prompt siap salin & panduan' },
+  { title: 'Studio Rakit Prompt', sub: 'Rakit prompt siap tempel + Bank Ide' },
   { title: 'Info & Tools', sub: 'Kontak mentor, link praktik & alat bantu' }
 ];
 
@@ -2200,6 +2357,8 @@ function closeTopAvatarMenu() {
 function openFavoritePromptsFromMenu() {
   closeStudentSidebar();
   goToDashboardTab(1);
+  const det = document.getElementById('ketenganCatalogDetails');
+  if (det) det.open = true;
   if (typeof setPromptGalleryCategory === 'function') {
     setPromptGalleryCategory('Favorit');
   }
@@ -2226,8 +2385,8 @@ function renderStudentSidebarContent(student, levelInfo, overall) {
     '<span>Materi Belajar</span>' +
     '</button>' +
     '<button type="button" class="sb-nav-item" data-sb-tab="1" onclick="goToDashboardTab(1); closeStudentSidebar();">' +
-    '<svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>' +
-    '<span>Prompt Gallery</span>' +
+    '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
+    '<span>Studio Rakit Prompt</span>' +
     '</button>' +
     '<button type="button" class="sb-nav-item" data-sb-tab="2" onclick="goToDashboardTab(2); closeStudentSidebar();">' +
     '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
@@ -2761,8 +2920,8 @@ function renderDashboard() {
         <span>Belajar</span>
       </button>
       <button type="button" class="dash-tab-btn" role="tab" data-tab-index="1" onclick="goToDashboardTab(1)">
-        <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-        <span>Prompt Gallery</span>
+        <svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>
+        <span>Rakit Prompt</span>
       </button>
       <button type="button" class="dash-tab-btn" role="tab" data-tab-index="2" onclick="goToDashboardTab(2)">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -2808,16 +2967,65 @@ function renderDashboard() {
           </div>
         </div>
 
-        <!-- SLIDE 1: PROMPT GALLERY -->
+        <!-- SLIDE 1: STUDIO RAKIT PROMPT (UTAMA) + KATALOG KETENGAN (SEKUNDER) -->
         <div class="dash-swipe-slide" id="slide-prompt">
-          <div class="gallery-sec-head" style="margin-bottom:14px">
-            <h3>Prompt Gallery</h3>
-            <p>Pilih gaya animasi, prompt video, atau prompt revisi. Salin langsung dari luar kartu, atau klik untuk baca panduan &amp; contoh pemakaian.</p>
+          <div class="studio-launcher-card">
+            <div class="studio-launcher-top">
+              <div>
+                <div class="studio-launcher-eyebrow">Utama &bull; Pengganti Custom GPT</div>
+                <h3>Studio Rakit Prompt Asdos</h3>
+                <p>Pilih jenis video, ketik 1 kalimat topik (atau ambil dari Bank Ide), pilih gaya visual &amp; format, lalu salin 1 prompt utuh langsung ke ChatGPT, Gemini, atau Google Flow.</p>
+              </div>
+              <a href="studio-prompt.html" class="studio-cta-primary">
+                <span>Buka Studio Rakit Prompt &rarr;</span>
+              </a>
+            </div>
+            <div class="studio-quick-grid">
+              <a href="studio-prompt.html?video=Asdos%20Fakta%20Unik" class="studio-quick-btn">
+                <strong>Fakta Unik</strong>
+                <span>3 adegan viral</span>
+              </a>
+              <a href="studio-prompt.html?video=Asdos%20Affiliate" class="studio-quick-btn">
+                <strong>Affiliate Produk</strong>
+                <span>Promosi &amp; UGC</span>
+              </a>
+              <a href="studio-prompt.html?video=Asdos%20Cerita" class="studio-quick-btn">
+                <strong>Cerita &amp; Dongeng</strong>
+                <span>Alur karakter utuh</span>
+              </a>
+              <a href="studio-prompt.html?video=Prompt%20Character%20Sheet" class="studio-quick-btn">
+                <strong>Character Sheet</strong>
+                <span>Kunci wajah konsisten</span>
+              </a>
+              <a href="studio-prompt.html?video=Asdos%20Object%20Talk" class="studio-quick-btn">
+                <strong>Object Talk</strong>
+                <span>Benda mati bicara</span>
+              </a>
+              <a href="studio-prompt.html?section=ideas" class="studio-quick-btn">
+                <strong>Bank Ide Konten</strong>
+                <span>22+ ide siap pakai</span>
+              </a>
+            </div>
           </div>
-          ${renderPromptsGalleryControls(promptsList)}
-          <div class="prompt-gallery-grid" id="promptGalleryGrid">
-            ${renderPromptsHtml(promptsList)}
-          </div>
+
+          <details class="ketengan-details" id="ketenganCatalogDetails">
+            <summary class="ketengan-summary">
+              <div class="ketengan-summary-left">
+                <strong>Lihat Katalog Prompt Lengkap (Ketengan)</strong>
+                <span>Buka daftar prompt satuan mentah, favorit lama, dan panduan per kartu.</span>
+              </div>
+              <div class="ketengan-summary-right">
+                <span class="ketengan-count-pill">${promptsList.length} Prompt</span>
+                <svg class="ketengan-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </summary>
+            <div class="ketengan-body">
+              ${renderPromptsGalleryControls(promptsList)}
+              <div class="prompt-gallery-grid" id="promptGalleryGrid">
+                ${renderPromptsHtml(promptsList)}
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- SLIDE 2: INFORMASI -->
@@ -4792,6 +5000,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   isDashboardBootstrapping = false;
   renderDashboard();
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('tab') === 'prompt') {
+      goToDashboardTab(1, false);
+      if (qp.get('view') === 'catalog') {
+        const det = document.getElementById('ketenganCatalogDetails');
+        if (det) det.open = true;
+      }
+    }
+  } catch(e){}
   if (kickedToastMsg) {
     window.showToast(kickedToastMsg);
   }

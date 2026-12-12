@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E9F4F6"/>
+      <stop offset="100%" stop-color="#F6EFE4"/>
+    </linearGradient>
+  </defs>
+  <rect width="360" height="640" fill="url(#bg)"/>
+  <rect x="24" y="36" width="312" height="270" rx="20" fill="#FFFFFF" stroke="#D7C7B2" stroke-width="2"/>
+  <rect x="24" y="326" width="148" height="270" rx="20" fill="#FFFFFF" stroke="#D7C7B2" stroke-width="2"/>
+  <rect x="188" y="326" width="148" height="270" rx="20" fill="#FFFFFF" stroke="#D7C7B2" stroke-width="2"/>
+  <circle cx="180" cy="145" r="58" fill="#E58842"/>
+  <polygon points="130,115 142,66 172,102" fill="#E58842"/>
+  <polygon points="230,115 218,66 188,102" fill="#E58842"/>
+  <ellipse cx="180" cy="166" rx="42" ry="28" fill="#FFF4E6"/>
+  <circle cx="160" cy="146" r="7" fill="#2A2420"/>
+  <circle cx="200" cy="146" r="7" fill="#2A2420"/>
+  <rect x="134" y="205" width="92" height="78" rx="28" fill="#1F6B7A"/>
+  <circle cx="98" cy="420" r="34" fill="#E58842"/>
+  <rect x="72" y="456" width="52" height="98" rx="20" fill="#1F6B7A"/>
+  <circle cx="262" cy="420" r="34" fill="#E58842"/>
+  <rect x="236" y="456" width="52" height="98" rx="20" fill="#1F6B7A"/>
+</svg>

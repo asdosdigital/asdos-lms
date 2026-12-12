@@ -1,0 +1,2836 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FFF9F0">
+  <title>Studio Rakit Prompt — Asdos Digital Academy</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="icon" type="image/png" href="asdos-square.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="lms-core.css">
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --card: #FFFFFF;
+      --paper: #FAF5EC;
+      --ink: #2A2420;
+      --muted: #5E544C;
+      --line: #E8DCCB;
+      --brand: #1F6B7A;
+      --brand-dark: #164F5B;
+      --brand-soft: #E9F4F6;
+      --go: #2E7D4F;
+      --go-soft: #E6F4E4;
+      --sun: #FFF3BF;
+      --sun-line: #E5C95F;
+      --peach: #FFEBD6;
+      --peach-line: #EBB582;
+      --shadow-sm: 0 4px 14px rgba(42, 36, 32, 0.05);
+      --shadow-md: 0 10px 28px rgba(42, 36, 32, 0.09);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .d-none { display: none !important; }
+
+    /* TOPBAR */
+    .studio-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 249, 240, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .btn-icon-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-icon-circle:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-icon-circle svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+    }
+
+    .brand-title-wrap { min-width: 0; }
+    .brand-title-wrap h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 850;
+      color: var(--brand-dark);
+      line-height: 1.2;
+      letter-spacing: -0.2px;
+    }
+    .brand-title-wrap p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+    }
+
+    .btn-pill svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* MAIN CONTAINER (tidak butuh ruang bawah berlebihan karena Prompt Siap Tempel menyatu di halaman) */
+    .studio-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* NOTICE BANNER */
+    .studio-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 15px;
+      background: var(--brand-soft);
+      border: 1.5px solid #BCDCE2;
+      font-size: 13px;
+      color: var(--brand-dark);
+    }
+
+    .studio-notice svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--brand);
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* MAIN CARD */
+    .studio-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .head-badge-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--brand);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .head-badge-ico.is-idea {
+      background: var(--sun);
+      border: 1.5px solid var(--sun-line);
+      color: #875F07;
+    }
+
+    .head-badge-ico.is-ready {
+      background: var(--go-soft);
+      border: 1.5px solid #9FD2AF;
+      color: var(--go);
+    }
+
+    .head-badge-ico svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .card-head-left h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 850;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .card-head-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* RECENTLY USED STRIP */
+    .recent-box {
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--brand-dark);
+    }
+
+    .recent-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .recent-head-left svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .link-subtle {
+      border: none;
+      background: none;
+      padding: 0;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .link-subtle:hover { color: var(--brand-dark); }
+
+    .h-scroll-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .h-scroll-row::-webkit-scrollbar { height: 5px; }
+    .h-scroll-row::-webkit-scrollbar-track { background: #EFE6D8; border-radius: 99px; }
+    .h-scroll-row::-webkit-scrollbar-thumb { background: #C8B8A2; border-radius: 99px; }
+
+    .recent-item {
+      flex: 0 0 215px;
+      scroll-snap-align: start;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .recent-item:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .recent-thumb {
+      width: 34px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 850;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .recent-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .recent-meta { min-width: 0; }
+    .recent-meta strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .recent-meta span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* FIELD BLOCKS */
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .field-label small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* SOURCE FILTER TABS */
+    .source-filter-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tab {
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tab:hover { border-color: var(--brand); color: var(--brand-dark); }
+
+    .filter-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .filter-tab.is-new.active {
+      background: #9B5E0B;
+      border-color: #9B5E0B;
+      color: #FFFFFF;
+    }
+
+    /* TOPIC INPUT BAR */
+    .topic-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--line);
+      background: #FFFDF9;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .topic-input-wrap:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(31, 107, 122, 0.13);
+      background: #FFFFFF;
+    }
+
+    .topic-input-wrap svg.lead-ico {
+      width: 17px;
+      height: 17px;
+      stroke: var(--brand);
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .topic-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      min-width: 0;
+    }
+
+    .btn-random {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-random:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .btn-random svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .idea-jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      color: var(--brand);
+      font-size: 13px;
+      font-weight: 750;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .idea-jump-link svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    /* 9:16 VERTICAL POSTER CARDS (JENIS VIDEO & GAYA VISUAL) */
+    .poster-card-item {
+      position: relative;
+      flex: 0 0 122px;
+      scroll-snap-align: start;
+      border-radius: 16px;
+      border: 1.5px solid var(--line);
+      background: #FFFDF9;
+      padding: 6px 6px 9px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .poster-card-item.is-style { flex: 0 0 112px; }
+
+    .poster-card-item:hover {
+      border-color: var(--brand);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .poster-card-item.selected {
+      background: var(--sun);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2.5px rgba(31, 107, 122, 0.2);
+    }
+
+    .poster-card-item.is-video.selected {
+      background: var(--brand-soft);
+    }
+
+    .poster-916-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      border-radius: 11px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1F6B7A, #52A8BA);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .poster-916-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .poster-default-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 6px;
+      color: var(--brand-dark);
+    }
+
+    .poster-default-art svg {
+      width: 28px;
+      height: 28px;
+      stroke: var(--brand);
+      stroke-width: 1.9;
+      fill: none;
+    }
+
+    .poster-default-art span {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #D8C7B2;
+    }
+
+    .origin-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 2;
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .origin-badge.is-official {
+      background: rgba(22, 79, 91, 0.92);
+      color: #FFFFFF;
+    }
+
+    .origin-badge.is-new {
+      background: #FFF3BF;
+      color: #7A4B00;
+      border: 1px solid #DFB848;
+    }
+
+    .poster-title {
+      font-size: 11.8px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+      padding: 0 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .selected-info-strip {
+      font-size: 12.5px;
+      color: var(--muted);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .selected-info-strip strong { color: var(--brand-dark); }
+
+    /* OPTION PILL CHIPS */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .opt-chip {
+      min-height: 38px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .opt-chip:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .opt-chip.selected {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(31, 107, 122, 0.24);
+    }
+
+    /* DURATION SLIDER + CUSTOM SECONDS INPUT */
+    .duration-control-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 15px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+    }
+
+    .duration-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .duration-num-wrap:focus-within {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(31, 107, 122, 0.14);
+    }
+
+    .duration-num-input {
+      width: 48px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--brand-dark);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 850;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+
+    .duration-num-input::-webkit-outer-spin-button,
+    .duration-num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .duration-num-unit {
+      font-size: 12px;
+      font-weight: 750;
+      color: var(--muted);
+    }
+
+    .duration-slider-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .duration-slider {
+      width: 100%;
+      margin: 0;
+      accent-color: var(--brand);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .duration-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    .duration-badge-live {
+      font-size: 11.5px;
+      font-weight: 750;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid #BCDCE2;
+      color: var(--brand-dark);
+    }
+
+    .direct-flow-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ADVANCED ACCORDION */
+    .adv-accordion {
+      border-top: 1.5px dashed var(--line);
+      padding-top: 12px;
+    }
+
+    .adv-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    .adv-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .adv-toggle-left svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--brand);
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .adv-toggle-left strong { font-size: 13.5px; font-weight: 800; display: block; }
+    .adv-toggle-left span { font-size: 12px; color: var(--muted); display: block; }
+
+    .adv-chevron {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      stroke-width: 2.4;
+      fill: none;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .adv-accordion.open .adv-chevron { transform: rotate(90deg); }
+
+    .adv-body {
+      display: none;
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .adv-accordion.open .adv-body { display: flex; }
+
+    .text-field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+    }
+
+    .text-field:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    .check-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .check-line input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--brand);
+      flex-shrink: 0;
+    }
+
+    /* ==============================================================
+       NATIVE INLINE CARD: PROMPT SIAP TEMPEL
+       Menyatu alami dengan desain hangat LMS, ringkas default,
+       bisa diperluas & di-minimize tanpa menutupi layar.
+       ============================================================== */
+    .prompt-result-card {
+      background: var(--card);
+      border: 2px solid #BCDCE2;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-margin-top: 76px;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .result-meta-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .meta-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .meta-tag.is-seamless {
+      background: var(--go-soft);
+      border-color: #9FD2AF;
+      color: var(--go);
+    }
+
+    .meta-tag.is-draft {
+      background: var(--sun);
+      border-color: var(--sun-line);
+      color: #7A4B00;
+    }
+
+    .result-head-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-soft-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.18s ease;
+    }
+
+    .btn-soft-ctrl:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .btn-soft-ctrl.is-active {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .btn-soft-ctrl svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+    }
+
+    .prompt-paper-box {
+      position: relative;
+      background: var(--paper);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #2E2722;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 98px;
+      overflow: hidden;
+      transition: max-height 0.25s ease;
+    }
+
+    .prompt-paper-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 36px;
+      background: linear-gradient(to bottom, rgba(250, 245, 236, 0), rgba(250, 245, 236, 0.98));
+      pointer-events: none;
+    }
+
+    .prompt-result-card.state-expanded .prompt-paper-box {
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .prompt-result-card.state-expanded .prompt-paper-box::after { display: none; }
+
+    .prompt-result-card.state-minimized .prompt-paper-box,
+    .prompt-result-card.state-minimized .result-ext-bar {
+      display: none;
+    }
+
+    .result-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy-primary {
+      flex: 1;
+      min-width: 170px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 13px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 850;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 5px 14px rgba(31, 107, 122, 0.24);
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy-primary:hover {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-copy-primary svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+    }
+
+    .btn-save-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 15px;
+      border-radius: 13px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .btn-save-outline:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    .btn-save-outline svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+    }
+
+    .result-ext-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ext-pill-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ext-tool-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid #BCDCE2;
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .ext-tool-pill:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    /* HIGH-CONTRAST FLOATING QUICK-PILL (Palet Resmi Asdos Deep Teal + Warm Sun) */
+    .floating-mini-bar {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 110px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 55;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 8px 7px 15px;
+      border-radius: 999px;
+      background: rgba(22, 79, 91, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 243, 191, 0.34);
+      box-shadow: 0 12px 32px rgba(22, 79, 91, 0.36), 0 3px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 0.24s ease, opacity 0.24s ease;
+      max-width: calc(100vw - 24px);
+    }
+
+    .floating-mini-bar.is-visible {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .floating-mini-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFF9F0;
+      white-space: nowrap;
+    }
+
+    .btn-mini-jump {
+      min-height: 32px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-mini-jump:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-mini-copy {
+      min-height: 32px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--sun);
+      color: #164F5B;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transition: background 0.18s ease;
+    }
+
+    .btn-mini-copy:hover { background: #FFFFFF; }
+
+    .btn-mini-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 249, 240, 0.8);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-mini-close:hover { color: #FFFFFF; }
+
+    /* BANK IDE SECTION */
+    .idea-tabs {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .idea-tabs::-webkit-scrollbar { height: 4px; }
+    .idea-tabs::-webkit-scrollbar-thumb { background: #D2C3AF; border-radius: 99px; }
+
+    .idea-tab {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .idea-tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .idea-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .idea-card {
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: #FFFDF8;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .idea-card:hover { border-color: var(--brand); }
+
+    .idea-card h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 850;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .idea-hook {
+      margin: 0;
+      font-size: 13.5px;
+      font-style: italic;
+      color: #7A4B1E;
+      line-height: 1.45;
+    }
+
+    .idea-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .idea-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 9px;
+      background: var(--peach);
+      border: 1px solid var(--peach-line);
+      color: #734014;
+      font-size: 11.5px;
+      font-weight: 750;
+    }
+
+    .btn-use-idea {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: all 0.2s ease;
+    }
+
+    .btn-use-idea:hover {
+      background: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-use-idea svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      fill: none;
+    }
+
+    /* SECONDARY LINK TO KETENGAN CATALOG */
+    .ketengan-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--line);
+      background: var(--paper);
+    }
+
+    .ketengan-card strong { display: block; font-size: 14px; color: var(--ink); }
+    .ketengan-card span { display: block; font-size: 12.5px; color: var(--muted); }
+
+    /* MODAL KOLEKSI & RIWAYAT */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 36, 32, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      max-height: 85dvh;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      box-shadow: 0 18px 46px rgba(42, 36, 32, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--paper);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 850; color: var(--brand-dark); }
+
+    .modal-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .saved-card {
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .saved-card strong { font-size: 13.5px; color: var(--ink); }
+    .saved-card span { font-size: 12px; color: var(--muted); }
+    .saved-card-actions { display: flex; align-items: center; gap: 7px; margin-top: 2px; }
+
+    /* TOAST */
+    .toast-pill {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--brand-dark);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 750;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast-pill.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .topbar-inner { padding: 10px 12px; }
+      .btn-pill span.hide-xs { display: none; }
+      .studio-card { padding: 15px 13px; }
+      .poster-card-item { flex: 0 0 108px; }
+      .poster-card-item.is-style { flex: 0 0 102px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="studio-topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a href="dashboard.html" class="btn-icon-circle" title="Kembali ke Ruang Belajar" aria-label="Kembali ke Ruang Belajar">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </a>
+      <div class="brand-title-wrap">
+        <h1>Studio Rakit Prompt</h1>
+        <p>Pilih gaya &amp; topik, langsung salin ke ChatGPT / Flow</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn-pill" id="btnOpenSaved" title="Koleksi & Riwayat Prompt Saya">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="hide-xs">Koleksi</span>
+        <span class="pill-count" id="savedCountBadge">0</span>
+      </button>
+      <a href="dashboard.html?tab=prompt&view=catalog" class="btn-pill" title="Lihat daftar prompt ketengan lengkap">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span class="hide-xs">Ketengan</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="studio-shell">
+  <div class="studio-notice">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+    <div>
+      <strong>Pengganti Custom GPT:</strong> Rakit prompt lengkap di sini lalu tempel 1 kali ke <strong>ChatGPT / Gemini biasa</strong> atau <strong>Google Flow</strong>. Item berlabel <strong>BARU</strong> adalah bank prompt baru (draft) yang terpisah dari prompt resmi Asdos.
+    </div>
+  </div>
+
+  <!-- KARTU UTAMA: RAKIT PROMPT -->
+  <section class="studio-card" id="studioTop">
+    <div class="card-head-row">
+      <div class="card-head-left">
+        <div class="head-badge-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h0"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>
+        </div>
+        <div>
+          <h2>Rakit promptmu</h2>
+          <div class="card-head-sub">pilih komponen, lalu salin</div>
+        </div>
+      </div>
+      <button type="button" class="link-subtle" id="btnResetTop">Reset</button>
+    </div>
+
+    <!-- TERAKHIR DIPAKAI -->
+    <div class="recent-box d-none" id="recentSection">
+      <div class="recent-head">
+        <span class="recent-head-left">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Terakhir Dipakai</span>
+        </span>
+        <button type="button" class="link-subtle" id="btnAllHistory">Semua riwayat</button>
+      </div>
+      <div class="h-scroll-row" id="recentRow"></div>
+    </div>
+
+    <!-- LANGKAH 1: JENIS VIDEO (KARTU 9:16) -->
+    <div class="field-block">
+      <div class="field-head">
+        <span class="field-label">1. Jenis Video <small>format 9:16 &middot; resmi &amp; draft baru</small></span>
+        <div class="source-filter-bar" id="videoFilterBar">
+          <button type="button" class="filter-tab active" data-video-filter="all">Semua</button>
+          <button type="button" class="filter-tab" data-video-filter="official">Resmi Asdos</button>
+          <button type="button" class="filter-tab is-new" data-video-filter="draft">Baru (Draft)</button>
+        </div>
+      </div>
+      <div class="h-scroll-row" id="videoTypeRow"></div>
+      <div class="selected-info-strip" id="selectedVideoInfo"></div>
+    </div>
+
+    <!-- LANGKAH 2: TOPIK -->
+    <div class="field-block">
+      <div class="field-head">
+        <label class="field-label" for="topicInput">2. Topik <small>bebas, 1 kalimat singkat</small></label>
+      </div>
+      <div class="topic-input-wrap">
+        <svg class="lead-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+        <input type="text" id="topicInput" class="topic-input" maxlength="220" placeholder="Contoh: kenapa langit warnanya biru atau review gamis adem...">
+        <button type="button" class="btn-random" id="btnRandomIdea">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>
+          <span>Acak</span>
+        </button>
+      </div>
+      <button type="button" class="idea-jump-link" id="btnJumpIdeaBank">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        <span>Kasih ide dari Bank Ide</span>
+      </button>
+    </div>
+
+    <!-- LANGKAH 3: GAYA VISUAL (KARTU 9:16) -->
+    <div class="field-block">
+      <div class="field-head">
+        <span class="field-label">3. Gaya Visual <small>dari Galeri Gaya</small></span>
+        <div class="source-filter-bar" id="styleFilterBar">
+          <button type="button" class="filter-tab active" data-style-filter="all">Semua</button>
+          <button type="button" class="filter-tab" data-style-filter="official">Resmi Asdos</button>
+          <button type="button" class="filter-tab is-new" data-style-filter="draft">Baru (Draft)</button>
+        </div>
+      </div>
+      <div class="h-scroll-row" id="styleGalleryRow"></div>
+    </div>
+
+    <!-- LANGKAH 4: FORMAT, DURASI, SUARA -->
+    <div class="field-block">
+      <span class="field-label">Format</span>
+      <div class="chip-group" id="formatChips">
+        <button type="button" class="opt-chip selected" data-format="Shorts / Reels 9:16">Shorts 9:16</button>
+        <button type="button" class="opt-chip" data-format="YouTube 16:9">YouTube 16:9</button>
+        <button type="button" class="opt-chip" data-format="Feed 4:5">Feed 4:5</button>
+        <button type="button" class="opt-chip" data-format="Kotak 1:1">Kotak 1:1</button>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <div class="field-head">
+        <label class="field-label" for="durationCustomInput">Durasi Target <small>geser 5–60 dtk atau ketik sendiri</small></label>
+        <span class="duration-badge-live" id="durationSummaryBadge">30 detik (~3 adegan)</span>
+      </div>
+      <div class="duration-control-row">
+        <div class="duration-num-wrap" title="Ketik durasi sendiri (boleh lebih dari 60 detik)">
+          <input type="number" id="durationCustomInput" class="duration-num-input" min="5" max="600" step="5" value="30" aria-label="Durasi video dalam detik">
+          <span class="duration-num-unit">dtk</span>
+        </div>
+        <div class="duration-slider-wrap">
+          <input type="range" id="durationSlider" class="duration-slider" min="5" max="60" step="5" value="30" aria-label="Slider durasi video 5 sampai 60 detik">
+          <div class="duration-ticks">
+            <span>5 dtk</span>
+            <span>15</span>
+            <span>30</span>
+            <span>45</span>
+            <span>60 dtk</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <span class="field-label">Suara / Narasi VO</span>
+      <div class="chip-group" id="voiceChips">
+        <button type="button" class="opt-chip selected" data-voice="Hangat dan santai">Hangat</button>
+        <button type="button" class="opt-chip" data-voice="Ceria dan bersemangat">Ceria</button>
+        <button type="button" class="opt-chip" data-voice="Serius dan sinematik">Serius</button>
+        <button type="button" class="opt-chip" data-voice="Tanpa VO (fokus visual & ekspresi)">Tanpa VO</button>
+      </div>
+    </div>
+
+    <!-- ATUR LANJUTAN -->
+    <div class="adv-accordion" id="advAccordion">
+      <button type="button" class="adv-toggle" id="btnToggleAdv" aria-expanded="false">
+        <span class="adv-toggle-left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>
+            <strong>Atur detail lanjutan</strong>
+            <span>karakter/produk, target ChatGPT atau Flow, revisi Omni 1.2</span>
+          </span>
+        </span>
+        <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+
+      <div class="adv-body">
+        <div class="field-block" style="gap:5px">
+          <label class="field-label" style="font-size:13px" for="extraSubjectInput">Deskripsi Karakter / Nama Produk (opsional)</label>
+          <input type="text" id="extraSubjectInput" class="text-field" maxlength="200" placeholder="Contoh: Ibu muda pakai hijab dusty pink pegang botol tumbler mint">
+        </div>
+
+        <div class="field-block" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Target Tempel Prompt</span>
+          <div class="chip-group" id="targetChips">
+            <button type="button" class="opt-chip selected" data-target="chatgpt_flow">ChatGPT / Gemini &rarr; Flow (Lengkap)</button>
+            <button type="button" class="opt-chip d-none" id="btnTargetDirectFlow" data-target="direct_flow">Langsung Google Flow (Ringkas)</button>
+          </div>
+          <div class="direct-flow-hint" id="directFlowHint">Opsi "Langsung Google Flow" otomatis muncul bila durasi dipilih di bawah 15 detik (5–10 dtk).</div>
+        </div>
+
+        <label class="check-line">
+          <input type="checkbox" id="chkOmniRevision">
+          <span>Sertakan <strong>Aturan Optimasi Omni 1.2</strong> resmi Asdos di bagian akhir</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- KARTU NATIVE INLINE: PROMPT SIAP TEMPEL (TIDAK MENGHALANGI LAYAR + BISA MINIMIZE/PERLUAS) -->
+  <section class="prompt-result-card state-compact" id="promptResultCard">
+    <div class="result-head">
+      <div class="card-head-left">
+        <div class="head-badge-ico is-ready" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <h2>Prompt Siap Tempel</h2>
+          <div class="result-meta-pills">
+            <span class="meta-tag" id="dockWordCount">0 kata</span>
+            <span class="meta-tag is-seamless" id="dockOriginBadge">Resmi Asdos · Seamless</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-head-controls">
+        <button type="button" class="btn-soft-ctrl d-none" id="btnCompareRaw" title="Bandingkan versi Adaptasi Seamless vs Asli Supabase">
+          <span id="lblCompareRaw">Lihat Asli</span>
+        </button>
+        <button type="button" class="btn-soft-ctrl" id="btnDockExpand">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+          <span id="lblDockExpand">Perluas</span>
+        </button>
+        <button type="button" class="btn-soft-ctrl" id="btnDockMinimize">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span id="lblDockMinimize">Sembunyikan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="prompt-paper-box" id="promptPreviewBox">Memuat prompt dari database Asdos...</div>
+
+    <div class="result-actions-row">
+      <button type="button" class="btn-copy-primary" id="btnCopyPrompt">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>Salin Prompt</span>
+      </button>
+      <button type="button" class="btn-save-outline" id="btnSaveCollection">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span>Simpan Koleksi</span>
+      </button>
+    </div>
+
+    <div class="result-ext-bar">
+      <span>Setelah salin, langsung tempel di:</span>
+      <span class="ext-pill-group">
+        <a class="ext-tool-pill" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">ChatGPT &nearr;</a>
+        <a class="ext-tool-pill" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">Gemini &nearr;</a>
+        <a class="ext-tool-pill" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Google Flow &nearr;</a>
+      </span>
+    </div>
+  </section>
+
+  <!-- BANK IDE -->
+  <section class="studio-card" id="ideaBankSection">
+    <div class="card-head-row">
+      <div class="card-head-left">
+        <div class="head-badge-ico is-idea" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+        </div>
+        <div>
+          <h2>Bank Ide</h2>
+          <div class="card-head-sub">klik Pakai, Studio langsung terisi otomatis</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="idea-tabs" id="ideaTabs"></div>
+    <div class="idea-list" id="ideaList"></div>
+  </section>
+
+  <!-- SEKUNDER: KATALOG KETENGAN -->
+  <div class="ketengan-card">
+    <div>
+      <strong>Mau lihat &amp; salin prompt satuan (ketengan)?</strong>
+      <span>Buka katalog lengkap seluruh prompt mentah Asdos seperti tampilan lama.</span>
+    </div>
+    <a href="dashboard.html?tab=prompt&view=catalog" class="btn-pill">
+      <span>Buka Katalog Ketengan &rarr;</span>
+    </a>
+  </div>
+</main>
+
+<!-- PILL PINTAS RINGAN (HANYA MUNCUL SAAT KARTU PROMPT SIAP TEMPEL DI LUAR LAYAR) -->
+<div class="floating-mini-bar" id="floatingMiniBar" aria-label="Pintasan salin prompt">
+  <span class="floating-mini-label" id="miniBarLabel">Prompt siap</span>
+  <button type="button" class="btn-mini-jump" id="btnMiniJump">Lihat</button>
+  <button type="button" class="btn-mini-copy" id="btnMiniCopy">Salin</button>
+  <button type="button" class="btn-mini-close" id="btnMiniClose" aria-label="Tutup pintasan">&times;</button>
+</div>
+
+<!-- MODAL: KOLEKSI & RIWAYAT -->
+<div class="modal-backdrop" id="modalSaved" role="dialog" aria-modal="true" aria-labelledby="modalSavedTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modalSavedTitle">Koleksi &amp; Riwayat Racikan</h3>
+      <button type="button" class="btn-icon-circle" id="btnCloseSaved" aria-label="Tutup">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="savedModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-pill" id="toastPill" role="status"></div>
+
+<script src="lms-db.js?v=20261209-egress1"></script>
+<script src="studio-prompt-catalog.js?v=20261212-v2"></script>
+<script src="studio-prompts-adapted.js?v=20261212-v2"></script>
+<script>
+  (function () {
+    'use strict';
+
+    var STORAGE_RECENT = 'asdos_studio_recent_v1';
+    var STORAGE_SAVED = 'asdos_studio_saved_v1';
+
+    var catalog = window.ASDOS_STUDIO_CATALOG || {
+      OFFICIAL_916_THUMBS: {},
+      NEW_DRAFT_VIDEO_PROMPTS: [],
+      NEW_DRAFT_STYLE_PROMPTS: [],
+      IDEA_BANK: []
+    };
+    var adaptedEngine = window.ASDOS_ADAPTED_PROMPTS || null;
+
+    var state = {
+      videoFilter: 'all',
+      styleFilter: 'all',
+      ideaCategory: 'Semua',
+      selectedVideoId: '',
+      selectedStyleId: 'style-default',
+      topic: 'kenapa langit warnanya biru',
+      format: 'Shorts / Reels 9:16',
+      durationSeconds: 30,
+      duration: '30 detik (~3 adegan)',
+      voice: 'Hangat dan santai',
+      extraSubject: '',
+      targetMode: 'chatgpt_flow',
+      includeOmniRevision: false,
+      useOriginalRaw: false,
+      cardMode: 'compact', // 'compact' | 'expanded' | 'minimized'
+      miniBarDismissed: false,
+      officialPrompts: [],
+      videoList: [],
+      styleList: [],
+      omniRevisionPrompt: null
+    };
+
+    // DOM refs
+    var videoTypeRow = document.getElementById('videoTypeRow');
+    var selectedVideoInfo = document.getElementById('selectedVideoInfo');
+    var styleGalleryRow = document.getElementById('styleGalleryRow');
+    var topicInput = document.getElementById('topicInput');
+    var durationCustomInput = document.getElementById('durationCustomInput');
+    var durationSlider = document.getElementById('durationSlider');
+    var durationSummaryBadge = document.getElementById('durationSummaryBadge');
+    var btnTargetDirectFlow = document.getElementById('btnTargetDirectFlow');
+    var directFlowHint = document.getElementById('directFlowHint');
+    var extraSubjectInput = document.getElementById('extraSubjectInput');
+    var chkOmniRevision = document.getElementById('chkOmniRevision');
+    var recentSection = document.getElementById('recentSection');
+    var recentRow = document.getElementById('recentRow');
+    var ideaTabs = document.getElementById('ideaTabs');
+    var ideaList = document.getElementById('ideaList');
+
+    var promptResultCard = document.getElementById('promptResultCard');
+    var promptPreviewBox = document.getElementById('promptPreviewBox');
+    var dockWordCount = document.getElementById('dockWordCount');
+    var dockOriginBadge = document.getElementById('dockOriginBadge');
+    var btnCompareRaw = document.getElementById('btnCompareRaw');
+    var lblCompareRaw = document.getElementById('lblCompareRaw');
+    var btnDockExpand = document.getElementById('btnDockExpand');
+    var lblDockExpand = document.getElementById('lblDockExpand');
+    var btnDockMinimize = document.getElementById('btnDockMinimize');
+    var lblDockMinimize = document.getElementById('lblDockMinimize');
+
+    var floatingMiniBar = document.getElementById('floatingMiniBar');
+    var miniBarLabel = document.getElementById('miniBarLabel');
+
+    var savedCountBadge = document.getElementById('savedCountBadge');
+    var modalSaved = document.getElementById('modalSaved');
+    var savedModalBody = document.getElementById('savedModalBody');
+    var toastPill = document.getElementById('toastPill');
+    var toastTimer = null;
+
+    function showToast(msg) {
+      toastPill.textContent = msg;
+      toastPill.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toastPill.classList.remove('show');
+      }, 2200);
+    }
+
+    function readJsonList(key) {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeJsonList(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function classifyOfficialPrompts(rawList) {
+      var thumbs916 = catalog.OFFICIAL_916_THUMBS || {};
+      var active = (Array.isArray(rawList) ? rawList : []).filter(function (p) {
+        return p && p.isHidden !== true && typeof p.promptText === 'string' && p.promptText.trim().length > 0;
+      });
+      state.officialPrompts = active;
+
+      var officialVideos = [];
+      var officialStyles = [];
+      var omniRev = null;
+
+      for (var i = 0; i < active.length; i++) {
+        var p = active[i];
+        var pid = String(p.id || ('off-' + i));
+        var cat = String(p.category || '').toLowerCase();
+        var titleLow = String(p.title || '').toLowerCase();
+        var bestImg = thumbs916[pid] || p.imageUrl || '';
+
+        if (cat.indexOf('revisi') !== -1 || titleLow.indexOf('revisi') !== -1) {
+          omniRev = p;
+          continue;
+        }
+        if (cat.indexOf('gaya') !== -1 || titleLow.indexOf('prompt visual') !== -1) {
+          officialStyles.push({
+            id: pid,
+            title: String(p.title || 'Gaya Asdos').replace(/^Prompt\s+visual\s+/i, '').trim(),
+            fullTitle: String(p.title || ''),
+            imageUrl: bestImg,
+            promptText: p.promptText,
+            isNewDraft: false
+          });
+          continue;
+        }
+        officialVideos.push({
+          id: pid,
+          title: String(p.title || 'Prompt Asdos'),
+          category: p.category || 'Prompt Video',
+          targetTool: p.targetTool || 'ChatGPT & Flow',
+          imageUrl: bestImg,
+          shortSummary: p.shortSummary || (String(p.description || '').split('\n')[0] || 'Prompt resmi Asdos siap pakai.'),
+          promptText: p.promptText,
+          isNewDraft: false
+        });
+      }
+
+      state.omniRevisionPrompt = omniRev;
+      state.videoList = officialVideos.concat(catalog.NEW_DRAFT_VIDEO_PROMPTS || []);
+
+      var defaultStyle = {
+        id: 'style-default',
+        title: 'Ikut Bawaan',
+        fullTitle: 'Ikut Gaya Bawaan Prompt',
+        imageUrl: '',
+        previewBg: 'linear-gradient(155deg, #F5ECD9 0%, #E7D8C2 100%)',
+        previewBadge: 'Otomatis',
+        isDefault: true,
+        isNewDraft: false,
+        promptText: ''
+      };
+      state.styleList = [defaultStyle]
+        .concat(officialStyles)
+        .concat(catalog.NEW_DRAFT_STYLE_PROMPTS || []);
+
+      if (!findVideoById(state.selectedVideoId) && state.videoList.length > 0) {
+        var fakta = state.videoList.find(function (v) {
+          return v.title.toLowerCase().indexOf('fakta unik') !== -1 && !v.isNewDraft;
+        });
+        state.selectedVideoId = fakta ? fakta.id : state.videoList[0].id;
+      }
+      if (!findStyleById(state.selectedStyleId)) {
+        state.selectedStyleId = 'style-default';
+      }
+    }
+
+    function findVideoById(id) {
+      for (var i = 0; i < state.videoList.length; i++) {
+        if (state.videoList[i].id === id) return state.videoList[i];
+      }
+      return null;
+    }
+
+    function findStyleById(id) {
+      for (var i = 0; i < state.styleList.length; i++) {
+        if (state.styleList[i].id === id) return state.styleList[i];
+      }
+      return null;
+    }
+
+    function findVideoByNameMatch(name) {
+      var low = String(name || '').toLowerCase();
+      for (var i = 0; i < state.videoList.length; i++) {
+        if (state.videoList[i].title.toLowerCase() === low) return state.videoList[i];
+      }
+      for (var j = 0; j < state.videoList.length; j++) {
+        if (state.videoList[j].title.toLowerCase().indexOf(low) !== -1) return state.videoList[j];
+      }
+      return null;
+    }
+
+    function findStyleByNameMatch(name) {
+      var low = String(name || '').toLowerCase();
+      for (var i = 0; i < state.styleList.length; i++) {
+        var s = state.styleList[i];
+        if (s.title.toLowerCase() === low || (s.fullTitle && s.fullTitle.toLowerCase() === low)) return s;
+      }
+      for (var j = 0; j < state.styleList.length; j++) {
+        var s2 = state.styleList[j];
+        if (s2.title.toLowerCase().indexOf(low) !== -1 || (s2.fullTitle && s2.fullTitle.toLowerCase().indexOf(low) !== -1)) {
+          return s2;
+        }
+      }
+      return null;
+    }
+
+    function buildAssembledPrompt() {
+      var vid = findVideoById(state.selectedVideoId);
+      var sty = findStyleById(state.selectedStyleId);
+      if (adaptedEngine && adaptedEngine.assembleSeamlessPrompt) {
+        return adaptedEngine.assembleSeamlessPrompt({
+          videoItem: vid,
+          styleItem: sty,
+          topic: state.topic,
+          extraSubject: state.extraSubject,
+          format: state.format,
+          duration: state.duration,
+          voice: state.voice,
+          targetMode: state.targetMode,
+          includeOmniRevision: state.includeOmniRevision,
+          useOriginalRaw: state.useOriginalRaw
+        });
+      }
+      return (vid && vid.promptText ? vid.promptText : '') + '\n\nTopik: ' + state.topic;
+    }
+
+    function updatePromptCard() {
+      var assembled = buildAssembledPrompt();
+      promptPreviewBox.textContent = assembled;
+      var words = assembled.trim() ? assembled.trim().split(/\s+/).length : 0;
+      dockWordCount.textContent = words + ' kata';
+      miniBarLabel.textContent = 'Prompt siap · ' + words + ' kata';
+
+      var vid = findVideoById(state.selectedVideoId);
+      var sty = findStyleById(state.selectedStyleId);
+      var hasAdapted = Boolean(adaptedEngine && adaptedEngine.MAP && vid && !vid.isNewDraft && adaptedEngine.MAP[vid.id]);
+      var hasDraft = Boolean((vid && vid.isNewDraft) || (sty && sty.isNewDraft));
+
+      if (hasAdapted) {
+        btnCompareRaw.classList.remove('d-none');
+        btnCompareRaw.classList.toggle('is-active', state.useOriginalRaw);
+        lblCompareRaw.textContent = state.useOriginalRaw ? 'Pakai Seamless' : 'Lihat Asli';
+      } else {
+        btnCompareRaw.classList.add('d-none');
+      }
+
+      dockOriginBadge.classList.remove('is-seamless', 'is-draft');
+      if (state.useOriginalRaw && hasAdapted) {
+        dockOriginBadge.textContent = 'Versi Asli Supabase';
+      } else if (hasDraft) {
+        dockOriginBadge.textContent = 'Ada Draft Baru';
+        dockOriginBadge.classList.add('is-draft');
+      } else {
+        dockOriginBadge.textContent = 'Resmi Asdos · Seamless';
+        dockOriginBadge.classList.add('is-seamless');
+      }
+    }
+
+    function applyCardMode(mode) {
+      state.cardMode = mode;
+      promptResultCard.classList.remove('state-compact', 'state-expanded', 'state-minimized');
+      promptResultCard.classList.add('state-' + mode);
+
+      if (mode === 'expanded') {
+        lblDockExpand.textContent = 'Ringkas';
+        lblDockMinimize.textContent = 'Sembunyikan';
+      } else if (mode === 'minimized') {
+        lblDockExpand.textContent = 'Perluas';
+        lblDockMinimize.textContent = 'Tampilkan';
+      } else {
+        lblDockExpand.textContent = 'Perluas';
+        lblDockMinimize.textContent = 'Sembunyikan';
+      }
+    }
+
+    function renderVideoTypeRow() {
+      videoTypeRow.innerHTML = '';
+      var filtered = state.videoList.filter(function (v) {
+        if (state.videoFilter === 'official') return !v.isNewDraft;
+        if (state.videoFilter === 'draft') return v.isNewDraft;
+        return true;
+      });
+
+      for (var i = 0; i < filtered.length; i++) {
+        var item = filtered[i];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'poster-card-item is-video' + (item.id === state.selectedVideoId ? ' selected' : '');
+        btn.setAttribute('data-pick-video', item.id);
+
+        var frame = document.createElement('div');
+        frame.className = 'poster-916-frame';
+        if (item.previewBg) frame.style.background = item.previewBg;
+
+        if (item.imageUrl) {
+          var img = document.createElement('img');
+          img.src = item.imageUrl;
+          img.alt = item.title;
+          img.loading = 'lazy';
+          frame.appendChild(img);
+        }
+
+        var badge = document.createElement('span');
+        badge.className = 'origin-badge ' + (item.isNewDraft ? 'is-new' : 'is-official');
+        badge.textContent = item.isNewDraft ? 'BARU' : 'ASDOS';
+        frame.appendChild(badge);
+        btn.appendChild(frame);
+
+        var ttl = document.createElement('div');
+        ttl.className = 'poster-title';
+        ttl.textContent = item.title;
+        btn.appendChild(ttl);
+
+        videoTypeRow.appendChild(btn);
+      }
+
+      var cur = findVideoById(state.selectedVideoId);
+      if (cur) {
+        selectedVideoInfo.innerHTML = '';
+        var left = document.createElement('span');
+        var st = document.createElement('strong');
+        st.textContent = cur.title;
+        left.appendChild(st);
+        left.appendChild(document.createTextNode(' — ' + (cur.shortSummary || 'Siap dirakit')));
+        selectedVideoInfo.appendChild(left);
+
+        if (cur.isNewDraft && cur.sourceRef) {
+          var refSpan = document.createElement('span');
+          refSpan.style.fontSize = '11px';
+          refSpan.style.fontWeight = '750';
+          refSpan.style.color = '#8A5300';
+          refSpan.textContent = 'Draft Review (' + cur.sourceRef + ')';
+          selectedVideoInfo.appendChild(refSpan);
+        }
+      }
+    }
+
+    function renderStyleGalleryRow() {
+      styleGalleryRow.innerHTML = '';
+      var filtered = state.styleList.filter(function (s) {
+        if (s.isDefault) return true;
+        if (state.styleFilter === 'official') return !s.isNewDraft;
+        if (state.styleFilter === 'draft') return s.isNewDraft;
+        return true;
+      });
+
+      for (var i = 0; i < filtered.length; i++) {
+        var s = filtered[i];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'poster-card-item is-style' + (s.id === state.selectedStyleId ? ' selected' : '');
+        btn.setAttribute('data-pick-style', s.id);
+
+        var frame = document.createElement('div');
+        frame.className = 'poster-916-frame';
+        if (s.previewBg) frame.style.background = s.previewBg;
+
+        if (s.imageUrl) {
+          var img = document.createElement('img');
+          img.src = s.imageUrl;
+          img.alt = s.title;
+          img.loading = 'lazy';
+          frame.appendChild(img);
+        } else {
+          var defArt = document.createElement('div');
+          defArt.className = 'poster-default-art';
+          defArt.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg><span>Otomatis</span>';
+          frame.appendChild(defArt);
+        }
+
+        if (!s.isDefault) {
+          var badge = document.createElement('span');
+          badge.className = 'origin-badge ' + (s.isNewDraft ? 'is-new' : 'is-official');
+          badge.textContent = s.isNewDraft ? 'BARU' : 'ASDOS';
+          frame.appendChild(badge);
+        }
+
+        btn.appendChild(frame);
+
+        var lbl = document.createElement('div');
+        lbl.className = 'poster-title';
+        lbl.textContent = s.title;
+        btn.appendChild(lbl);
+
+        styleGalleryRow.appendChild(btn);
+      }
+    }
+
+    function renderIdeaBank() {
+      var ideas = catalog.IDEA_BANK || [];
+      var cats = ['Semua'];
+      for (var i = 0; i < ideas.length; i++) {
+        if (cats.indexOf(ideas[i].category) === -1) cats.push(ideas[i].category);
+      }
+
+      ideaTabs.innerHTML = '';
+      for (var c = 0; c < cats.length; c++) {
+        var tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'idea-tab' + (cats[c] === state.ideaCategory ? ' active' : '');
+        tabBtn.setAttribute('data-idea-cat', cats[c]);
+        tabBtn.textContent = cats[c];
+        ideaTabs.appendChild(tabBtn);
+      }
+
+      var filtered = ideas.filter(function (it) {
+        return state.ideaCategory === 'Semua' || it.category === state.ideaCategory;
+      });
+
+      ideaList.innerHTML = '';
+      for (var j = 0; j < filtered.length; j++) {
+        var idea = filtered[j];
+        var card = document.createElement('article');
+        card.className = 'idea-card';
+
+        var h3 = document.createElement('h3');
+        h3.textContent = idea.title;
+        card.appendChild(h3);
+
+        var hook = document.createElement('p');
+        hook.className = 'idea-hook';
+        hook.textContent = idea.hook;
+        card.appendChild(hook);
+
+        var foot = document.createElement('div');
+        foot.className = 'idea-foot';
+
+        var tag = document.createElement('span');
+        tag.className = 'idea-tag-pill';
+        tag.textContent = idea.tagLabel || idea.category;
+        foot.appendChild(tag);
+
+        var useBtn = document.createElement('button');
+        useBtn.type = 'button';
+        useBtn.className = 'btn-use-idea';
+        useBtn.setAttribute('data-use-idea', idea.id);
+        useBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg><span>Pakai</span>';
+        foot.appendChild(useBtn);
+
+        card.appendChild(foot);
+        ideaList.appendChild(card);
+      }
+    }
+
+    function renderRecentStrip() {
+      var list = readJsonList(STORAGE_RECENT);
+      if (list.length === 0) {
+        recentSection.classList.add('d-none');
+        return;
+      }
+      recentSection.classList.remove('d-none');
+      recentRow.innerHTML = '';
+      for (var i = 0; i < Math.min(list.length, 6); i++) {
+        var rec = list[i];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recent-item';
+        btn.setAttribute('data-load-recent', String(i));
+
+        var thumb = document.createElement('div');
+        thumb.className = 'recent-thumb';
+        if (rec.imageUrl) {
+          var img = document.createElement('img');
+          img.src = rec.imageUrl;
+          img.alt = rec.styleTitle || '';
+          thumb.appendChild(img);
+        } else {
+          thumb.textContent = String(rec.videoTitle || 'AI').slice(0, 2).toUpperCase();
+        }
+        btn.appendChild(thumb);
+
+        var meta = document.createElement('div');
+        meta.className = 'recent-meta';
+        var s1 = document.createElement('strong');
+        s1.textContent = rec.styleTitle && rec.styleTitle !== 'Ikut Bawaan' ? rec.styleTitle : rec.videoTitle;
+        var s2 = document.createElement('span');
+        s2.textContent = rec.topic || '-';
+        meta.appendChild(s1);
+        meta.appendChild(s2);
+        btn.appendChild(meta);
+
+        recentRow.appendChild(btn);
+      }
+    }
+
+    function updateSavedCount() {
+      var saved = readJsonList(STORAGE_SAVED);
+      savedCountBadge.textContent = String(saved.length);
+    }
+
+    function snapshotCurrentRecipe() {
+      var vid = findVideoById(state.selectedVideoId);
+      var sty = findStyleById(state.selectedStyleId);
+      return {
+        id: 'rec-' + Date.now(),
+        videoId: state.selectedVideoId,
+        videoTitle: vid ? vid.title : 'Prompt',
+        styleId: state.selectedStyleId,
+        styleTitle: sty ? sty.title : 'Ikut Bawaan',
+        imageUrl: (sty && sty.imageUrl) || (vid && vid.imageUrl) || '',
+        topic: state.topic,
+        format: state.format,
+        durationSeconds: state.durationSeconds,
+        duration: state.duration,
+        voice: state.voice,
+        extraSubject: state.extraSubject,
+        targetMode: state.targetMode,
+        includeOmniRevision: state.includeOmniRevision,
+        savedAt: new Date().toISOString()
+      };
+    }
+
+    function loadRecipeSnapshot(rec) {
+      if (!rec) return;
+      if (rec.videoId && findVideoById(rec.videoId)) state.selectedVideoId = rec.videoId;
+      if (rec.styleId && findStyleById(rec.styleId)) state.selectedStyleId = rec.styleId;
+      state.topic = rec.topic || '';
+      state.format = rec.format || 'Shorts / Reels 9:16';
+      var parsedSec = Number(rec.durationSeconds) || parseInt(String(rec.duration || ''), 10) || 30;
+      setDurationSeconds(parsedSec, false);
+      state.voice = rec.voice || 'Hangat dan santai';
+      state.extraSubject = rec.extraSubject || '';
+      state.targetMode = (rec.targetMode === 'direct_flow' && state.durationSeconds < 15) ? 'direct_flow' : 'chatgpt_flow';
+      state.includeOmniRevision = Boolean(rec.includeOmniRevision);
+
+      topicInput.value = state.topic;
+      extraSubjectInput.value = state.extraSubject;
+      chkOmniRevision.checked = state.includeOmniRevision;
+      syncTargetFlowVisibility();
+      syncChipSelections();
+      renderVideoTypeRow();
+      renderStyleGalleryRow();
+      updatePromptCard();
+    }
+
+    function pushRecentRecipe() {
+      var rec = snapshotCurrentRecipe();
+      var list = readJsonList(STORAGE_RECENT).filter(function (x) {
+        return !(x.topic === rec.topic && x.videoId === rec.videoId && x.styleId === rec.styleId);
+      });
+      list.unshift(rec);
+      writeJsonList(STORAGE_RECENT, list.slice(0, 12));
+      renderRecentStrip();
+    }
+
+    function saveToCollection() {
+      var rec = snapshotCurrentRecipe();
+      var list = readJsonList(STORAGE_SAVED);
+      list.unshift(rec);
+      writeJsonList(STORAGE_SAVED, list.slice(0, 30));
+      updateSavedCount();
+      showToast('Racikan disimpan ke Koleksi!');
+    }
+
+    function openSavedModal(mode) {
+      var saved = readJsonList(STORAGE_SAVED);
+      var recent = readJsonList(STORAGE_RECENT);
+      var list = mode === 'history' ? recent : saved;
+      document.getElementById('modalSavedTitle').textContent =
+        mode === 'history' ? 'Riwayat Terakhir Dipakai' : 'Koleksi Racikan Saya';
+
+      savedModalBody.innerHTML = '';
+      if (list.length === 0) {
+        var empty = document.createElement('p');
+        empty.style.margin = '4px 0';
+        empty.style.fontSize = '13.5px';
+        empty.style.color = 'var(--muted)';
+        empty.textContent = mode === 'history'
+          ? 'Belum ada riwayat salin. Klik Salin Prompt untuk mencatat riwayat otomatis.'
+          : 'Belum ada koleksi tersimpan. Klik Simpan Koleksi di kartu Prompt Siap Tempel.';
+        savedModalBody.appendChild(empty);
+      } else {
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var card = document.createElement('div');
+          card.className = 'saved-card';
+
+          var st = document.createElement('strong');
+          st.textContent = item.topic || '(Tanpa topik)';
+          card.appendChild(st);
+
+          var meta = document.createElement('span');
+          meta.textContent = (item.videoTitle || '-') + ' · ' + (item.styleTitle || 'Ikut Bawaan') + ' · ' + (item.format || '9:16');
+          card.appendChild(meta);
+
+          var acts = document.createElement('div');
+          acts.className = 'saved-card-actions';
+
+          var btnLoad = document.createElement('button');
+          btnLoad.type = 'button';
+          btnLoad.className = 'btn-use-idea';
+          btnLoad.setAttribute('data-modal-load', mode + ':' + i);
+          btnLoad.textContent = 'Pakai Racikan';
+          acts.appendChild(btnLoad);
+
+          if (mode !== 'history') {
+            var btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'btn-pill';
+            btnDel.setAttribute('data-modal-del', String(i));
+            btnDel.textContent = 'Hapus';
+            acts.appendChild(btnDel);
+          }
+
+          card.appendChild(acts);
+          savedModalBody.appendChild(card);
+        }
+      }
+
+      modalSaved.classList.add('open');
+    }
+
+    function formatDurationSummary(sec) {
+      var s = Math.max(5, Math.min(600, Math.round(Number(sec) || 30)));
+      if (s < 15) return s + ' detik (1 klip tunggal)';
+      var scenes = Math.max(2, Math.round(s / 10));
+      return s + ' detik (~' + scenes + ' adegan)';
+    }
+
+    function syncTargetFlowVisibility() {
+      var allowDirect = state.durationSeconds < 15;
+      if (btnTargetDirectFlow) {
+        btnTargetDirectFlow.classList.toggle('d-none', !allowDirect);
+      }
+      if (!allowDirect && state.targetMode === 'direct_flow') {
+        state.targetMode = 'chatgpt_flow';
+      }
+      if (directFlowHint) {
+        directFlowHint.textContent = allowDirect
+          ? 'Durasi di bawah 15 detik aktif — opsi "Langsung Google Flow" tersedia!'
+          : 'Opsi "Langsung Google Flow" otomatis muncul bila durasi dipilih di bawah 15 detik (5–10 dtk).';
+      }
+    }
+
+    function setDurationSeconds(rawSec, refreshCard) {
+      var parsed = parseInt(rawSec, 10);
+      if (!Number.isFinite(parsed) || parsed < 5) parsed = 5;
+      if (parsed > 600) parsed = 600;
+      state.durationSeconds = parsed;
+      state.duration = formatDurationSummary(parsed);
+      if (durationCustomInput && document.activeElement !== durationCustomInput) {
+        durationCustomInput.value = String(parsed);
+      }
+      if (durationSlider) {
+        durationSlider.value = String(Math.min(60, Math.max(5, Math.round(parsed / 5) * 5)));
+      }
+      if (durationSummaryBadge) {
+        durationSummaryBadge.textContent = state.duration;
+      }
+      syncTargetFlowVisibility();
+      syncChipSelections();
+      if (refreshCard !== false) updatePromptCard();
+    }
+
+    function syncChipSelections() {
+      var fChips = document.querySelectorAll('#formatChips .opt-chip');
+      for (var i = 0; i < fChips.length; i++) {
+        fChips[i].classList.toggle('selected', fChips[i].getAttribute('data-format') === state.format);
+      }
+      var vChips = document.querySelectorAll('#voiceChips .opt-chip');
+      for (var k = 0; k < vChips.length; k++) {
+        vChips[k].classList.toggle('selected', vChips[k].getAttribute('data-voice') === state.voice);
+      }
+      var tChips = document.querySelectorAll('#targetChips .opt-chip');
+      for (var t = 0; t < tChips.length; t++) {
+        tChips[t].classList.toggle('selected', tChips[t].getAttribute('data-target') === state.targetMode);
+      }
+    }
+
+    function syncFilterTabUi(selector, value) {
+      var btns = document.querySelectorAll(selector + ' .filter-tab');
+      for (var i = 0; i < btns.length; i++) {
+        var attr = btns[i].getAttribute('data-video-filter') || btns[i].getAttribute('data-style-filter');
+        btns[i].classList.toggle('active', attr === value);
+      }
+    }
+
+    function applyIdeaObject(idea) {
+      if (!idea) return;
+      state.topic = idea.topic || idea.title || '';
+      topicInput.value = state.topic;
+
+      var matchedVid = findVideoByNameMatch(idea.recommendedVideo);
+      if (matchedVid) {
+        state.videoFilter = 'all';
+        state.selectedVideoId = matchedVid.id;
+      }
+      var matchedSty = findStyleByNameMatch(idea.recommendedStyle);
+      if (matchedSty) {
+        state.styleFilter = 'all';
+        state.selectedStyleId = matchedSty.id;
+      }
+
+      syncFilterTabUi('#videoFilterBar', 'all');
+      syncFilterTabUi('#styleFilterBar', 'all');
+      renderVideoTypeRow();
+      renderStyleGalleryRow();
+      updatePromptCard();
+      showToast('Ide diterapkan ke Studio!');
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text);
+      }
+      return new Promise(function (resolve, reject) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function doCopyPrompt() {
+      var text = buildAssembledPrompt();
+      copyTextSafe(text).then(function () {
+        pushRecentRecipe();
+        showToast('Prompt siap tempel berhasil disalin!');
+      }).catch(function () {
+        showToast('Gagal menyalin. Coba tekan Perluas lalu salin manual.');
+      });
+    }
+
+    function resetStudio() {
+      state.topic = '';
+      state.extraSubject = '';
+      state.format = 'Shorts / Reels 9:16';
+      state.voice = 'Hangat dan santai';
+      state.targetMode = 'chatgpt_flow';
+      state.includeOmniRevision = false;
+      state.useOriginalRaw = false;
+      state.selectedStyleId = 'style-default';
+      topicInput.value = '';
+      extraSubjectInput.value = '';
+      chkOmniRevision.checked = false;
+      setDurationSeconds(30, false);
+      renderStyleGalleryRow();
+      updatePromptCard();
+      showToast('Racikan direset');
+    }
+
+    // Observe kartu inline Prompt Siap Tempel agar pill pintas HANYA muncul saat kartu di luar layar
+    function initFloatingPillObserver() {
+      if (!('IntersectionObserver' in window) || !promptResultCard) return;
+      var observer = new IntersectionObserver(function (entries) {
+        var isVisible = entries[0] && entries[0].isIntersecting;
+        if (!state.miniBarDismissed) {
+          floatingMiniBar.classList.toggle('is-visible', !isVisible);
+        }
+      }, { threshold: 0.15 });
+      observer.observe(promptResultCard);
+    }
+
+    // Event bindings
+    document.getElementById('videoFilterBar').addEventListener('click', function (e) {
+      var btn = e.target.closest('.filter-tab');
+      if (!btn) return;
+      state.videoFilter = btn.getAttribute('data-video-filter') || 'all';
+      syncFilterTabUi('#videoFilterBar', state.videoFilter);
+      renderVideoTypeRow();
+    });
+
+    document.getElementById('styleFilterBar').addEventListener('click', function (e) {
+      var btn = e.target.closest('.filter-tab');
+      if (!btn) return;
+      state.styleFilter = btn.getAttribute('data-style-filter') || 'all';
+      syncFilterTabUi('#styleFilterBar', state.styleFilter);
+      renderStyleGalleryRow();
+    });
+
+    videoTypeRow.addEventListener('click', function (e) {
+      var card = e.target.closest('[data-pick-video]');
+      if (!card) return;
+      state.selectedVideoId = card.getAttribute('data-pick-video');
+      state.useOriginalRaw = false;
+      renderVideoTypeRow();
+      updatePromptCard();
+    });
+
+    styleGalleryRow.addEventListener('click', function (e) {
+      var card = e.target.closest('[data-pick-style]');
+      if (!card) return;
+      state.selectedStyleId = card.getAttribute('data-pick-style');
+      renderStyleGalleryRow();
+      updatePromptCard();
+    });
+
+    topicInput.addEventListener('input', function () {
+      state.topic = topicInput.value;
+      updatePromptCard();
+    });
+
+    extraSubjectInput.addEventListener('input', function () {
+      state.extraSubject = extraSubjectInput.value;
+      updatePromptCard();
+    });
+
+    chkOmniRevision.addEventListener('change', function () {
+      state.includeOmniRevision = chkOmniRevision.checked;
+      updatePromptCard();
+    });
+
+    document.getElementById('formatChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-format]');
+      if (!c) return;
+      state.format = c.getAttribute('data-format');
+      syncChipSelections();
+      updatePromptCard();
+    });
+
+    durationSlider.addEventListener('input', function () {
+      var val = parseInt(durationSlider.value, 10) || 30;
+      durationCustomInput.value = String(val);
+      setDurationSeconds(val, true);
+    });
+
+    durationCustomInput.addEventListener('input', function () {
+      var raw = parseInt(durationCustomInput.value, 10);
+      if (!Number.isFinite(raw) || raw < 1) return;
+      var clamped = Math.max(5, Math.min(600, raw));
+      state.durationSeconds = clamped;
+      state.duration = formatDurationSummary(clamped);
+      durationSlider.value = String(Math.min(60, Math.max(5, Math.round(clamped / 5) * 5)));
+      durationSummaryBadge.textContent = state.duration;
+      syncTargetFlowVisibility();
+      syncChipSelections();
+      updatePromptCard();
+    });
+
+    durationCustomInput.addEventListener('blur', function () {
+      var raw = parseInt(durationCustomInput.value, 10);
+      setDurationSeconds(Number.isFinite(raw) ? raw : 30, true);
+      durationCustomInput.value = String(state.durationSeconds);
+    });
+
+    document.getElementById('voiceChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-voice]');
+      if (!c) return;
+      state.voice = c.getAttribute('data-voice');
+      syncChipSelections();
+      updatePromptCard();
+    });
+
+    document.getElementById('targetChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-target]');
+      if (!c) return;
+      state.targetMode = c.getAttribute('data-target');
+      syncChipSelections();
+      updatePromptCard();
+    });
+
+    document.getElementById('btnToggleAdv').addEventListener('click', function () {
+      var acc = document.getElementById('advAccordion');
+      var isOpen = acc.classList.toggle('open');
+      this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.getElementById('btnRandomIdea').addEventListener('click', function () {
+      var ideas = catalog.IDEA_BANK || [];
+      if (ideas.length === 0) return;
+      var pick = ideas[Math.floor(Math.random() * ideas.length)];
+      applyIdeaObject(pick);
+    });
+
+    document.getElementById('btnJumpIdeaBank').addEventListener('click', function () {
+      var el = document.getElementById('ideaBankSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    ideaTabs.addEventListener('click', function (e) {
+      var tab = e.target.closest('[data-idea-cat]');
+      if (!tab) return;
+      state.ideaCategory = tab.getAttribute('data-idea-cat');
+      renderIdeaBank();
+    });
+
+    ideaList.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-use-idea]');
+      if (!btn) return;
+      var id = btn.getAttribute('data-use-idea');
+      var ideas = catalog.IDEA_BANK || [];
+      for (var i = 0; i < ideas.length; i++) {
+        if (ideas[i].id === id) {
+          applyIdeaObject(ideas[i]);
+          promptResultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          break;
+        }
+      }
+    });
+
+    recentRow.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-load-recent]');
+      if (!btn) return;
+      var idx = Number(btn.getAttribute('data-load-recent'));
+      var list = readJsonList(STORAGE_RECENT);
+      if (list[idx]) {
+        loadRecipeSnapshot(list[idx]);
+        showToast('Riwayat racikan dimuat');
+      }
+    });
+
+    btnCompareRaw.addEventListener('click', function () {
+      state.useOriginalRaw = !state.useOriginalRaw;
+      if (state.cardMode === 'minimized') applyCardMode('expanded');
+      updatePromptCard();
+      showToast(state.useOriginalRaw ? 'Menampilkan versi Asli Supabase' : 'Menampilkan versi Adaptasi Seamless');
+    });
+
+    btnDockExpand.addEventListener('click', function () {
+      applyCardMode(state.cardMode === 'expanded' ? 'compact' : 'expanded');
+    });
+
+    btnDockMinimize.addEventListener('click', function () {
+      applyCardMode(state.cardMode === 'minimized' ? 'compact' : 'minimized');
+    });
+
+    document.getElementById('btnCopyPrompt').addEventListener('click', doCopyPrompt);
+    document.getElementById('btnMiniCopy').addEventListener('click', doCopyPrompt);
+    document.getElementById('btnMiniJump').addEventListener('click', function () {
+      promptResultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('btnMiniClose').addEventListener('click', function () {
+      state.miniBarDismissed = true;
+      floatingMiniBar.classList.remove('is-visible');
+    });
+
+    document.getElementById('btnSaveCollection').addEventListener('click', saveToCollection);
+    document.getElementById('btnResetTop').addEventListener('click', resetStudio);
+    document.getElementById('btnOpenSaved').addEventListener('click', function () { openSavedModal('saved'); });
+    document.getElementById('btnAllHistory').addEventListener('click', function () { openSavedModal('history'); });
+    document.getElementById('btnCloseSaved').addEventListener('click', function () { modalSaved.classList.remove('open'); });
+
+    modalSaved.addEventListener('click', function (e) {
+      if (e.target === modalSaved) {
+        modalSaved.classList.remove('open');
+        return;
+      }
+      var loadBtn = e.target.closest('[data-modal-load]');
+      if (loadBtn) {
+        var parts = loadBtn.getAttribute('data-modal-load').split(':');
+        var list = readJsonList(parts[0] === 'history' ? STORAGE_RECENT : STORAGE_SAVED);
+        var idx = Number(parts[1]);
+        if (list[idx]) {
+          loadRecipeSnapshot(list[idx]);
+          modalSaved.classList.remove('open');
+          showToast('Racikan diterapkan!');
+        }
+        return;
+      }
+      var delBtn = e.target.closest('[data-modal-del]');
+      if (delBtn) {
+        var delIdx = Number(delBtn.getAttribute('data-modal-del'));
+        var saved = readJsonList(STORAGE_SAVED);
+        saved.splice(delIdx, 1);
+        writeJsonList(STORAGE_SAVED, saved);
+        updateSavedCount();
+        openSavedModal('saved');
+        showToast('Dihapus dari koleksi');
+      }
+    });
+
+    function applyUrlPresets() {
+      var params = new URLSearchParams(window.location.search);
+      var presetVideo = params.get('video');
+      if (presetVideo) {
+        var found = findVideoByNameMatch(presetVideo);
+        if (found) state.selectedVideoId = found.id;
+      }
+      if (params.get('section') === 'ideas') {
+        setTimeout(function () {
+          var el = document.getElementById('ideaBankSection');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 250);
+      }
+    }
+
+    async function initStudio() {
+      topicInput.value = state.topic;
+      setDurationSeconds(state.durationSeconds, false);
+      updateSavedCount();
+      renderRecentStrip();
+      renderIdeaBank();
+      initFloatingPillObserver();
+
+      var initialPrompts = (window.LMS_DB && window.LMS_DB.getPrompts) ? window.LMS_DB.getPrompts() : [];
+      classifyOfficialPrompts(initialPrompts);
+      applyUrlPresets();
+      renderVideoTypeRow();
+      renderStyleGalleryRow();
+      updatePromptCard();
+
+      if (window.LMS_DB && window.LMS_DB.getGlobalSettingFromSupabase) {
+        try {
+          var cloudPrompts = await window.LMS_DB.getGlobalSettingFromSupabase('prompts');
+          if (Array.isArray(cloudPrompts) && cloudPrompts.length > 0) {
+            classifyOfficialPrompts(cloudPrompts);
+            applyUrlPresets();
+            renderVideoTypeRow();
+            renderStyleGalleryRow();
+            updatePromptCard();
+          }
+        } catch (err) {
+          console.warn('[studio-prompt] Gagal refresh prompt dari Supabase:', err);
+        }
+      }
+    }
+
+    initStudio();
+  })();
+</script>
+</body>
+</html>

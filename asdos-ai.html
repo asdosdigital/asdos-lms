@@ -1091,7 +1091,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
       </button>
     </form>
-    <div class="composer-hint">Kuota Asdos AI: maks. 15 tanya/hari · Untuk naskah panjang/borongan, pakai Custom GPT Gratis di Ruang Belajar.</div>
+    <div class="composer-hint">Kuota Asdos AI: maks. 15 tanya/hari · Untuk merakit prompt lengkap/panjang, pakai Studio Rakit Prompt di LMS.</div>
   </footer>
 </div>
 
@@ -1393,6 +1393,7 @@
       if (low.indexOf('capcut.com') !== -1) return { label: 'Buka CapCut', kind: 'tool' };
       if (low.indexOf('wa.me/') !== -1) return { label: 'Chat WhatsApp Mentor', kind: 'tool' };
       if (low.indexOf('akademianimasi.my.id') !== -1) {
+        if (low.indexOf('studio-prompt') !== -1) return { label: 'Buka Studio Rakit Prompt', kind: 'lms' };
         var dayMatch = low.match(/day\s*(\d+)/);
         if (dayMatch) return { label: 'Buka Materi Day ' + dayMatch[1], kind: 'lms' };
         if (low.indexOf('dashboard') !== -1) return { label: 'Buka Ruang Belajar', kind: 'lms' };
