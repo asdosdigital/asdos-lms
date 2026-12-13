@@ -19,6 +19,17 @@
     onLogout: null
   };
 
+  var deferredPwaPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+  });
+
+  function isStandalonePwa() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      window.navigator.standalone === true;
+  }
+
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
@@ -155,6 +166,42 @@
         '</div>';
       document.body.appendChild(mh);
     }
+
+    if (!document.getElementById('modalMemberPwa')) {
+      var mp = document.createElement('div');
+      mp.id = 'modalMemberPwa';
+      mp.className = 'asdos-shared-backdrop';
+      mp.innerHTML =
+        '<div class="asdos-shared-modal" style="max-width:480px">' +
+          '<div class="asdos-shared-modal-head">' +
+            '<div>' +
+              '<h3>Pasang Shortcut Kelas di HP</h3>' +
+              '<p style="margin:2px 0 0;font-size:13px;color:var(--asdos-nav-muted)">Buka kelas langsung dari layar utama HP seperti aplikasi tanpa download di App Store / Play Store.</p>' +
+            '</div>' +
+            '<button type="button" class="asdos-shared-close" data-close-shared="modalMemberPwa" aria-label="Tutup">' +
+              '<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<div style="background:#FAF6EE;border:1.5px solid #E8DCCB;border-radius:14px;padding:13px 14px;margin-bottom:12px">' +
+            '<div style="font-size:13.5px;font-weight:850;color:#164F5B;margin-bottom:6px">iPhone / iPad (Safari)</div>' +
+            '<ol style="margin:0;padding-left:18px;font-size:13px;color:#2A2420;line-height:1.55">' +
+              '<li>Pastikan membuka halaman kelas lewat browser <strong>Safari</strong>.</li>' +
+              '<li>Ketuk tombol <strong>Bagikan (Share)</strong> ikon kotak + panah ke atas di bagian bawah layar.</li>' +
+              '<li>Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> lalu ketuk <strong>Tambah</strong>.</li>' +
+            '</ol>' +
+          '</div>' +
+          '<div style="background:#F4F9F5;border:1.5px solid #C8E3CF;border-radius:14px;padding:13px 14px;margin-bottom:14px">' +
+            '<div style="font-size:13.5px;font-weight:850;color:#226139;margin-bottom:6px">Android (Google Chrome)</div>' +
+            '<ol style="margin:0;padding-left:18px;font-size:13px;color:#2A2420;line-height:1.55">' +
+              '<li>Buka halaman kelas di <strong>Google Chrome</strong>.</li>' +
+              '<li>Ketuk ikon titik tiga (<strong>&#8942;</strong>) di pojok kanan atas browser.</li>' +
+              '<li>Pilih <strong>Tambahkan ke layar utama</strong> / <strong>Install aplikasi</strong>.</li>' +
+            '</ol>' +
+          '</div>' +
+          '<button type="button" data-close-shared="modalMemberPwa" style="width:100%;padding:12px;border:0;border-radius:12px;background:#1F6B7A;color:#FFFFFF;font-size:14px;font-weight:850;cursor:pointer">Saya Mengerti</button>' +
+        '</div>';
+      document.body.appendChild(mp);
+    }
   }
 
   function buildBottomDockHtml() {
@@ -277,6 +324,10 @@
         '</a>' +
       '</div>' +
       '<div class="sb-footer">' +
+        (!isStandalonePwa()
+          ? '<button type="button" class="sb-nav-item" id="btnSidebarInstallPwa" data-sb-action="install-pwa"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg><span>Pasang Shortcut di HP</span></button>'
+          : ''
+        ) +
         (student
           ? '<button type="button" class="sb-nav-item danger" data-sb-action="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Keluar Akun</span></button>'
           : '<a class="sb-nav-item" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Masuk Akun Member</span></a>'
@@ -428,6 +479,49 @@
     }
   }
 
+  function openMemberPwaModal() {
+    var modal = document.getElementById('modalMemberPwa');
+    if (modal) {
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeMemberPwaModal() {
+    var modal = document.getElementById('modalMemberPwa');
+    if (modal) modal.classList.remove('open');
+    if (!document.querySelector('.modal-backdrop.open, .asdos-shared-backdrop.open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
+  function triggerMemberPwaInstall() {
+    if (deferredPwaPrompt && typeof deferredPwaPrompt.prompt === 'function') {
+      try {
+        var promptRes = deferredPwaPrompt.prompt();
+        if (promptRes && typeof promptRes.catch === 'function') {
+          promptRes.catch(function () {
+            deferredPwaPrompt = null;
+            openMemberPwaModal();
+          });
+        }
+        if (deferredPwaPrompt.userChoice && typeof deferredPwaPrompt.userChoice.then === 'function') {
+          deferredPwaPrompt.userChoice.then(function () {
+            deferredPwaPrompt = null;
+          }, function () {
+            deferredPwaPrompt = null;
+          });
+        } else {
+          deferredPwaPrompt = null;
+        }
+        return;
+      } catch (err) {
+        deferredPwaPrompt = null;
+      }
+    }
+    openMemberPwaModal();
+  }
+
   function bindGlobalEvents() {
     if (navState.initialized) return;
     navState.initialized = true;
@@ -455,12 +549,14 @@
         var targetId = closeShared.getAttribute('data-close-shared');
         if (targetId === 'modal7Day') closeModal7Day();
         if (targetId === 'modalMentorHelp') closeMentorHelpModal();
+        if (targetId === 'modalMemberPwa') closeMemberPwaModal();
         return;
       }
 
       if (e.target && e.target.classList && e.target.classList.contains('asdos-shared-backdrop')) {
         if (e.target.id === 'modal7Day') closeModal7Day();
         if (e.target.id === 'modalMentorHelp') closeMentorHelpModal();
+        if (e.target.id === 'modalMemberPwa') closeMemberPwaModal();
         return;
       }
 
@@ -470,6 +566,7 @@
         closeSidebar();
         if (act === '7day') openModal7Day();
         else if (act === 'mentor') openMentorHelpModal();
+        else if (act === 'install-pwa') triggerMemberPwaInstall();
         else if (act === 'review' && typeof navState.onOpenReview === 'function') navState.onOpenReview('sidebar');
         else if (act === 'tour' && typeof navState.onReplayTour === 'function') navState.onReplayTour(true);
         else if (act === 'editname' && typeof navState.onEditUsername === 'function') navState.onEditUsername();
@@ -492,6 +589,7 @@
         closeSidebar();
         closeModal7Day();
         closeMentorHelpModal();
+        closeMemberPwaModal();
       }
     });
   }

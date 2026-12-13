@@ -1,0 +1,24 @@
+{
+  "name": "Asdos Admin — Area Pengajar",
+  "short_name": "Asdos Admin",
+  "description": "Panel pengajar mobile & desktop Asdos Digital Academy untuk mengelola member Lynk.id, modul, karya member, prompt, ulasan, dan cloud sync.",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF9F0",
+  "theme_color": "#FFF9F0",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "asdos-square.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

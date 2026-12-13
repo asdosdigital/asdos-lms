@@ -2,9 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Asdos Admin">
   <title>Admin LMS — Asdos Digital Academy</title>
+  <link rel="manifest" href="admin-manifest.json">
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
@@ -37,50 +41,459 @@
       background: var(--bg);
       color: var(--ink);
       font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: clip;
     }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; cursor: pointer; }
     .wrap { max-width: 1120px; margin: auto; padding: 0 20px; }
 
-    /* Admin Nav */
+    /* Admin Nav (Dashboard-Style Anti-Zoom Topbar) */
     .admin-nav {
       position: sticky;
       top: 0;
-      z-index: 100;
-      background: #ffffff;
+      z-index: 120;
+      background: rgba(255, 249, 240, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       border-bottom: 1.5px solid var(--line);
+      padding-top: env(safe-area-inset-top, 0px);
     }
     .admin-nav-in {
       height: 64px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
-    .admin-brand {
+    .top-nav-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 850;
-      font-size: 15px;
-      color: var(--brand-dark);
-      white-space: nowrap;
+      min-width: 0;
+      flex: 1 1 0%;
     }
-    .admin-brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+    .btn-hamburger {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(80, 55, 30, 0.08);
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn-hamburger:hover {
+      border-color: var(--brand);
+      background: #FAF6EE;
+    }
+    .btn-hamburger:active {
+      transform: scale(0.95);
+    }
+    .header-page-meta {
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    .header-page-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--brand-dark);
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-page-sub {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-nav-right {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .admin-sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid #C8E3CF;
+      background: #EEF8F1;
+      color: var(--go-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .admin-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--go);
       flex-shrink: 0;
     }
     .admin-badge-role {
       background: var(--sun);
       color: #7A4B00;
       border: 1px solid #E8CF6A;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 850;
       letter-spacing: .5px;
+      display: inline-block;
+    }
+    .top-avatar-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid #E8CF6A;
+      background: #FDE68A;
+      color: #422006;
+      font-size: 15px;
+      font-weight: 900;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 3px 10px rgba(180, 115, 30, 0.14);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .top-avatar-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(180, 115, 30, 0.22);
+    }
+    .top-avatar-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 245px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 14px 36px rgba(42, 36, 32, 0.16);
+      padding: 12px;
+      z-index: 2500;
+      display: none;
+    }
+    .top-avatar-menu.open {
+      display: block;
+    }
+    .tam-head {
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #EFE5D6;
+    }
+    .tam-head strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tam-head span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tam-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease;
+      text-decoration: none;
+    }
+    .tam-item:hover { background: #FAF5EC; }
+    .tam-item.danger { color: var(--danger-ink); }
+    .tam-item.danger:hover { background: var(--danger-bg); }
+
+    /* LEFT SIDEBAR NAVIGATION DRAWER (MIRROR DASHBOARD.HTML) */
+    .sb-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 36, 32, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 3000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .sb-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sb-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 294px;
+      max-width: 86vw;
+      background: #FFFDF9;
+      border-right: 1.5px solid var(--line);
+      box-shadow: 12px 0 36px rgba(42, 36, 32, 0.18);
+      z-index: 3010;
+      transform: translateX(-105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .sb-drawer.open {
+      transform: translateX(0);
+    }
+    .sb-head {
+      padding: 16px 16px 14px;
+      border-bottom: 1.5px solid #EFE5D6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #FFF9F0;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sb-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .sb-brand-texts strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--brand-dark);
+      line-height: 1.2;
+    }
+    .sb-brand-texts span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .sb-close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-close-btn:hover {
+      background: #FAF3E8;
+      color: var(--ink);
+    }
+    .sb-admin-box {
+      margin: 12px 14px 4px;
+      padding: 11px 12px;
+      background: #FAF4EA;
+      border: 1.2px solid #EADCCB;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sb-admin-ava {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #FDE68A;
+      border: 1.5px solid #E8CF6A;
+      color: #422006;
+      font-size: 14px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sb-admin-info { min-width: 0; flex: 1; }
+    .sb-admin-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sb-admin-info span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--go-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sb-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+    }
+    .sb-group-label {
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: #8C7B6B;
+      padding: 10px 10px 5px;
+    }
+    .sb-nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 750;
+      text-align: left;
+      text-decoration: none;
+      margin-bottom: 3px;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .sb-nav-item svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--muted);
+      stroke-width: 2.1;
+      fill: none;
+      flex-shrink: 0;
+    }
+    .sb-nav-item:hover { background: #F5EDE0; }
+    .sb-nav-item.active {
+      background: var(--brand);
+      color: #FFFFFF;
+      font-weight: 850;
+      box-shadow: 0 4px 12px rgba(31, 107, 122, 0.22);
+    }
+    .sb-nav-item.active svg { stroke: #FFFFFF; }
+    .sb-nav-badge {
+      margin-left: auto;
+      background: #FAF3E8;
+      border: 1px solid #E5D4BD;
+      color: var(--brand-dark);
+      font-size: 11px;
+      font-weight: 850;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+    .sb-nav-item.active .sb-nav-badge {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+    }
+    .sb-nav-item.quick-action {
+      background: #F4F9F5;
+      border: 1px solid #D5EBDD;
+      color: var(--go-dark);
+      margin-bottom: 6px;
+    }
+    .sb-nav-item.quick-action svg { stroke: var(--go-dark); }
+    .sb-nav-item.quick-action:hover { background: #E6F4EA; }
+    .sb-footer {
+      padding: 10px 12px 14px;
+      border-top: 1.5px solid #EFE5D6;
+      background: #FFF9F0;
+    }
+    .sb-nav-item.danger { color: var(--danger-ink); }
+    .sb-nav-item.danger svg { stroke: var(--danger-ink); }
+    .sb-nav-item.danger:hover { background: var(--danger-bg); }
+
+    /* Floating Bottom Navigation Dock (Mobile < 768px) */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      z-index: 1000;
+      background: rgba(22, 79, 91, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 243, 191, 0.3);
+      box-shadow: 0 14px 34px rgba(22, 79, 91, 0.34), 0 3px 10px rgba(0, 0, 0, 0.16);
+      border-radius: 999px;
+      padding: 5px 6px;
+      align-items: center;
+      justify-content: space-around;
+      gap: 4px;
+      box-sizing: border-box;
+    }
+    .mobile-bottom-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 6px 6px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: rgba(255, 249, 240, 0.86);
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .mobile-bottom-btn svg {
+      width: 19px;
+      height: 19px;
+      stroke: rgba(255, 249, 240, 0.86);
+      stroke-width: 2.2;
+      fill: none;
+    }
+    .mobile-bottom-btn.active {
+      background: var(--sun);
+      color: var(--brand-dark);
+      font-weight: 850;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+    }
+    .mobile-bottom-btn.active svg {
+      stroke: var(--brand-dark);
+      transform: translateY(-1px);
     }
 
     /* Tabs Bar */
@@ -160,7 +573,7 @@
       color: var(--ink);
       margin-bottom: 6px;
     }
-    input[type="text"], input[type="email"], input[type="password"], input[type="number"], textarea, select {
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="url"], input[type="search"], textarea, select {
       width: 100%;
       padding: 12px 14px;
       border: 1.5px solid var(--line);
@@ -317,15 +730,223 @@
       display: block;
     }
 
-    @media (max-width: 768px) {
-      .wrap { padding: 0 14px; }
-      .admin-nav-in { height: 58px; gap: 8px; }
-      .admin-brand { font-size: 13.5px; gap: 8px; }
-      .admin-brand img { width: 28px; height: 28px; }
-      .panel-box { padding: 18px 14px; }
-      .form-row { grid-template-columns: 1fr; }
-      .btn-save { width: 100%; justify-content: center; min-height: 44px; }
-      .placement-card-actions { width: 100%; justify-content: flex-start; }
+    /* Collapsible Panels & Sub-tabs & Pagination & Mobile Member Cards */
+    .admin-collapse-card {
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .admin-collapse-head {
+      width: 100%;
+      border: 0;
+      background: #FFFDF9;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .admin-collapse-head:hover { background: #FAF6EE; }
+    .admin-collapse-title {
+      font-size: 16.5px;
+      font-weight: 850;
+      color: var(--brand-dark);
+      margin: 0;
+      line-height: 1.25;
+    }
+    .admin-collapse-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 3px 0 0;
+    }
+    .admin-collapse-chevron {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .admin-collapse-card.is-collapsed .admin-collapse-chevron { transform: rotate(-90deg); }
+    .admin-collapse-body {
+      padding: 4px 20px 20px;
+      border-top: 1px solid #F1E7D8;
+    }
+    .admin-collapse-card.is-collapsed .admin-collapse-body { display: none; }
+
+    .wl-quick-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .wl-quick-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(80, 55, 30, 0.04);
+    }
+    .wl-quick-btn.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .whitelist-mobile-cards { display: none; }
+    .wl-mobile-card {
+      background: #FAF8F4;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .wl-mobile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .wl-mobile-email {
+      font-size: 14px;
+      font-weight: 850;
+      color: var(--ink);
+      word-break: break-word;
+      line-height: 1.3;
+    }
+    .wl-mobile-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
+      padding: 2px 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+    }
+    .wl-mobile-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .wl-mobile-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+    }
+    .wl-mobile-actions button {
+      flex: 1;
+      min-height: 40px;
+      justify-content: center;
+    }
+
+    .admin-pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--line);
+    }
+    .admin-page-info {
+      font-size: 12.5px;
+      font-weight: 750;
+      color: var(--muted);
+    }
+    .admin-page-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .admin-page-btn {
+      padding: 8px 14px;
+      min-height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .admin-page-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Accordion Categories in Course Builder */
+    .placement-cat-toggle-btn {
+      background: #FAF4EA;
+      border: 1px solid var(--line);
+      color: var(--brand-dark);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.15s ease;
+    }
+    .placement-cat-box.is-collapsed .placement-cat-toggle-btn svg {
+      transform: rotate(-90deg);
+    }
+
+    /* Info Sub-tabs */
+    .info-subtabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid var(--line);
+      scrollbar-width: none;
+    }
+    .info-subtabs::-webkit-scrollbar { display: none; }
+    .info-subtab-btn {
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .info-subtab-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .info-subpanel { display: none; }
+    .info-subpanel.active { display: block; }
+    .form-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     /* Placement Manager Styles */
@@ -754,6 +1375,248 @@
       padding-top: 8px;
       border-top: 1px dashed var(--line);
     }
+
+    .placement-cat-box.is-collapsed .placement-cat-cards { display: none; }
+    .placement-cat-box.is-collapsed .placement-cat-head {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    /* Intuitive Course Builder Controls (Search, Chips, Opsi A Card + Kebab Menu) */
+    .wl-quick-btn.is-active {
+      background: var(--sun);
+      border-color: #E8CF6A;
+      color: #7A4B00;
+    }
+    .mod-filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #FAF6EE;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .mod-chip-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mod-chip-btn {
+      padding: 7px 13px;
+      min-height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mod-chip-btn.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .mod-card-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .mod-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      min-height: 38px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 850;
+      border: 1.5px solid;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .mod-status-pill:active { transform: scale(0.96); }
+    .mod-status-pill.is-live {
+      background: #ECFDF5;
+      color: #065F46;
+      border-color: #A7F3D0;
+    }
+    .mod-status-pill.is-draft {
+      background: #F1F5F9;
+      color: #475569;
+      border-color: #CBD5E1;
+    }
+    .mod-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .mod-kebab-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .mod-kebab-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .mod-kebab-btn:hover { background: #FAF6EE; border-color: var(--brand); }
+    .mod-kebab-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 215px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(42, 36, 32, 0.18);
+      padding: 6px;
+      z-index: 420;
+    }
+    .mod-kebab-menu.open { display: block; }
+    .mod-kebab-menu.flip-left { left: 0; right: auto; }
+    #modKebabBackdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 36, 32, 0.32);
+      z-index: 3190;
+    }
+    .mod-kebab-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 9px 11px;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+    .mod-kebab-item:hover:not(:disabled) { background: #FAF5EC; }
+    .mod-kebab-item:disabled { opacity: 0.35; cursor: not-allowed; }
+    .mod-kebab-item.danger { color: var(--danger-ink); }
+    .mod-kebab-item.danger:hover:not(:disabled) { background: var(--danger-bg); }
+    .mod-kebab-sep {
+      height: 1px;
+      background: #F1E7D8;
+      margin: 4px 6px;
+    }
+    .mod-add-in-cat-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 11px 14px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1.5px dashed #A8C8CF;
+      background: #F5FAFB;
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .mod-add-in-cat-btn:hover {
+      background: #E9F4F6;
+      border-color: var(--brand);
+    }
+    .mod-move-cat-opt {
+      width: 100%;
+      border: 1.5px solid var(--line);
+      background: #FAF8F4;
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-height: 46px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brand-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .mod-move-cat-opt:hover { background: #E9F4F6; border-color: var(--brand); }
+
+    @media (max-width: 768px) {
+      .wrap { padding: 0 14px; }
+      .admin-nav-in { height: 60px; gap: 8px; }
+      .admin-tabs { display: none !important; }
+      .mobile-bottom-nav { display: flex !important; }
+      .tab-section { padding: 14px 0 calc(98px + env(safe-area-inset-bottom, 0px)); }
+      .panel-box { padding: 16px 14px; border-radius: 16px; margin-bottom: 16px; }
+      .form-row, .form-row-2col { grid-template-columns: 1fr !important; }
+      .btn-save { width: 100%; justify-content: center; min-height: 44px; }
+      .btn-subtle, .btn-outline, a.btn-outline { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+      .btn-del { min-height: 40px; padding: 8px 14px; display: inline-flex; align-items: center; justify-content: center; }
+      .btn-action-mini { min-height: 40px; padding: 8px 12px; font-size: 12.5px; }
+      .admin-cat-mini-btn { width: 38px; height: 38px; font-size: 13px; }
+      .admin-cat-pill { padding: 6px 8px 6px 12px; gap: 5px; }
+      .admin-modal-close { width: 40px; height: 40px; }
+      .admin-modal-box { padding: 18px 16px; border-radius: 18px; max-height: 92dvh; }
+      .placement-card-left { min-width: 0; width: 100%; }
+      .placement-card-actions { width: 100%; justify-content: flex-start; gap: 8px; }
+      .mod-card-controls { width: 100%; justify-content: flex-start; gap: 6px; }
+      .mod-card-controls .mod-kebab-wrap { margin-left: auto; }
+      .mod-status-pill, .mod-chip-btn { min-height: 40px; padding: 6px 10px; }
+      .mod-card-controls .btn-action-mini { padding: 8px 10px; }
+      .mod-kebab-btn { width: 40px; height: 40px; }
+      .mod-kebab-menu {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        top: auto;
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        min-width: 0;
+        border-radius: 18px;
+        padding: 8px;
+        z-index: 3200;
+        box-shadow: 0 18px 48px rgba(22, 40, 48, 0.34);
+      }
+      #modKebabBackdrop.open { display: block; }
+      .mod-filter-bar > input[type="search"] { width: 100% !important; min-width: 0 !important; flex: none !important; }
+      .mod-modal-footer { flex-direction: column-reverse !important; align-items: stretch !important; }
+      .mod-modal-footer button { width: 100%; justify-content: center; min-height: 44px; }
+      .whitelist-desktop-wrap { display: none; }
+      .whitelist-mobile-cards { display: grid; gap: 10px; margin-top: 12px; }
+      #adminHofList { grid-template-columns: 1fr !important; }
+      .admin-pg-grid { grid-template-columns: 1fr !important; }
+      .admin-pg-foot { flex-direction: column; align-items: stretch; gap: 10px; }
+      .admin-pg-foot > div { justify-content: flex-start; }
+      .admin-pg-foot button { min-height: 40px; }
+      .admin-rv-actions { flex-direction: column; align-items: stretch; }
+      .admin-rv-actions button { min-height: 40px; }
+      .admin-sync-pill .sync-text-desktop { display: none; }
+      .admin-sync-pill { padding: 7px 9px; min-height: 36px; }
+      .admin-filter-bar > * { width: 100% !important; min-width: 0 !important; flex: none !important; }
+      .thumb-upload-row { flex-direction: column !important; align-items: stretch !important; }
+    }
   </style>
 </head>
 <body>
@@ -795,27 +1658,174 @@
 
 <header class="admin-nav">
   <div class="wrap admin-nav-in">
-    <div class="admin-brand">
-      <img src="asdos-square.png" alt="Asdos Digital">
-      <span>asdos digital academy</span>
-      <span class="admin-badge-role">AREA PENGAJAR</span>
+    <div class="top-nav-left">
+      <button type="button" id="btnAdminSidebarToggle" class="btn-hamburger" onclick="toggleAdminSidebar()" aria-label="Buka menu navigasi admin" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="header-page-meta">
+        <div class="header-page-title" id="adminTopTitle">Member Lynk.id</div>
+        <div class="header-page-sub" id="adminTopSub">Area Pengajar Asdos Digital</div>
+      </div>
     </div>
-    <div style="display:flex;gap:12px;align-items:center;font-size:13px;font-weight:750">
-      <span id="currentAdminBadge" style="background:var(--peach);color:#7A3500;padding:5px 10px;border-radius:8px;font-size:12px;border:1px solid var(--peach-line);display:none"></span>
-      <button type="button" id="btnAdminLogout" onclick="doAdminLogout()" style="background:none;border:1px solid var(--line);padding:5px 10px;border-radius:8px;font-size:12px;color:var(--danger-ink);cursor:pointer;font-weight:750;display:none">Keluar</button>
-      <a href="builder.html" style="background:var(--brand);color:#ffffff;padding:7px 14px;border-radius:10px;display:flex;align-items:center;gap:6px;font-weight:850">
-        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-        <span>Visual Studio Builder</span>
-      </a>
-      <a href="dashboard.html" target="_blank" style="color:var(--brand);display:flex;align-items:center;gap:4px">
-        <span>Pratinjau Siswa</span> &rarr;
-      </a>
-      <a href="index.html" style="color:var(--muted);display:flex;align-items:center;gap:4px">
-        <span>Halaman Depan</span> &rarr;
-      </a>
+
+    <div class="top-nav-right">
+      <button type="button" id="adminTopSyncPill" class="admin-sync-pill" onclick="switchAdminTab('sec-database')" title="Kelola Cloud Sync & Backup">
+        <span class="admin-sync-dot"></span>
+        <span class="sync-text-desktop">Cloud Siap</span>
+      </button>
+
+      <button type="button" id="adminTopAvatarBtn" class="top-avatar-btn" onclick="toggleAdminAvatarMenu(event)" aria-label="Menu akun admin">
+        <span id="adminTopAvatarInit">A</span>
+      </button>
+
+      <div id="adminTopAvatarMenu" class="top-avatar-menu">
+        <div class="tam-head">
+          <strong id="tamAdminName">Pengajar Asdos</strong>
+          <span id="tamAdminEmail">Belum masuk</span>
+        </div>
+        <span id="currentAdminBadge" style="display:none"></span>
+        <button type="button" class="tam-item" onclick="closeAdminAvatarMenu(); openAdminPwaModal();">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>Pasang di HP (Shortcut)</span>
+        </button>
+        <a href="dashboard.html" target="_blank" class="tam-item" onclick="closeAdminAvatarMenu()">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Pratinjau Siswa</span>
+        </a>
+        <button type="button" id="btnAdminLogout" class="tam-item danger" onclick="closeAdminAvatarMenu(); doAdminLogout();" style="display:none">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>Keluar Akun Admin</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>
+
+<!-- LEFT SIDEBAR DRAWER (MIRROR DASHBOARD.HTML) -->
+<div id="adminSidebarBackdrop" class="sb-backdrop" onclick="closeAdminSidebar()"></div>
+<aside id="adminSidebarDrawer" class="sb-drawer" aria-label="Menu Navigasi Admin">
+  <div class="sb-head">
+    <div class="sb-brand">
+      <img src="asdos-square.png" alt="Asdos Digital">
+      <div class="sb-brand-texts">
+        <strong>Asdos Admin</strong>
+        <span>Panel Pengajar &amp; Kurikulum</span>
+      </div>
+    </div>
+    <button type="button" class="sb-close-btn" onclick="closeAdminSidebar()" aria-label="Tutup sidebar">
+      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="sb-admin-box">
+    <div class="sb-admin-ava" id="sbAdminAvatar">A</div>
+    <div class="sb-admin-info">
+      <strong id="sbAdminName">Area Pengajar</strong>
+      <span id="sbAdminEmail">Menunggu verifikasi...</span>
+    </div>
+  </div>
+
+  <div class="sb-scroll">
+    <div class="sb-group-label">Menu Utama</div>
+    <button type="button" class="sb-nav-item active" data-admin-tab="sec-whitelist" onclick="switchAdminTab('sec-whitelist'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>Whitelist Lynk.id</span>
+      <span class="sb-nav-badge" id="sbCountWhitelist">0</span>
+    </button>
+    <button type="button" class="sb-nav-item" data-admin-tab="sec-modules" onclick="switchAdminTab('sec-modules'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Course Builder</span>
+    </button>
+    <button type="button" class="sb-nav-item" data-admin-tab="sec-info" onclick="switchAdminTab('sec-info'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+      <span>Karya &amp; Mentor</span>
+    </button>
+    <button type="button" class="sb-nav-item" data-admin-tab="sec-prompts" onclick="switchAdminTab('sec-prompts'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21 8 13.8 2 9.4h7.6z"/></svg>
+      <span>Bank Prompt</span>
+    </button>
+    <button type="button" class="sb-nav-item" data-admin-tab="sec-reviews" onclick="switchAdminTab('sec-reviews'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Ulasan &amp; Saran</span>
+      <span class="sb-nav-badge" id="sbCountReviews">0</span>
+    </button>
+    <button type="button" class="sb-nav-item" data-admin-tab="sec-database" onclick="switchAdminTab('sec-database'); closeAdminSidebar();">
+      <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      <span>Cloud &amp; Backup</span>
+    </button>
+
+    <div class="sb-group-label" style="margin-top:6px">Pintasan Cepat</div>
+    <button type="button" class="sb-nav-item quick-action" onclick="quickActionAddMember()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>+ Tambah Member</span>
+    </button>
+    <button type="button" class="sb-nav-item quick-action" onclick="quickActionAddModule()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>+ Tambah Materi</span>
+    </button>
+    <button type="button" class="sb-nav-item quick-action" onclick="quickActionAddKarya()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>+ Tambah Karya TikTok</span>
+    </button>
+    <button type="button" class="sb-nav-item quick-action" onclick="quickActionAddPrompt()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>+ Tambah Prompt</span>
+    </button>
+    <button type="button" class="sb-nav-item" onclick="quickActionUploadCloud()">
+      <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+      <span>Upload ke Cloud Sekarang</span>
+    </button>
+
+    <div class="sb-group-label" style="margin-top:6px">Tautan Studio &amp; Web</div>
+    <a href="builder.html" class="sb-nav-item">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>Visual Studio Builder</span>
+    </a>
+    <a href="dashboard.html" target="_blank" class="sb-nav-item">
+      <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <span>Pratinjau Siswa</span>
+    </a>
+    <a href="index.html" class="sb-nav-item">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Halaman Depan</span>
+    </a>
+  </div>
+
+  <div class="sb-footer">
+    <button type="button" class="sb-nav-item" onclick="closeAdminSidebar(); openAdminPwaModal();">
+      <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+      <span>Pasang Shortcut di HP</span>
+    </button>
+    <button type="button" id="sbBtnAdminLogout" class="sb-nav-item danger" onclick="closeAdminSidebar(); doAdminLogout();">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span>Keluar Akun Admin</span>
+    </button>
+  </div>
+</aside>
+
+<!-- MOBILE FLOATING BOTTOM DOCK (< 768px) -->
+<nav id="adminMobileBottomNav" class="mobile-bottom-nav" aria-label="Navigasi cepat admin mobile">
+  <button type="button" class="mobile-bottom-btn active" data-admin-tab="sec-whitelist" onclick="switchAdminTab('sec-whitelist')">
+    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Member</span>
+  </button>
+  <button type="button" class="mobile-bottom-btn" data-admin-tab="sec-modules" onclick="switchAdminTab('sec-modules')">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Materi</span>
+  </button>
+  <button type="button" class="mobile-bottom-btn" data-admin-tab="sec-prompts" onclick="switchAdminTab('sec-prompts')">
+    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21 8 13.8 2 9.4h7.6z"/></svg>
+    <span>Prompt</span>
+  </button>
+  <button type="button" class="mobile-bottom-btn" data-admin-tab="sec-info" onclick="switchAdminTab('sec-info')">
+    <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    <span>Karya</span>
+  </button>
+  <button type="button" class="mobile-bottom-btn" id="mobileDockMenuBtn" onclick="openAdminSidebar()">
+    <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <span>Menu</span>
+  </button>
+</nav>
 
 <div class="wrap">
   <nav class="admin-tabs">
@@ -843,83 +1853,121 @@
   <!-- TAB 1: WHITELIST LYNK.ID                                            -->
   <!-- =================================================================== -->
   <section id="sec-whitelist" class="tab-section active">
-    <div class="panel-box">
-      <h3>Tempel Email Pembeli Lynk.id</h3>
-      <p class="pdesc">Salin daftar email dari transaksi atau rekap penjualan Lynk.id Anda, lalu tempel di kotak ini. Sistem otomatis mendeteksi email valid dan mengaktifkan akses Day 2–7 untuk mereka.</p>
-
-      <div class="form-group">
-        <label for="inputBatchEmails">Daftar Email (Bisa banyak sekaligus):</label>
-        <textarea id="inputBatchEmails" rows="4" placeholder="Contoh:&#10;rina.animasi@gmail.com&#10;budi.santoso@yahoo.com, fitriani@gmail.com"></textarea>
-      </div>
-
-      <div class="form-row">
-        <div>
-          <label for="inputBatchNote">Catatan Pembelian:</label>
-          <input type="text" id="inputBatchNote" value="Pembeli Lynk.id Batch 1">
-        </div>
-      </div>
-
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn-save" onclick="handleBatchSubmit()">
-          Tambahkan ke Whitelist
-        </button>
-        <button type="button" class="btn-subtle" onclick="downloadWhitelistCsv()">
-          Unduh Rekap CSV
-        </button>
-      </div>
+    <div class="wl-quick-bar">
+      <button type="button" class="wl-quick-btn primary" onclick="toggleAdminCollapse('panelBatchWhitelist', true, 'inputBatchEmails')">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Tambah Email Lynk.id</span>
+      </button>
+      <button type="button" class="wl-quick-btn" onclick="toggleAdminCollapse('panelActivationConfig', true, 'adminActivationCodeInput')">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Kode Akses Mandiri</span>
+      </button>
+      <button type="button" class="wl-quick-btn" onclick="downloadWhitelistCsv()">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Unduh CSV</span>
+      </button>
     </div>
 
-    <div class="panel-box" style="border-left: 4px solid var(--brand)">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+    <div id="panelBatchWhitelist" class="admin-collapse-card is-collapsed">
+      <button type="button" class="admin-collapse-head" onclick="toggleAdminCollapse('panelBatchWhitelist')">
         <div>
-          <h3 style="margin:0">Aktivasi Mandiri Siswa (Kode Akses Khusus)</h3>
-          <p class="pdesc" style="margin:4px 0 0">Opsi ini memungkinkan siswa yang membeli di luar Lynk.id (misal transfer langsung) mendaftar sendiri dari halaman login dengan memasukkan Email dan Kode Akses yang Anda tetapkan.</p>
+          <h3 class="admin-collapse-title">Tempel Email Pembeli Lynk.id</h3>
+          <p class="admin-collapse-sub">Tempel 1 atau banyak email sekaligus untuk mengaktifkan akses Day 2–7.</p>
         </div>
-        <span id="actStatusBadge" style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:rgba(46,125,50,0.12);color:#2E7D32">
-          Status: Aktif
+        <span class="admin-collapse-chevron">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"/></svg>
         </span>
-      </div>
-
-      <div class="form-row" style="margin-top:14px">
-        <div>
-          <label for="adminActivationCodeInput">Kode Akses Member:</label>
-          <input type="text" id="adminActivationCodeInput" placeholder="misal: MEMBER2026" style="font-weight:800;letter-spacing:1px;text-transform:uppercase">
-          <small style="color:var(--muted);font-size:11.5px;display:block;margin-top:4px">
-            Bagikan kode ini kepada pembeli yang belum terdata emailnya agar mereka bisa aktivasi mandiri di tab &quot;Aktivasi Member Baru&quot;.
-          </small>
+      </button>
+      <div class="admin-collapse-body">
+        <div class="form-group" style="margin-top:10px">
+          <label for="inputBatchEmails">Daftar Email (Bisa banyak sekaligus):</label>
+          <textarea id="inputBatchEmails" rows="4" placeholder="Contoh:&#10;rina.animasi@gmail.com&#10;budi.santoso@yahoo.com, fitriani@gmail.com"></textarea>
         </div>
-        <div>
-          <label for="adminActivationNoteInput">Label Catatan di Whitelist:</label>
-          <input type="text" id="adminActivationNoteInput" placeholder="Aktivasi Mandiri Member">
-          <small style="color:var(--muted);font-size:11.5px;display:block;margin-top:4px">
-            Catatan ini akan otomatis tersemat di tabel whitelist saat siswa mengaktifkan akunnya.
-          </small>
+
+        <div class="form-row">
+          <div>
+            <label for="inputBatchNote">Catatan Pembelian:</label>
+            <input type="text" id="inputBatchNote" value="Pembeli Lynk.id Batch 1">
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn-save" onclick="handleBatchSubmit()">
+            Tambahkan ke Whitelist
+          </button>
+          <button type="button" class="btn-subtle" onclick="downloadWhitelistCsv()">
+            Unduh Rekap CSV
+          </button>
         </div>
       </div>
+    </div>
 
-      <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
-        <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)">
-          <input type="checkbox" id="adminActivationEnabledCheck" style="width:16px;height:16px;accent-color:var(--brand);cursor:pointer">
-          Aktifkan Fitur Pendaftaran Mandiri via Kode Akses
-        </label>
-      </div>
+    <div id="panelActivationConfig" class="admin-collapse-card is-collapsed" style="border-left: 4px solid var(--brand)">
+      <button type="button" class="admin-collapse-head" onclick="toggleAdminCollapse('panelActivationConfig')">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;flex:1">
+          <div>
+            <h3 class="admin-collapse-title">Aktivasi Mandiri Siswa (Kode Akses Khusus)</h3>
+            <p class="admin-collapse-sub">Aktifkan akses transfer langsung atau atur kode akses member baru.</p>
+          </div>
+          <span id="actStatusBadge" style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:700;background:rgba(46,125,50,0.12);color:#2E7D32">
+            Status: Aktif
+          </span>
+        </div>
+        <span class="admin-collapse-chevron">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="admin-collapse-body">
+        <div class="form-row" style="margin-top:12px">
+          <div>
+            <label for="adminActivationCodeInput">Kode Akses Member:</label>
+            <input type="text" id="adminActivationCodeInput" placeholder="misal: MEMBER2026" style="font-weight:800;letter-spacing:1px;text-transform:uppercase">
+            <small style="color:var(--muted);font-size:11.5px;display:block;margin-top:4px">
+              Bagikan kode ini kepada pembeli yang belum terdata emailnya agar mereka bisa aktivasi mandiri di tab &quot;Aktivasi Member Baru&quot;.
+            </small>
+          </div>
+          <div>
+            <label for="adminActivationNoteInput">Label Catatan di Whitelist:</label>
+            <input type="text" id="adminActivationNoteInput" placeholder="Aktivasi Mandiri Member">
+            <small style="color:var(--muted);font-size:11.5px;display:block;margin-top:4px">
+              Catatan ini akan otomatis tersemat di tabel whitelist saat siswa mengaktifkan akunnya.
+            </small>
+          </div>
+        </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button type="button" class="btn-save" onclick="saveAdminActivationCode()">
-          Simpan Pengaturan Kode Akses
-        </button>
-        <button type="button" class="btn-subtle" onclick="copyActivationShareText()">
-          Salin Format Pesan ke Siswa
-        </button>
+        <div style="display:flex;align-items:center;gap:10px;margin:14px 0">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:700;color:var(--ink)">
+            <input type="checkbox" id="adminActivationEnabledCheck" style="width:18px;height:18px;accent-color:var(--brand);cursor:pointer">
+            Aktifkan Fitur Pendaftaran Mandiri via Kode Akses
+          </label>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button type="button" class="btn-save" onclick="saveAdminActivationCode()">
+            Simpan Pengaturan Kode Akses
+          </button>
+          <button type="button" class="btn-subtle" onclick="copyActivationShareText()">
+            Salin Format Pesan ke Siswa
+          </button>
+        </div>
       </div>
     </div>
 
     <div class="panel-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
         <h3 style="margin:0">Daftar Siswa Terverifikasi</h3>
-        <input type="text" id="filterEmailInput" oninput="applyFilterEmail()" placeholder="Cari email siswa..." style="max-width:240px;padding:8px 12px;font-size:12px">
+        <span id="wlSummaryPill" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#E9F4F6;border:1px solid #BCDCE2;padding:4px 10px;border-radius:999px">0 Member</span>
       </div>
-      <div class="table-responsive">
+      <div class="admin-filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:10px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
+        <input type="search" id="filterEmailInput" oninput="applyFilterEmail()" placeholder="Cari email, nama, atau catatan..." style="flex:1;min-width:200px;padding:9px 12px;font-size:13px;background:#FFFFFF">
+        <select id="filterWhitelistStatus" onchange="applyFilterEmail()" style="width:auto;min-width:170px;padding:9px 12px;font-size:13px;background:#FFFFFF">
+          <option value="all">Semua Member</option>
+          <option value="named">Sudah Atur Nama</option>
+          <option value="unnamed">Belum Atur Nama</option>
+        </select>
+      </div>
+
+      <div class="table-responsive whitelist-desktop-wrap">
         <table>
           <thead>
             <tr>
@@ -934,287 +1982,245 @@
           <tbody id="whitelistTableRows"></tbody>
         </table>
       </div>
+
+      <div id="whitelistMobileCards" class="whitelist-mobile-cards"></div>
+
+      <div id="whitelistPaginationBar" class="admin-pagination-bar"></div>
     </div>
   </section>
 
   <!-- =================================================================== -->
-  <!-- TAB 2: COURSE BUILDER                                               -->
+  <!-- TAB 2: COURSE BUILDER (INTUITIVE MODULE & CATEGORY MANAGER)         -->
   <!-- =================================================================== -->
   <section id="sec-modules" class="tab-section">
-    <div class="panel-box" style="background:linear-gradient(135deg, #FFF9F0 0%, #FFEBD6 100%);border:2px solid var(--peach-line);margin-bottom:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
-        <div>
-          <span style="font-size:11px;font-weight:850;background:var(--brand);color:#fff;padding:3px 10px;border-radius:99px;letter-spacing:.5px">STUDIO VISUAL INTERAKTIF</span>
-          <h2 style="margin:8px 0 4px;font-size:20px;font-weight:850;color:var(--brand-dark)">Visual Course Studio Builder (Live Smartphone Simulator)</h2>
-          <p style="margin:0;font-size:13.5px;color:var(--muted);max-width:620px">
-            Buat atau modifikasi modul dan kartu materi pembelajaran baru secara intuitif (drag & drop kartu dan blok) dengan simulator smartphone real-time di sisi layar. Ekspor langsung jadi file HTML mandiri (.html) atau simpan ke database kurikulum.
-          </p>
-        </div>
-        <a href="builder.html" class="btn-save" style="font-size:14px;padding:12px 20px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:var(--brand);box-shadow:0 4px 14px rgba(31,107,122,0.25)">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Buka Visual Studio Builder &rarr;</span>
-        </a>
-      </div>
+    <div class="wl-quick-bar">
+      <button type="button" class="wl-quick-btn primary" onclick="openAddModuleModal()">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Tambah Materi</span>
+      </button>
+      <button type="button" class="wl-quick-btn" onclick="openCreateCategoryModal()">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>+ Kategori Baru</span>
+      </button>
+      <button type="button" class="wl-quick-btn" id="btnToggleModuleReorder" onclick="toggleModuleReorderMode()">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><line x1="3" y1="9" x2="15" y2="9"/><line x1="3" y1="15" x2="15" y2="15"/><polyline points="18 7 21 4 21 20"/><polyline points="18 17 21 20"/></svg>
+        <span>Atur Urutan</span>
+      </button>
+      <button type="button" class="wl-quick-btn" onclick="syncDefaultModulesAdmin()" title="Sinkronkan modul kurikulum bawaan terbaru">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span>Sinkron Bawaan</span>
+      </button>
     </div>
 
     <div class="panel-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:10px">
         <div>
-          <h3 style="margin:0">Tata Letak &amp; Urutan Modul di Dashboard</h3>
-          <p class="pdesc" style="margin:4px 0 0">Atur posisi urutan kategori dan modul yang tampil di dashboard siswa. Modul bisa digeser naik/turun, dipindahkan antarkategori, atau diedit via Studio Builder.</p>
+          <h3 style="margin:0">Kurikulum &amp; Daftar Materi Siswa</h3>
+          <p class="pdesc" style="margin:4px 0 0">Tap badge <strong>Tampil/Draft</strong> untuk sembunyikan cepat, atau klik <strong>Edit Info</strong> / <strong>Studio &rarr;</strong> untuk kelola materi.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn-action-mini" onclick="syncDefaultModulesAdmin()" style="background:#fff;border-color:var(--line);padding:8px 14px;font-size:13px" title="Sinkronkan modul bawaan kurikulum terbaru (termasuk Tutorial Character Sheet)">
-            Sinkronkan Modul Bawaan
-          </button>
-          <button type="button" class="btn-action-mini" onclick="openCreateCategoryPrompt()" style="background:var(--brand);color:#fff;border-color:var(--brand-dark);padding:8px 14px;font-size:13px">
-            + Tambah Kategori Baru
-          </button>
+        <span id="modSummaryPill" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#E9F4F6;border:1px solid #BCDCE2;padding:4px 10px;border-radius:999px">0 Materi</span>
+      </div>
+
+      <div class="mod-filter-bar">
+        <input type="search" id="adminModuleSearch" placeholder="Cari judul, deskripsi, atau badge materi..." oninput="renderPlacementManager()" style="flex:1;min-width:200px;padding:9px 12px;font-size:13px;background:#FFFFFF">
+        <div class="mod-chip-group" role="group" aria-label="Filter status materi">
+          <button type="button" class="mod-chip-btn active" data-mod-status="all" onclick="setModuleStatusFilter('all')">Semua</button>
+          <button type="button" class="mod-chip-btn" data-mod-status="visible" onclick="setModuleStatusFilter('visible')">Tampil</button>
+          <button type="button" class="mod-chip-btn" data-mod-status="hidden" onclick="setModuleStatusFilter('hidden')">Draft</button>
+        </div>
+        <div class="mod-chip-group">
+          <button type="button" class="btn-action-mini" onclick="toggleAllModuleCategories(true)">Buka Semua</button>
+          <button type="button" class="btn-action-mini" onclick="toggleAllModuleCategories(false)">Tutup Semua</button>
         </div>
       </div>
 
       <div id="catalogPlacementManager"></div>
     </div>
-
-    <div class="panel-box">
-      <h3>Tambah Kartu Materi Baru ke Galeri</h3>
-      <p class="pdesc">Tambahkan video tutorial atau panduan baru ke dashboard siswa tanpa perlu mengedit file HTML.</p>
-
-      <form onsubmit="event.preventDefault(); handleAddCardSubmit();">
-        <div class="form-row">
-          <div>
-            <label for="selCategory">Pilih Kategori Galeri:</label>
-            <select id="selCategory"></select>
-          </div>
-          <div>
-            <label for="inCardBadge">Label Badge:</label>
-            <input type="text" id="inCardBadge" placeholder="misal: Video Tutorial, Tips Praktik">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="inCardTitle">Judul Materi:</label>
-          <input type="text" id="inCardTitle" placeholder="misal: Cara Edit Transisi Halus di Canva" required>
-        </div>
-
-        <div class="form-group">
-          <label for="inCardDesc">Deskripsi Ringkas:</label>
-          <input type="text" id="inCardDesc" placeholder="misal: Panduan menyambung 3 klip video Flow agar terasa natural." required>
-        </div>
-
-        <div class="form-group">
-          <label for="inCardThumbnail">Gambar Thumbnail:</label>
-          <div style="display:flex;gap:12px;align-items:flex-start">
-            <img id="inCardThumbPreview" src="banner-2.jpg" alt="Pratinjau" style="width:76px;height:50px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line);background:#E8DCCB;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
-            <div style="flex:1">
-              <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap">
-                <input type="file" id="inCardFileInput" accept="image/*" style="display:none" onchange="handleThumbnailUpload(event, 'inCardThumbnail', 'inCardThumbPreview')">
-                <button type="button" class="btn-action-mini" onclick="document.getElementById('inCardFileInput').click()" style="padding:6px 14px;background:var(--brand);color:#fff;border-color:var(--brand-dark);font-size:12.5px;font-weight:800;cursor:pointer">
-                  Pilih Foto / Upload
-                </button>
-                <button type="button" class="btn-action-mini" onclick="resetThumbnailDefault('inCardThumbnail', 'inCardThumbPreview')" style="padding:6px 12px;font-size:12.5px;cursor:pointer">
-                  Gunakan Default
-                </button>
-              </div>
-              <input type="text" id="inCardThumbnail" value="banner-2.jpg" placeholder="banner-2.jpg atau URL gambar" oninput="document.getElementById('inCardThumbPreview').src=this.value" style="font-size:12.5px;padding:7px 10px;width:100%">
-              <span style="font-size:11px;color:var(--muted);margin-top:3px;display:block">Bisa langsung unggah foto dari komputer/HP (JPG, PNG, WebP) atau ketik nama file / URL.</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="inCardVideo">Link Video Tutorial YouTube (Opsional):</label>
-          <input type="text" id="inCardVideo" placeholder="https://www.youtube.com/watch?v=... atau embed">
-        </div>
-
-        <div class="form-group" style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px">
-          <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:750;cursor:pointer;margin:0">
-            <input type="checkbox" id="inCardIsHidden" style="width:17px;height:17px;accent-color:var(--brand);cursor:pointer">
-            <div>
-              <span style="color:var(--brand-dark)">Simpan sebagai Draft / Tersembunyi</span>
-              <div style="font-size:12px;color:var(--muted);font-weight:normal;margin-top:2px">Modul baru tidak akan langsung tampil di dashboard siswa sampai Anda mengaktifkannya.</div>
-            </div>
-          </label>
-        </div>
-
-        <button type="submit" class="btn-save">
-          Simpan Kartu Materi Baru
-        </button>
-      </form>
-    </div>
   </section>
 
   <!-- =================================================================== -->
-  <!-- TAB 3: INFORMASI & TOOLS ASDOS                                      -->
+  <!-- TAB 3: INFORMASI & TOOLS ASDOS (SUB-TABS)                           -->
   <!-- =================================================================== -->
   <section id="sec-info" class="tab-section">
-    <!-- KELOLA KARYA MEMBER (EMBED TIKTOK) -->
-    <div class="panel-box" style="border:2px solid #BCDCE2">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-        <div>
-          <h3 style="margin:0 0 4px">Kelola Karya Member (Embed Video TikTok)</h3>
-          <p class="pdesc" style="margin:0">Tempel tautan TikTok dari grup WA (link pendek <code>vt.tiktok.com</code> maupun link penuh), klik <strong>Ambil Otomatis</strong>, lalu tambahkan ke tab <strong>Karya Member</strong> di dashboard siswa.</p>
-        </div>
-        <span id="adminHofCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#E9F4F6;border:1px solid #BCDCE2;padding:5px 12px;border-radius:999px">0 Karya</span>
-      </div>
-
-      <form onsubmit="event.preventDefault(); handleAddHallOfFame();" style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-          <input type="url" id="inHofUrl" placeholder="Tempel link TikTok member (contoh: https://vt.tiktok.com/ZSY...)" style="flex:1;min-width:220px;background:#FFFFFF" required>
-          <button type="button" class="btn-outline" id="btnResolveTikTok" onclick="resolveTikTokInput()" style="white-space:nowrap;font-weight:800">
-            Ambil Otomatis
-          </button>
-        </div>
-        <div id="hofResolveStatus" style="display:none;font-size:12.5px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line)"></div>
-
-        <input type="hidden" id="inHofVideoId">
-        <input type="hidden" id="inHofCanonicalUrl">
-        <input type="hidden" id="inHofThumbUrl">
-
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px">
-          <div>
-            <label for="inHofMember" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Nama Member / Kreator:</label>
-            <input type="text" id="inHofMember" placeholder="misal: Kak Kris / @krisanimasi" style="background:#FFFFFF" required>
-          </div>
-          <div>
-            <label for="inHofHandle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Username TikTok (opsional):</label>
-            <input type="text" id="inHofHandle" placeholder="misal: @krisanimasi" style="background:#FFFFFF">
-          </div>
-          <div>
-            <label for="inHofCategory" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Kategori Karya:</label>
-            <select id="inHofCategory" style="background:#FFFFFF">
-              <option value="Cerita">Cerita &amp; Dongeng</option>
-              <option value="Affiliate / UMKM">Affiliate / UMKM</option>
-              <option value="Fakta Unik">Fakta Unik</option>
-              <option value="Edukasi">Edukasi</option>
-              <option value="Object Talk">Object Talk</option>
-              <option value="Podcast">Podcast</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
-          <div style="flex:1;min-width:220px">
-            <label for="inHofTitle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Judul / Caption Singkat Karya:</label>
-            <input type="text" id="inHofTitle" placeholder="misal: Animasi Kucing Penjual Bakso 3D" style="background:#FFFFFF" required>
-          </div>
-          <button type="submit" class="btn-save" id="btnAddHofSubmit" style="white-space:nowrap">
-            + Tambahkan ke Karya Member
-          </button>
-        </div>
-      </form>
-
-      <div id="adminHofList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+    <div class="info-subtabs" role="tablist" aria-label="Kategori informasi dan karya">
+      <button type="button" class="info-subtab-btn active" data-info-subtab="subtab-karya" onclick="switchInfoSubTab('subtab-karya')">Karya TikTok</button>
+      <button type="button" class="info-subtab-btn" data-info-subtab="subtab-mentor" onclick="switchInfoSubTab('subtab-mentor')">Mentor &amp; Pengumuman</button>
+      <button type="button" class="info-subtab-btn" data-info-subtab="subtab-tools" onclick="switchInfoSubTab('subtab-tools')">Link &amp; Tools</button>
     </div>
 
-    <div class="panel-box">
-      <h3>Kelola Informasi Pengajar &amp; Kontak WhatsApp Mentor</h3>
-      <p class="pdesc">Teks pengumuman dan 2 tombol kontak WhatsApp pengajar yang muncul di menu <strong>Bantuan &amp; Kontak Mentor</strong> (Sidebar siswa).</p>
-
-      <div style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px">
-        <h4 style="margin:0 0 12px;font-size:14.5px;color:var(--brand-dark);font-weight:800">Pengumuman Informasi Berjalan</h4>
-        <div class="form-group" style="margin-bottom:10px">
-          <label for="editAnnounce1" style="font-size:12.5px;font-weight:700">Pengumuman 1:</label>
-          <input type="text" id="editAnnounce1" placeholder="misal: Untuk membeli 1000 Flow Credit/Bulan silahkan hubungi Admin Haniyo">
+    <!-- SUB-TAB 1: KELOLA KARYA MEMBER (EMBED TIKTOK) -->
+    <div id="subtab-karya" class="info-subpanel active">
+      <div class="panel-box" style="border:2px solid #BCDCE2">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <h3 style="margin:0 0 4px">Kelola Karya Member (Embed Video TikTok)</h3>
+            <p class="pdesc" style="margin:0">Tempel tautan TikTok dari grup WA (link pendek <code>vt.tiktok.com</code> maupun link penuh), klik <strong>Ambil Otomatis</strong>, lalu tambahkan ke tab <strong>Karya Member</strong> di dashboard siswa.</p>
+          </div>
+          <span id="adminHofCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#E9F4F6;border:1px solid #BCDCE2;padding:5px 12px;border-radius:999px">0 Karya</span>
         </div>
-        <div class="form-group" style="margin-bottom:0">
-          <label for="editAnnounce2" style="font-size:12.5px;font-weight:700">Pengumuman 2:</label>
-          <input type="text" id="editAnnounce2" placeholder="misal: Untuk Program Affiliate Akademi Animasi Asdos silahkan hubungi Admin Haniyo">
-        </div>
-      </div>
 
-      <!-- Konfigurasi 2 WhatsApp Mentor -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:16px;margin-bottom:18px">
-        <!-- Mentor 1 Box -->
-        <div style="background:#FFFFFF;border:1.5px solid #25D36640;border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(37,211,102,0.06)">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef6f0">
-            <div style="width:32px;height:32px;border-radius:10px;background:#e8f8ee;color:#25D366;display:grid;place-items:center;flex-shrink:0">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.42zM12.04 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.72.98.99-3.63-.24-.38a9.92 9.92 0 01-1.52-5.25c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.03 2.91a9.88 9.88 0 012.91 7.03c0 5.49-4.46 9.94-9.96 9.94zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.23-.65.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.68-1.64-.93-2.25-.24-.59-.49-.51-.68-.52-.18-.01-.38-.01-.58-.01s-.53.08-.8.38c-.28.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.13-.28-.2-.58-.35z"/></svg>
+        <form onsubmit="event.preventDefault(); handleAddHallOfFame();" style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+            <input type="url" id="inHofUrl" placeholder="Tempel link TikTok member (contoh: https://vt.tiktok.com/ZSY...)" style="flex:1;min-width:200px;background:#FFFFFF" required>
+            <button type="button" class="btn-outline" id="btnResolveTikTok" onclick="resolveTikTokInput()" style="white-space:nowrap;font-weight:800">
+              Ambil Otomatis
+            </button>
+          </div>
+          <div id="hofResolveStatus" style="display:none;font-size:12.5px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line)"></div>
+
+          <input type="hidden" id="inHofVideoId">
+          <input type="hidden" id="inHofCanonicalUrl">
+          <input type="hidden" id="inHofThumbUrl">
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px">
+            <div>
+              <label for="inHofMember" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Nama Member / Kreator:</label>
+              <input type="text" id="inHofMember" placeholder="misal: Kak Kris / @krisanimasi" style="background:#FFFFFF" required>
             </div>
             <div>
-              <strong style="font-size:14px;color:var(--brand-dark);display:block">WhatsApp Mentor 1</strong>
-              <small style="color:var(--muted);font-size:11.5px">Pengaturan kontak mentor pertama</small>
-            </div>
-          </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM1Role" style="font-size:12px;font-weight:700">Label Tombol / Peran:</label>
-            <input type="text" id="editM1Role" placeholder="misal: WhatsApp Mentor 1 (Flow Credit &amp; Materi)">
-          </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM1Name" style="font-size:12px;font-weight:700">Nama Mentor:</label>
-            <input type="text" id="editM1Name" placeholder="misal: Admin Haniyo">
-          </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM1Phone" style="font-size:12px;font-weight:700">Nomor WhatsApp (Contoh: 081289795589):</label>
-            <input type="text" id="editM1Phone" placeholder="081289795589">
-          </div>
-          <div class="form-group" style="margin-bottom:0">
-            <label for="editM1Msg" style="font-size:12px;font-weight:700">Template Pesan WhatsApp Otomatis:</label>
-            <input type="text" id="editM1Msg" placeholder="Halo Admin Haniyo, saya peserta Akademi Animasi Asdos...">
-          </div>
-        </div>
-
-        <!-- Mentor 2 Box -->
-        <div style="background:#FFFFFF;border:1.5px solid #25D36640;border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(37,211,102,0.06)">
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef6f0">
-            <div style="width:32px;height:32px;border-radius:10px;background:#e8f8ee;color:#25D366;display:grid;place-items:center;flex-shrink:0">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.42zM12.04 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.72.98.99-3.63-.24-.38a9.92 9.92 0 01-1.52-5.25c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.03 2.91a9.88 9.88 0 012.91 7.03c0 5.49-4.46 9.94-9.96 9.94zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.23-.65.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.68-1.64-.93-2.25-.24-.59-.49-.51-.68-.52-.18-.01-.38-.01-.58-.01s-.53.08-.8.38c-.28.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.13-.28-.2-.58-.35z"/></svg>
+              <label for="inHofHandle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Username TikTok (opsional):</label>
+              <input type="text" id="inHofHandle" placeholder="misal: @krisanimasi" style="background:#FFFFFF">
             </div>
             <div>
-              <strong style="font-size:14px;color:var(--brand-dark);display:block">WhatsApp Mentor 2</strong>
-              <small style="color:var(--muted);font-size:11.5px">Pengaturan kontak mentor kedua</small>
+              <label for="inHofCategory" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Kategori Karya:</label>
+              <select id="inHofCategory" style="background:#FFFFFF">
+                <option value="Cerita">Cerita &amp; Dongeng</option>
+                <option value="Affiliate / UMKM">Affiliate / UMKM</option>
+                <option value="Fakta Unik">Fakta Unik</option>
+                <option value="Edukasi">Edukasi</option>
+                <option value="Object Talk">Object Talk</option>
+                <option value="Podcast">Podcast</option>
+              </select>
             </div>
           </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM2Role" style="font-size:12px;font-weight:700">Label Tombol / Peran:</label>
-            <input type="text" id="editM2Role" placeholder="misal: WhatsApp Mentor 2 (Program Affiliate &amp; Komunitas)">
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+            <div style="flex:1;min-width:200px">
+              <label for="inHofTitle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Judul / Caption Singkat Karya:</label>
+              <input type="text" id="inHofTitle" placeholder="misal: Animasi Kucing Penjual Bakso 3D" style="background:#FFFFFF" required>
+            </div>
+            <button type="submit" class="btn-save" id="btnAddHofSubmit" style="white-space:nowrap">
+              + Tambahkan ke Karya Member
+            </button>
           </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM2Name" style="font-size:12px;font-weight:700">Nama Mentor:</label>
-            <input type="text" id="editM2Name" placeholder="misal: Admin Hamisesa">
-          </div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label for="editM2Phone" style="font-size:12px;font-weight:700">Nomor WhatsApp (Contoh: 081289795589):</label>
-            <input type="text" id="editM2Phone" placeholder="081289795589">
+        </form>
+
+        <div id="adminHofList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+      </div>
+    </div>
+
+    <!-- SUB-TAB 2: MENTOR & PENGUMUMAN -->
+    <div id="subtab-mentor" class="info-subpanel">
+      <div class="panel-box">
+        <h3>Kelola Informasi Pengajar &amp; Kontak WhatsApp Mentor</h3>
+        <p class="pdesc">Teks pengumuman dan 2 tombol kontak WhatsApp pengajar yang muncul di menu <strong>Bantuan &amp; Kontak Mentor</strong> (Sidebar siswa).</p>
+
+        <div style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px">
+          <h4 style="margin:0 0 12px;font-size:14.5px;color:var(--brand-dark);font-weight:800">Pengumuman Informasi Berjalan</h4>
+          <div class="form-group" style="margin-bottom:10px">
+            <label for="editAnnounce1" style="font-size:12.5px;font-weight:700">Pengumuman 1:</label>
+            <input type="text" id="editAnnounce1" placeholder="misal: Untuk membeli 1000 Flow Credit/Bulan silahkan hubungi Admin Haniyo">
           </div>
           <div class="form-group" style="margin-bottom:0">
-            <label for="editM2Msg" style="font-size:12px;font-weight:700">Template Pesan WhatsApp Otomatis:</label>
-            <input type="text" id="editM2Msg" placeholder="Halo Admin Hamisesa, saya peserta Akademi Animasi Asdos...">
+            <label for="editAnnounce2" style="font-size:12.5px;font-weight:700">Pengumuman 2:</label>
+            <input type="text" id="editAnnounce2" placeholder="misal: Untuk Program Affiliate Akademi Animasi Asdos silahkan hubungi Admin Haniyo">
           </div>
         </div>
-      </div>
 
-      <button type="button" class="btn-save" onclick="saveInfoEdits()">
-        Simpan Informasi &amp; Kontak Mentor
-      </button>
-    </div>
+        <!-- Konfigurasi 2 WhatsApp Mentor -->
+        <div class="form-row-2col" style="gap:16px;margin-bottom:18px">
+          <!-- Mentor 1 Box -->
+          <div style="background:#FFFFFF;border:1.5px solid #25D36640;border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(37,211,102,0.06)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef6f0">
+              <div style="width:32px;height:32px;border-radius:10px;background:#e8f8ee;color:#25D366;display:grid;place-items:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.42zM12.04 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.72.98.99-3.63-.24-.38a9.92 9.92 0 01-1.52-5.25c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.03 2.91a9.88 9.88 0 012.91 7.03c0 5.49-4.46 9.94-9.96 9.94zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.23-.65.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.68-1.64-.93-2.25-.24-.59-.49-.51-.68-.52-.18-.01-.38-.01-.58-.01s-.53.08-.8.38c-.28.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.13-.28-.2-.58-.35z"/></svg>
+              </div>
+              <div>
+                <strong style="font-size:14px;color:var(--brand-dark);display:block">WhatsApp Mentor 1</strong>
+                <small style="color:var(--muted);font-size:11.5px">Pengaturan kontak mentor pertama</small>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM1Role" style="font-size:12px;font-weight:700">Label Tombol / Peran:</label>
+              <input type="text" id="editM1Role" placeholder="misal: WhatsApp Mentor 1 (Flow Credit &amp; Materi)">
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM1Name" style="font-size:12px;font-weight:700">Nama Mentor:</label>
+              <input type="text" id="editM1Name" placeholder="misal: Admin Haniyo">
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM1Phone" style="font-size:12px;font-weight:700">Nomor WhatsApp (Contoh: 081289795589):</label>
+              <input type="text" id="editM1Phone" placeholder="081289795589">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="editM1Msg" style="font-size:12px;font-weight:700">Template Pesan WhatsApp Otomatis:</label>
+              <input type="text" id="editM1Msg" placeholder="Halo Admin Haniyo, saya peserta Akademi Animasi Asdos...">
+            </div>
+          </div>
 
-    <!-- 2. Link Penting Praktik -->
-    <div class="panel-box" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
-        <div>
-          <h3 style="margin:0">Kelola Link Penting Praktik</h3>
-          <p class="pdesc" style="margin:4px 0 0">Tautan platform dan referensi web yang tampil di Tab Informasi siswa (misal: Google Flow, AI Studio, Leonardo, dsb).</p>
+          <!-- Mentor 2 Box -->
+          <div style="background:#FFFFFF;border:1.5px solid #25D36640;border-radius:14px;padding:16px;box-shadow:0 3px 10px rgba(37,211,102,0.06)">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #eef6f0">
+              <div style="width:32px;height:32px;border-radius:10px;background:#e8f8ee;color:#25D366;display:grid;place-items:center;flex-shrink:0">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0012.04 0C5.46 0 .1 5.36.1 11.94c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 005.78 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.47-8.42zM12.04 21.82c-1.78 0-3.52-.48-5.04-1.39l-.36-.21-3.72.98.99-3.63-.24-.38a9.92 9.92 0 01-1.52-5.25c0-5.48 4.46-9.94 9.95-9.94 2.65 0 5.15 1.03 7.03 2.91a9.88 9.88 0 012.91 7.03c0 5.49-4.46 9.94-9.96 9.94zm5.45-7.44c-.3-.15-1.77-.87-2.04-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.95 1.17-.18.2-.35.23-.65.08-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.68-1.64-.93-2.25-.24-.59-.49-.51-.68-.52-.18-.01-.38-.01-.58-.01s-.53.08-.8.38c-.28.3-1.05 1.03-1.05 2.51s1.08 2.91 1.23 3.11c.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.18-1.42-.08-.13-.28-.2-.58-.35z"/></svg>
+              </div>
+              <div>
+                <strong style="font-size:14px;color:var(--brand-dark);display:block">WhatsApp Mentor 2</strong>
+                <small style="color:var(--muted);font-size:11.5px">Pengaturan kontak mentor kedua</small>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM2Role" style="font-size:12px;font-weight:700">Label Tombol / Peran:</label>
+              <input type="text" id="editM2Role" placeholder="misal: WhatsApp Mentor 2 (Program Affiliate &amp; Komunitas)">
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM2Name" style="font-size:12px;font-weight:700">Nama Mentor:</label>
+              <input type="text" id="editM2Name" placeholder="misal: Admin Hamisesa">
+            </div>
+            <div class="form-group" style="margin-bottom:8px">
+              <label for="editM2Phone" style="font-size:12px;font-weight:700">Nomor WhatsApp (Contoh: 081289795589):</label>
+              <input type="text" id="editM2Phone" placeholder="081289795589">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="editM2Msg" style="font-size:12px;font-weight:700">Template Pesan WhatsApp Otomatis:</label>
+              <input type="text" id="editM2Msg" placeholder="Halo Admin Hamisesa, saya peserta Akademi Animasi Asdos...">
+            </div>
+          </div>
         </div>
-        <button type="button" class="btn-save" onclick="openAddImportantLinkModal()" style="font-size:13px;padding:8px 16px">
-          + Tambah Link Praktik Baru
+
+        <button type="button" class="btn-save" onclick="saveInfoEdits()">
+          Simpan Informasi &amp; Kontak Mentor
         </button>
       </div>
-      <div id="adminImportantLinksList"></div>
     </div>
 
-    <!-- 3. Tools Asdos -->
-    <div class="panel-box" style="margin-top:20px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
-        <div>
-          <h3 style="margin:0">Kelola Tools Asdos</h3>
-          <p class="pdesc" style="margin:4px 0 0">Aplikasi bantu khusus Asdos (Gemini Gems, Custom GPTs, tools asisten animasi) di Tab Informasi siswa.</p>
+    <!-- SUB-TAB 3: LINK PRAKTIK & TOOLS ASDOS -->
+    <div id="subtab-tools" class="info-subpanel">
+      <div class="panel-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0">Kelola Link Penting Praktik</h3>
+            <p class="pdesc" style="margin:4px 0 0">Tautan platform dan referensi web yang tampil di Tab Informasi siswa (misal: Google Flow, AI Studio, Leonardo, dsb).</p>
+          </div>
+          <button type="button" class="btn-save" onclick="openAddImportantLinkModal()" style="font-size:13px;padding:8px 16px">
+            + Tambah Link Praktik Baru
+          </button>
         </div>
-        <button type="button" class="btn-save" onclick="openAddToolAsdosModal()" style="font-size:13px;padding:8px 16px">
-          + Tambah Tool Asdos Baru
-        </button>
+        <div id="adminImportantLinksList"></div>
       </div>
-      <div id="adminToolsAsdosList"></div>
+
+      <div class="panel-box" style="margin-top:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0">Kelola Tools Asdos</h3>
+            <p class="pdesc" style="margin:4px 0 0">Aplikasi bantu khusus Asdos (Gemini Gems, Custom GPTs, tools asisten animasi) di Tab Informasi siswa.</p>
+          </div>
+          <button type="button" class="btn-save" onclick="openAddToolAsdosModal()" style="font-size:13px;padding:8px 16px">
+            + Tambah Tool Asdos Baru
+          </button>
+        </div>
+        <div id="adminToolsAsdosList"></div>
+      </div>
     </div>
   </section>
 
@@ -1229,9 +2235,9 @@
           <h3 style="margin:0 0 4px">Klasifikasi / Kategori Prompt</h3>
           <p class="pdesc" style="margin:0">Atur jenis klasifikasi prompt yang muncul sebagai tab filter di Prompt Gallery siswa.</p>
         </div>
-        <form onsubmit="event.preventDefault(); handleAddPromptCategory();" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <input type="text" id="inNewPromptCategory" placeholder="Nama klasifikasi baru..." style="width:210px;padding:8px 12px;font-size:13px" required>
-          <button type="submit" class="btn-outline" style="padding:8px 14px;font-size:13px;white-space:nowrap">+ Tambah Klasifikasi</button>
+        <form class="admin-filter-bar" onsubmit="event.preventDefault(); handleAddPromptCategory();" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;max-width:440px">
+          <input type="text" id="inNewPromptCategory" placeholder="Nama klasifikasi baru..." style="flex:1;min-width:180px;padding:9px 12px;font-size:13px" required>
+          <button type="submit" class="btn-outline" style="padding:9px 14px;font-size:13px;white-space:nowrap">+ Tambah Klasifikasi</button>
         </form>
       </div>
       <div id="adminPromptCatManager" class="admin-cat-manager"></div>
@@ -1250,22 +2256,22 @@
         </button>
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
-        <input type="search" id="adminPromptSearch" placeholder="Cari judul, klasifikasi, isi prompt, atau tool..." oninput="renderAdminPrompts()" style="flex:1;min-width:200px;padding:8px 12px;font-size:13px;background:#ffffff">
-        <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="width:auto;min-width:155px;padding:8px 12px;font-size:13px;background:#ffffff">
+      <div class="admin-filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
+        <input type="search" id="adminPromptSearch" placeholder="Cari judul, klasifikasi, isi prompt, atau tool..." oninput="resetPromptPageAndRender()" style="flex:1;min-width:200px;padding:9px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterCat" onchange="resetPromptPageAndRender()" style="width:auto;min-width:155px;padding:9px 12px;font-size:13px;background:#ffffff">
           <option value="Semua">Semua Klasifikasi</option>
         </select>
-        <select id="adminPromptFilterTier" onchange="renderAdminPrompts()" style="width:auto;min-width:150px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterTier" onchange="resetPromptPageAndRender()" style="width:auto;min-width:150px;padding:9px 12px;font-size:13px;background:#ffffff">
           <option value="all">Semua Kelompok</option>
           <option value="official">Resmi Asdos</option>
           <option value="community">Komunitas</option>
         </select>
-        <select id="adminPromptFilterVis" onchange="renderAdminPrompts()" style="width:auto;min-width:140px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterVis" onchange="resetPromptPageAndRender()" style="width:auto;min-width:140px;padding:9px 12px;font-size:13px;background:#ffffff">
           <option value="all">Semua Status</option>
           <option value="visible">Sedang Tampil</option>
           <option value="hidden">Tersembunyi</option>
         </select>
-        <span id="adminPromptCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#ffffff;border:1px solid var(--line);padding:6px 12px;border-radius:999px">0 Prompt</span>
+        <span id="adminPromptCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#ffffff;border:1px solid var(--line);padding:7px 12px;border-radius:999px">0 Prompt</span>
       </div>
 
       <div id="adminStudioSyncBanner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1.5px solid #9CCCD6;background:#E9F4F6;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -1277,6 +2283,7 @@
       </div>
 
       <div id="adminPromptList" class="admin-pg-grid"></div>
+      <div id="adminPromptPaginationBar" class="admin-pagination-bar"></div>
     </div>
 
     <!-- 3. Ringkasan Katalog Komunitas (Kelola langsung di daftar di atas) -->
@@ -1339,9 +2346,9 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
-        <input type="search" id="adminReviewSearch" placeholder="Cari nama, email, isi review, atau saran..." oninput="renderAdminReviews()" style="flex:1;min-width:210px;padding:8px 12px;font-size:13px;background:#ffffff">
-        <select id="adminReviewFilter" onchange="renderAdminReviews()" style="width:auto;min-width:190px;padding:8px 12px;font-size:13px;background:#ffffff">
+      <div class="admin-filter-bar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
+        <input type="search" id="adminReviewSearch" placeholder="Cari nama, email, isi review, atau saran..." oninput="renderAdminReviews()" style="flex:1;min-width:210px;padding:9px 12px;font-size:13px;background:#ffffff">
+        <select id="adminReviewFilter" onchange="renderAdminReviews()" style="width:auto;min-width:190px;padding:9px 12px;font-size:13px;background:#ffffff">
           <option value="all">Semua Ulasan</option>
           <option value="published">Tayang di Landing Page</option>
           <option value="hidden">Menunggu / Disembunyikan</option>
@@ -1444,9 +2451,9 @@
 
       <div class="form-group">
         <label for="editCardThumbnail">Thumbnail Gambar:</label>
-        <div style="display:flex;gap:12px;align-items:flex-start">
+        <div class="thumb-upload-row" style="display:flex;gap:12px;align-items:flex-start">
           <img id="editCardThumbPreview" src="banner-2.jpg" alt="Pratinjau" style="width:76px;height:50px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line);background:#E8DCCB;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
-          <div style="flex:1">
+          <div style="flex:1;min-width:0">
             <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap">
               <input type="file" id="editCardFileInput" accept="image/*" style="display:none" onchange="handleThumbnailUpload(event, 'editCardThumbnail', 'editCardThumbPreview')">
               <button type="button" class="btn-action-mini" onclick="document.getElementById('editCardFileInput').click()" style="padding:6px 14px;background:var(--brand);color:#fff;border-color:var(--brand-dark);font-size:12.5px;font-weight:800;cursor:pointer">
@@ -1491,11 +2498,99 @@
   </div>
 </div>
 
-<!-- MODAL EDIT CATEGORY -->
-<div id="modalEditCategory" class="admin-modal-overlay">
+<!-- MODAL TAMBAH KARTU MATERI BARU -->
+<div id="modalAddModuleCard" class="admin-modal-overlay" onclick="if(event.target===this) closeAddModuleModal()">
+  <div class="admin-modal-box" style="max-width:580px">
+    <div class="admin-modal-head">
+      <h3>Tambah Materi Baru</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAddModuleModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form onsubmit="event.preventDefault(); handleAddCardSubmit(false);">
+      <div class="form-row">
+        <div>
+          <label for="selCategory">Pilih Kategori:</label>
+          <select id="selCategory"></select>
+        </div>
+        <div>
+          <label for="inCardBadge">Label Badge:</label>
+          <input type="text" id="inCardBadge" placeholder="misal: Video Tutorial, Tips Praktik">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inCardTitle">Judul Materi:</label>
+        <input type="text" id="inCardTitle" placeholder="misal: Cara Edit Transisi Halus di Canva" required>
+      </div>
+
+      <div class="form-group">
+        <label for="inCardDesc">Deskripsi Ringkas:</label>
+        <input type="text" id="inCardDesc" placeholder="misal: Panduan menyambung 3 klip video Flow agar terasa natural." required>
+      </div>
+
+      <div class="form-group">
+        <label for="inCardThumbnail">Gambar Thumbnail:</label>
+        <div class="thumb-upload-row" style="display:flex;gap:12px;align-items:flex-start">
+          <img id="inCardThumbPreview" src="banner-2.jpg" alt="Pratinjau" style="width:76px;height:50px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line);background:#E8DCCB;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.06)">
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+              <input type="file" id="inCardFileInput" accept="image/*" style="display:none" onchange="handleThumbnailUpload(event, 'inCardThumbnail', 'inCardThumbPreview')">
+              <button type="button" class="btn-action-mini" onclick="document.getElementById('inCardFileInput').click()" style="padding:6px 14px;background:var(--brand);color:#fff;border-color:var(--brand-dark);font-size:12.5px;font-weight:800;cursor:pointer">
+                Pilih Foto / Upload
+              </button>
+              <button type="button" class="btn-action-mini" onclick="resetThumbnailDefault('inCardThumbnail', 'inCardThumbPreview')" style="padding:6px 12px;font-size:12.5px;cursor:pointer">
+                Gunakan Default
+              </button>
+            </div>
+            <input type="text" id="inCardThumbnail" value="banner-2.jpg" placeholder="banner-2.jpg atau URL gambar" oninput="document.getElementById('inCardThumbPreview').src=this.value" style="font-size:12.5px;padding:7px 10px;width:100%">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="inCardVideo">Link Video YouTube (Opsional):</label>
+        <input type="text" id="inCardVideo" placeholder="https://www.youtube.com/watch?v=... atau embed">
+      </div>
+
+      <div class="form-group" style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:750;cursor:pointer;margin:0">
+          <input type="checkbox" id="inCardIsHidden" style="width:18px;height:18px;accent-color:var(--brand);cursor:pointer">
+          <div>
+            <span style="color:var(--brand-dark)">Simpan sebagai Draft (Tersembunyi)</span>
+            <div style="font-size:12px;color:var(--muted);font-weight:normal;margin-top:2px">Siswa tidak melihat kartu ini sampai Anda aktifkan.</div>
+          </div>
+        </label>
+      </div>
+
+      <div class="mod-modal-footer" style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);flex-wrap:wrap">
+        <button type="button" class="btn-subtle" onclick="closeAddModuleModal()">Batal</button>
+        <button type="submit" class="btn-subtle" style="background:#EEF8F1;border-color:#A7F3D0;color:#065F46">Simpan Kartu Saja</button>
+        <button type="button" class="btn-save" onclick="handleAddCardSubmit(true)">Simpan &amp; Buka Studio &rarr;</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL PINDAH KATEGORI MATERI -->
+<div id="modalMoveModuleCard" class="admin-modal-overlay" onclick="if(event.target===this) closeMoveModuleCardModal()">
+  <div class="admin-modal-box" style="max-width:440px">
+    <div class="admin-modal-head">
+      <h3>Pindah ke Kategori Lain</h3>
+      <button type="button" class="admin-modal-close" onclick="closeMoveModuleCardModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p id="moveModuleCardSubtitle" style="margin:0 0 12px;font-size:13px;color:var(--muted)"></p>
+    <div id="moveModuleCategoryOptions"></div>
+  </div>
+</div>
+
+<!-- MODAL TAMBAH / EDIT CATEGORY -->
+<div id="modalEditCategory" class="admin-modal-overlay" onclick="if(event.target===this) closeEditCategoryModal()">
   <div class="admin-modal-box" style="max-width:460px">
     <div class="admin-modal-head">
-      <h3>Ubah Judul Kategori</h3>
+      <h3 id="modalEditCategoryHeading">Ubah Judul Kategori</h3>
       <button type="button" class="admin-modal-close" onclick="closeEditCategoryModal()" aria-label="Tutup">
         <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
@@ -1506,12 +2601,12 @@
         <input type="text" id="editCatTitle" placeholder="misal: Fundamental Animasi AI" required>
       </div>
       <div class="form-group">
-        <label for="editCatSubtitle">Subtitle / Penjelasan Kategori:</label>
+        <label for="editCatSubtitle">Subtitle / Penjelasan Kategori (Opsional):</label>
         <input type="text" id="editCatSubtitle" placeholder="misal: Ikuti langkah demi langkah...">
       </div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
         <button type="button" class="btn-subtle" onclick="closeEditCategoryModal()">Batal</button>
-        <button type="submit" class="btn-save">Simpan Kategori</button>
+        <button type="submit" id="btnSaveCategoryModal" class="btn-save">Simpan Kategori</button>
       </div>
     </form>
   </div>
@@ -1540,7 +2635,7 @@
         <label for="inLinkUrl">URL / Tautan Lengkap:</label>
         <input type="text" id="inLinkUrl" placeholder="https://..." required>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row-2col">
         <div class="form-group">
           <label for="inLinkPlatform">Platform / Ikon:</label>
           <select id="inLinkPlatform">
@@ -1590,7 +2685,7 @@
         <label for="inToolUrl">URL / Link Akses Tool:</label>
         <input type="text" id="inToolUrl" placeholder="https://..." required>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row-2col">
         <div class="form-group">
           <label for="inToolPlatform">Platform / Ikon:</label>
           <select id="inToolPlatform">
@@ -1737,6 +2832,39 @@
   </div>
 </div>
 
+<!-- MODAL PANDUAN PASANG SHORTCUT PWA DI HP -->
+<div id="modalInstallAdminPwa" class="admin-modal-overlay" onclick="if(event.target===this) closeAdminPwaModal()">
+  <div class="admin-modal-box" style="max-width:480px">
+    <div class="admin-modal-head">
+      <h3>Pasang Asdos Admin di HP</h3>
+      <button type="button" class="admin-modal-close" onclick="closeAdminPwaModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.5">
+      Anda bisa membuka halaman Admin ini seperti aplikasi mandiri dari layar utama HP (tanpa install dari App Store atau Play Store):
+    </p>
+    <div style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px">
+      <div style="font-size:13.5px;font-weight:850;color:var(--brand-dark);margin-bottom:6px">iPhone / iPad (Safari)</div>
+      <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--ink);line-height:1.55">
+        <li>Buka halaman <strong>admin.html</strong> lewat browser <strong>Safari</strong>.</li>
+        <li>Ketuk tombol <strong>Bagikan (Share)</strong> ikon kotak + panah ke atas di bagian bawah layar.</li>
+        <li>Pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> lalu ketuk <strong>Tambah</strong>.</li>
+      </ol>
+    </div>
+    <div style="background:#F4F9F5;border:1.5px solid #C8E3CF;border-radius:14px;padding:13px 14px;margin-bottom:16px">
+      <div style="font-size:13.5px;font-weight:850;color:var(--go-dark);margin-bottom:6px">Android (Google Chrome)</div>
+      <ol style="margin:0;padding-left:18px;font-size:13px;color:var(--ink);line-height:1.55">
+        <li>Buka halaman <strong>admin.html</strong> di Chrome.</li>
+        <li>Ketuk ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas.</li>
+        <li>Pilih <strong>Tambahkan ke layar utama</strong> / <strong>Install aplikasi</strong>.</li>
+      </ol>
+    </div>
+    <button type="button" class="btn-save" style="width:100%;justify-content:center" onclick="closeAdminPwaModal()">Saya Mengerti</button>
+  </div>
+</div>
+
+<div id="modKebabBackdrop" onclick="closeAllModuleKebabMenus()"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="lms-db.js?v=20261213-st2"></script>
@@ -1751,20 +2879,44 @@ function checkAdminAuth() {
   const gate = document.getElementById('adminPinGate');
   const badge = document.getElementById('currentAdminBadge');
   const logoutBtn = document.getElementById('btnAdminLogout');
+  const sbLogoutBtn = document.getElementById('sbBtnAdminLogout');
+
+  const topInit = document.getElementById('adminTopAvatarInit');
+  const tamName = document.getElementById('tamAdminName');
+  const tamEmail = document.getElementById('tamAdminEmail');
+  const sbAva = document.getElementById('sbAdminAvatar');
+  const sbName = document.getElementById('sbAdminName');
+  const sbEmail = document.getElementById('sbAdminEmail');
 
   if (current && window.LMS_DB.isAdminEmail(current.email)) {
+    const displayName = (current.name && current.name.trim()) ? current.name.trim() : current.email.split('@')[0];
+    const initial = (displayName[0] || 'A').toUpperCase();
+
     if (gate) gate.style.display = 'none';
     if (badge) {
-      badge.textContent = 'Admin: ' + current.email.split('@')[0];
-      badge.style.display = 'inline-block';
+      badge.textContent = 'Admin: ' + displayName;
       badge.title = current.email;
     }
-    if (logoutBtn) logoutBtn.style.display = 'inline-block';
+    if (logoutBtn) logoutBtn.style.display = 'flex';
+    if (sbLogoutBtn) sbLogoutBtn.style.display = 'flex';
+    if (topInit) topInit.textContent = initial;
+    if (sbAva) sbAva.textContent = initial;
+    if (tamName) tamName.textContent = displayName;
+    if (sbName) sbName.textContent = displayName;
+    if (tamEmail) tamEmail.textContent = current.email;
+    if (sbEmail) sbEmail.textContent = current.email;
     return true;
   } else {
     if (gate) gate.style.display = 'flex';
     if (badge) badge.style.display = 'none';
     if (logoutBtn) logoutBtn.style.display = 'none';
+    if (sbLogoutBtn) sbLogoutBtn.style.display = 'none';
+    if (topInit) topInit.textContent = 'A';
+    if (sbAva) sbAva.textContent = 'A';
+    if (tamName) tamName.textContent = 'Pengajar Asdos';
+    if (sbName) sbName.textContent = 'Area Pengajar';
+    if (tamEmail) tamEmail.textContent = 'Belum masuk';
+    if (sbEmail) sbEmail.textContent = 'Menunggu verifikasi...';
     return false;
   }
 }
@@ -1849,8 +3001,133 @@ function doAdminLogout() {
 checkAdminAuth();
 
 // ==========================================================================
-// 2. TABS CONTROLLER
+// 2. NAVIGATION SHELL, SIDEBAR DRAWER, SUB-TABS & TABS CONTROLLER
 // ==========================================================================
+const ADMIN_TAB_META = {
+  'sec-whitelist': { title: 'Member Lynk.id', sub: 'Kelola whitelist & aktivasi peserta' },
+  'sec-modules': { title: 'Course Builder', sub: 'Susun modul & kategori pembelajaran' },
+  'sec-info': { title: 'Karya & Mentor', sub: 'Karya TikTok, pengumuman & tools' },
+  'sec-prompts': { title: 'Bank Prompt', sub: 'Prompt gallery resmi & komunitas' },
+  'sec-reviews': { title: 'Ulasan & Saran', sub: 'Moderasi bintang & masukan peserta' },
+  'sec-database': { title: 'Cloud & Backup', sub: 'Sinkronisasi Supabase & cadangan JSON' }
+};
+
+function openAdminSidebar() {
+  const bd = document.getElementById('adminSidebarBackdrop');
+  const dr = document.getElementById('adminSidebarDrawer');
+  const btn = document.getElementById('btnAdminSidebarToggle');
+  if (bd) bd.classList.add('open');
+  if (dr) dr.classList.add('open');
+  if (btn) btn.setAttribute('aria-expanded', 'true');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeAdminSidebar() {
+  const bd = document.getElementById('adminSidebarBackdrop');
+  const dr = document.getElementById('adminSidebarDrawer');
+  const btn = document.getElementById('btnAdminSidebarToggle');
+  if (bd) bd.classList.remove('open');
+  if (dr) dr.classList.remove('open');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
+  document.body.style.overflow = '';
+}
+
+function toggleAdminSidebar() {
+  const dr = document.getElementById('adminSidebarDrawer');
+  if (dr && dr.classList.contains('open')) closeAdminSidebar();
+  else openAdminSidebar();
+}
+
+function toggleAdminAvatarMenu(ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById('adminTopAvatarMenu');
+  if (menu) menu.classList.toggle('open');
+}
+
+function closeAdminAvatarMenu() {
+  const menu = document.getElementById('adminTopAvatarMenu');
+  if (menu) menu.classList.remove('open');
+}
+
+function openAdminPwaModal() {
+  const modal = document.getElementById('modalInstallAdminPwa');
+  if (modal) modal.classList.add('open');
+}
+
+function closeAdminPwaModal() {
+  const modal = document.getElementById('modalInstallAdminPwa');
+  if (modal) modal.classList.remove('open');
+}
+
+function toggleAdminCollapse(cardId, forceOpen, focusInputId) {
+  const el = document.getElementById(cardId);
+  if (!el) return;
+  if (forceOpen === true) {
+    el.classList.remove('is-collapsed');
+  } else if (forceOpen === false) {
+    el.classList.add('is-collapsed');
+  } else {
+    el.classList.toggle('is-collapsed');
+  }
+  if (!el.classList.contains('is-collapsed') && focusInputId) {
+    setTimeout(() => {
+      const inp = document.getElementById(focusInputId);
+      if (inp) {
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        inp.focus();
+      }
+    }, 80);
+  }
+}
+
+function switchInfoSubTab(subtabId) {
+  document.querySelectorAll('.info-subtab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-info-subtab') === subtabId);
+  });
+  document.querySelectorAll('.info-subpanel').forEach(p => {
+    p.classList.toggle('active', p.id === subtabId);
+  });
+}
+
+function quickActionAddMember() {
+  closeAdminSidebar();
+  switchAdminTab('sec-whitelist');
+  toggleAdminCollapse('panelBatchWhitelist', true, 'inputBatchEmails');
+}
+
+function quickActionAddModule() {
+  closeAdminSidebar();
+  switchAdminTab('sec-modules');
+  openAddModuleModal();
+}
+
+function quickActionAddKarya() {
+  closeAdminSidebar();
+  switchAdminTab('sec-info');
+  switchInfoSubTab('subtab-karya');
+  setTimeout(() => {
+    const inp = document.getElementById('inHofUrl');
+    if (inp) {
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      inp.focus();
+    }
+  }, 80);
+}
+
+function quickActionAddPrompt() {
+  closeAdminSidebar();
+  switchAdminTab('sec-prompts');
+  setTimeout(() => openPromptEditorModal(), 80);
+}
+
+function quickActionUploadCloud() {
+  closeAdminSidebar();
+  switchAdminTab('sec-database');
+  if (typeof uploadAllSettingsToSb === 'function') {
+    uploadAllSettingsToSb();
+  }
+}
+
 function switchAdminTab(secId) {
   document.querySelectorAll('.atab-btn').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
@@ -1861,6 +3138,19 @@ function switchAdminTab(secId) {
   const btn = Array.from(document.querySelectorAll('.atab-btn')).find(b => b && b.getAttribute('onclick') && b.getAttribute('onclick').includes(secId));
   if (btn) btn.classList.add('active');
 
+  document.querySelectorAll('.sb-nav-item[data-admin-tab]').forEach(item => {
+    item.classList.toggle('active', item.getAttribute('data-admin-tab') === secId);
+  });
+  document.querySelectorAll('.mobile-bottom-btn[data-admin-tab]').forEach(item => {
+    item.classList.toggle('active', item.getAttribute('data-admin-tab') === secId);
+  });
+
+  const meta = ADMIN_TAB_META[secId] || { title: 'Admin Asdos', sub: 'Area Pengajar Asdos Digital' };
+  const topTitle = document.getElementById('adminTopTitle');
+  const topSub = document.getElementById('adminTopSub');
+  if (topTitle) topTitle.textContent = meta.title;
+  if (topSub) topSub.textContent = meta.sub;
+
   if (secId === 'sec-modules') {
     refreshCategorySelect();
   } else if (secId === 'sec-info') {
@@ -1870,6 +3160,7 @@ function switchAdminTab(secId) {
   } else if (secId === 'sec-reviews') {
     loadAdminReviews(false);
   }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function syncDefaultModulesAdmin() {
@@ -1881,43 +3172,140 @@ function syncDefaultModulesAdmin() {
 }
 
 // ==========================================================================
-// 3. WHITELIST LOGIC
+// 3. WHITELIST LOGIC (PAGINATION + DUAL VIEW TABLE / MOBILE CARDS)
 // ==========================================================================
-function renderWhitelistTable() {
-  const list = window.LMS_DB.getWhitelist();
-  const tbody = document.getElementById('whitelistTableRows');
-  const countBadge = document.getElementById('countWhitelist');
-  if (countBadge) countBadge.textContent = list.length;
-  if (!tbody) return;
+let whitelistPage = 1;
+const WHITELIST_PAGE_SIZE = 25;
 
-  if (list.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">Belum ada email yang didaftarkan.</td></tr>';
+function getFilteredWhitelist() {
+  const list = window.LMS_DB.getWhitelist() || [];
+  const q = (document.getElementById('filterEmailInput')?.value || '').trim().toLowerCase();
+  const statusFilter = document.getElementById('filterWhitelistStatus')?.value || 'all';
+
+  return list.filter(item => {
+    if (!item) return false;
+    const hasName = !!(item.username && String(item.username).trim());
+    if (statusFilter === 'named' && !hasName) return false;
+    if (statusFilter === 'unnamed' && hasName) return false;
+    if (q) {
+      const hay = [item.email, item.username, item.note].join(' ').toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function setWhitelistPage(nextPage) {
+  whitelistPage = Math.max(1, Number(nextPage) || 1);
+  renderWhitelistTable();
+  const anchor = document.getElementById('filterEmailInput');
+  if (anchor && window.innerWidth <= 768) {
+    anchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+function renderWhitelistTable() {
+  const allList = window.LMS_DB.getWhitelist() || [];
+  const filtered = getFilteredWhitelist();
+  const tbody = document.getElementById('whitelistTableRows');
+  const mobileBox = document.getElementById('whitelistMobileCards');
+  const pagBar = document.getElementById('whitelistPaginationBar');
+  const countBadge = document.getElementById('countWhitelist');
+  const sbCountBadge = document.getElementById('sbCountWhitelist');
+  const summaryPill = document.getElementById('wlSummaryPill');
+
+  if (countBadge) countBadge.textContent = allList.length;
+  if (sbCountBadge) sbCountBadge.textContent = allList.length;
+  if (summaryPill) {
+    summaryPill.textContent = filtered.length === allList.length
+      ? `${allList.length} Member`
+      : `${filtered.length} / ${allList.length} Member`;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / WHITELIST_PAGE_SIZE));
+  if (whitelistPage > totalPages) whitelistPage = totalPages;
+  if (whitelistPage < 1) whitelistPage = 1;
+
+  const startIdx = (whitelistPage - 1) * WHITELIST_PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + WHITELIST_PAGE_SIZE);
+
+  if (filtered.length === 0) {
+    const emptyMsg = allList.length === 0 ? 'Belum ada email yang didaftarkan.' : 'Tidak ada member yang cocok dengan pencarian/filter.';
+    if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">${emptyMsg}</td></tr>`;
+    if (mobileBox) mobileBox.innerHTML = `<div style="text-align:center;color:var(--muted);padding:22px;background:#FAF6EE;border:1.5px dashed var(--line);border-radius:14px;font-size:13.5px">${emptyMsg}</div>`;
+    if (pagBar) pagBar.innerHTML = '';
     return;
   }
 
-  tbody.innerHTML = list.map((item, idx) => {
-    const d = item.dateAdded ? new Date(item.dateAdded).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
-    const usernameBadge = item.username 
-      ? `<span style="font-weight:750;color:var(--brand-dark);background:#EBF5F1;border:1px solid #C8E3CF;padding:2px 8px;border-radius:6px;font-size:12px">${item.username}</span>` 
-      : `<span style="color:var(--muted);font-size:11.5px;font-style:italic">Belum atur nama</span>`;
-    return `
-      <tr>
-        <td style="color:var(--muted)">${idx + 1}</td>
-        <td><strong>${item.email}</strong></td>
-        <td>
-          <div style="display:flex;align-items:center;gap:6px">
-            ${usernameBadge}
-            <button type="button" class="btn-action-mini" style="padding:1px 6px;font-size:10.5px" onclick="editStudentUsernameAdmin('${item.email}', '${item.username || ''}')" title="Ubah Username Siswa">Ubah</button>
+  if (tbody) {
+    tbody.innerHTML = pageItems.map((item, i) => {
+      const rowNum = startIdx + i + 1;
+      const d = item.dateAdded ? new Date(item.dateAdded).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+      const safeEmail = escPrompt(item.email);
+      const safeName = escPrompt(item.username || '');
+      const usernameBadge = item.username
+        ? `<span style="font-weight:750;color:var(--brand-dark);background:#EBF5F1;border:1px solid #C8E3CF;padding:2px 8px;border-radius:6px;font-size:12px">${safeName}</span>`
+        : `<span style="color:var(--muted);font-size:11.5px;font-style:italic">Belum atur nama</span>`;
+      return `
+        <tr>
+          <td style="color:var(--muted)">${rowNum}</td>
+          <td><strong>${safeEmail}</strong></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px">
+              ${usernameBadge}
+              <button type="button" class="btn-action-mini" style="padding:2px 8px;font-size:11px" data-email="${safeEmail}" data-username="${safeName}" onclick="editStudentUsernameAdmin(this.dataset.email, this.dataset.username)" title="Ubah Username Siswa">Ubah</button>
+            </div>
+          </td>
+          <td><span style="background:var(--sun);color:#7A4B00;border:1px solid #E8CF6A;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:750">${escPrompt(item.note || 'Lynk.id')}</span></td>
+          <td style="color:var(--muted)">${d}</td>
+          <td style="text-align:right">
+            <button type="button" class="btn-del" data-email="${safeEmail}" onclick="deleteEmail(this.dataset.email)">Hapus</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  if (mobileBox) {
+    mobileBox.innerHTML = pageItems.map((item, i) => {
+      const rowNum = startIdx + i + 1;
+      const d = item.dateAdded ? new Date(item.dateAdded).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+      const safeEmail = escPrompt(item.email);
+      const safeName = escPrompt(item.username || '');
+      const usernameChip = item.username
+        ? `<span style="font-weight:800;color:var(--brand-dark);background:#EBF5F1;border:1px solid #C8E3CF;padding:3px 9px;border-radius:8px;font-size:12px">${safeName}</span>`
+        : `<span style="color:var(--muted);font-size:12px;font-style:italic">Belum atur nama</span>`;
+      return `
+        <article class="wl-mobile-card">
+          <div class="wl-mobile-head">
+            <div class="wl-mobile-email">${safeEmail}</div>
+            <span class="wl-mobile-num">#${rowNum}</span>
           </div>
-        </td>
-        <td><span style="background:var(--sun);color:#7A4B00;border:1px solid #E8CF6A;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:750">${item.note || 'Lynk.id'}</span></td>
-        <td style="color:var(--muted)">${d}</td>
-        <td style="text-align:right">
-          <button type="button" class="btn-del" onclick="deleteEmail('${item.email}')">Hapus</button>
-        </td>
-      </tr>
+          <div class="wl-mobile-meta">
+            ${usernameChip}
+            <span style="background:var(--sun);color:#7A4B00;border:1px solid #E8CF6A;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:750">${escPrompt(item.note || 'Lynk.id')}</span>
+            <span style="color:var(--muted);font-size:11.5px">${d}</span>
+          </div>
+          <div class="wl-mobile-actions">
+            <button type="button" class="btn-action-mini" data-email="${safeEmail}" data-username="${safeName}" onclick="editStudentUsernameAdmin(this.dataset.email, this.dataset.username)">Ubah Nama</button>
+            <button type="button" class="btn-del" data-email="${safeEmail}" onclick="deleteEmail(this.dataset.email)">Hapus</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  if (pagBar) {
+    const showFrom = startIdx + 1;
+    const showTo = Math.min(startIdx + WHITELIST_PAGE_SIZE, filtered.length);
+    pagBar.innerHTML = `
+      <div class="admin-page-info">Menampilkan ${showFrom}–${showTo} dari ${filtered.length} member (Hal ${whitelistPage} / ${totalPages})</div>
+      <div class="admin-page-btns">
+        <button type="button" class="admin-page-btn" onclick="setWhitelistPage(${whitelistPage - 1})" ${whitelistPage <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+        <button type="button" class="admin-page-btn" onclick="setWhitelistPage(${whitelistPage + 1})" ${whitelistPage >= totalPages ? 'disabled' : ''}>Berikutnya &rarr;</button>
+      </div>
     `;
-  }).join('');
+  }
 }
 
 async function editStudentUsernameAdmin(email, currentUsername) {
@@ -1957,10 +3345,8 @@ function deleteEmail(email) {
 }
 
 function applyFilterEmail() {
-  const q = document.getElementById('filterEmailInput').value.toLowerCase();
-  document.querySelectorAll('#whitelistTableRows tr').forEach(r => {
-    r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
+  whitelistPage = 1;
+  renderWhitelistTable();
 }
 
 function downloadWhitelistCsv() {
@@ -2039,126 +3425,267 @@ function copyActivationShareText() {
 }
 
 // ==========================================================================
-// 4. MODULES & CATEGORIES LOGIC (PLACEMENT MANAGER & QUICK EDIT)
+// 4. MODULES & CATEGORIES LOGIC (INTUITIVE COURSE BUILDER)
 // ==========================================================================
 let currentEditingCatIdx = null;
 let currentEditingCardIdx = null;
+let adminModuleStatusFilter = 'all';
+let adminModuleReorderMode = false;
+const adminOpenModuleCats = new Set([0]);
+
+function toggleModuleCategoryAccordion(catIdx) {
+  closeAllModuleKebabMenus();
+  if (adminOpenModuleCats.has(catIdx)) {
+    adminOpenModuleCats.delete(catIdx);
+  } else {
+    adminOpenModuleCats.add(catIdx);
+  }
+  renderPlacementManager();
+}
+
+function toggleAllModuleCategories(expandAll) {
+  closeAllModuleKebabMenus();
+  const categories = window.LMS_DB.getModuleCategories() || [];
+  adminOpenModuleCats.clear();
+  if (expandAll) {
+    categories.forEach((_, idx) => adminOpenModuleCats.add(idx));
+  }
+  renderPlacementManager();
+}
+
+function setModuleStatusFilter(status) {
+  adminModuleStatusFilter = status || 'all';
+  document.querySelectorAll('.mod-chip-btn[data-mod-status]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mod-status') === adminModuleStatusFilter);
+  });
+  renderPlacementManager();
+}
+
+function toggleModuleReorderMode() {
+  adminModuleReorderMode = !adminModuleReorderMode;
+  const btn = document.getElementById('btnToggleModuleReorder');
+  if (btn) btn.classList.toggle('is-active', adminModuleReorderMode);
+  renderPlacementManager();
+  if (adminModuleReorderMode) {
+    window.showToast('Mode Atur Urutan aktif — klik panah naik/turun untuk geser posisi.');
+  }
+}
+
+function closeAllModuleKebabMenus(exceptId) {
+  document.querySelectorAll('.mod-kebab-menu.open').forEach(menu => {
+    if (!exceptId || menu.id !== exceptId) menu.classList.remove('open');
+  });
+  const bd = document.getElementById('modKebabBackdrop');
+  if (bd && !document.querySelector('.mod-kebab-menu.open')) {
+    bd.classList.remove('open');
+  }
+}
+
+function toggleModuleKebabMenu(ev, menuId) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById(menuId);
+  if (!menu) return;
+  const willOpen = !menu.classList.contains('open');
+  closeAllModuleKebabMenus(menuId);
+  if (willOpen && window.innerWidth > 768 && menu.parentElement) {
+    const rect = menu.parentElement.getBoundingClientRect();
+    menu.classList.toggle('flip-left', rect.right < 230);
+  } else {
+    menu.classList.remove('flip-left');
+  }
+  menu.classList.toggle('open', willOpen);
+  const bd = document.getElementById('modKebabBackdrop');
+  if (bd) bd.classList.toggle('open', willOpen && window.innerWidth <= 768);
+}
 
 function refreshCategorySelect() {
   const categories = window.LMS_DB.getModuleCategories();
   const sel = document.getElementById('selCategory');
   if (sel) {
-    sel.innerHTML = categories.map((c, i) => `<option value="${i}">${c.categoryTitle}</option>`).join('');
+    const prevVal = sel.value;
+    sel.innerHTML = categories.map((c, i) => `<option value="${i}">${escPrompt(c.categoryTitle)}</option>`).join('');
+    if (prevVal !== '' && Number(prevVal) >= 0 && Number(prevVal) < categories.length) {
+      sel.value = prevVal;
+    }
   }
   renderPlacementManager();
 }
 
 function renderPlacementManager() {
   const container = document.getElementById('catalogPlacementManager');
+  const summaryPill = document.getElementById('modSummaryPill');
   if (!container) return;
-  const categories = window.LMS_DB.getModuleCategories();
+  const categories = window.LMS_DB.getModuleCategories() || [];
+  const totalCardsAll = categories.reduce((sum, c) => sum + ((c.cards || []).length), 0);
+  if (summaryPill) summaryPill.textContent = `${totalCardsAll} Materi`;
 
-  container.innerHTML = categories.map((cat, catIdx) => {
+  const q = (document.getElementById('adminModuleSearch')?.value || '').trim().toLowerCase();
+  const hasFilter = !!q || adminModuleStatusFilter !== 'all';
+
+  const htmlParts = categories.map((cat, catIdx) => {
     const isFirstCat = catIdx === 0;
     const isLastCat = catIdx === categories.length - 1;
     const isCatHidden = !!cat.isHidden;
+    const allCards = cat.cards || [];
 
-    const cardsHtml = (cat.cards || []).map((card, cardIdx) => {
-      const isFirstCard = cardIdx === 0;
-      const isLastCard = cardIdx === cat.cards.length - 1;
+    const matchingCards = allCards.map((card, cardIdx) => ({ card, cardIdx })).filter(({ card }) => {
       const isHidden = !!card.isHidden;
+      if (adminModuleStatusFilter === 'visible' && isHidden) return false;
+      if (adminModuleStatusFilter === 'hidden' && !isHidden) return false;
+      if (q) {
+        const hay = [card.title, card.desc, card.badge, cat.categoryTitle].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (hasFilter && matchingCards.length === 0) return '';
+
+    const isExpanded = hasFilter ? true : adminOpenModuleCats.has(catIdx);
+    const catMenuId = `modCatKebab-${catIdx}`;
+
+    const cardsHtml = matchingCards.map(({ card, cardIdx }) => {
+      const isFirstCard = cardIdx === 0;
+      const isLastCard = cardIdx === allCards.length - 1;
+      const isHidden = !!card.isHidden;
+      const cardMenuId = `modCardKebab-${catIdx}-${cardIdx}`;
 
       let typeLabel = 'Materi Kustom';
       if (card.type === 'core_7day') typeLabel = 'Program Inti (7 Hari)';
       else if (card.type === 'interactive_module') typeLabel = 'Modul Interaktif';
       else if (card.videoUrl) typeLabel = 'Video YouTube';
 
+      const reorderArrowsHtml = adminModuleReorderMode ? `
+        <button type="button" class="btn-action-mini" title="Geser Urutan Naik" onclick="moveCardAdmin(${catIdx}, ${cardIdx}, -1)" ${isFirstCard ? 'disabled' : ''}>&uarr;</button>
+        <button type="button" class="btn-action-mini" title="Geser Urutan Turun" onclick="moveCardAdmin(${catIdx}, ${cardIdx}, 1)" ${isLastCard ? 'disabled' : ''}>&darr;</button>
+      ` : '';
+
       return `
-        <div class="placement-card-item" style="${isHidden ? 'opacity:0.82;background:#FAF8F5;border-left:3.5px solid #94A3B8;' : ''}">
+        <div class="placement-card-item" style="${isHidden ? 'opacity:0.86;background:#F8FAFC;border-left:3.5px solid #94A3B8;' : ''}">
           <div class="placement-card-left">
-            <img src="${card.thumbnail || 'banner-2.jpg'}" alt="${card.title}" class="placement-card-thumb">
-            <div>
+            <img src="${escPrompt(card.thumbnail || 'banner-2.jpg')}" alt="${escPrompt(card.title)}" class="placement-card-thumb">
+            <div style="min-width:0;flex:1">
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
-                <span style="font-size:11px;font-weight:800;background:var(--sun);color:#7A4B00;padding:2px 7px;border-radius:5px;border:1px solid #E8CF6A">${card.badge || 'Modul'}</span>
+                <span style="font-size:11px;font-weight:800;background:var(--sun);color:#7A4B00;padding:2px 7px;border-radius:5px;border:1px solid #E8CF6A">${escPrompt(card.badge || 'Modul')}</span>
                 <span style="font-size:11px;color:var(--muted);background:#FFFFFF;border:1px solid var(--line);padding:2px 6px;border-radius:4px">${typeLabel}</span>
-                ${isHidden ?
-                  `<span style="font-size:11px;font-weight:800;background:#F1F5F9;color:#64748B;padding:2px 7px;border-radius:5px;border:1px solid #CBD5E1">Tersembunyi</span>` :
-                  `<span style="font-size:11px;font-weight:800;background:#ECFDF5;color:#065F46;padding:2px 7px;border-radius:5px;border:1px solid #A7F3D0">Tampil</span>`
-                }
               </div>
-              <strong style="font-size:14.5px;color:var(--brand-dark);display:block;line-height:1.3">${card.title}</strong>
-              <div style="font-size:12px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${card.desc || ''}</div>
+              <strong style="font-size:14.5px;color:var(--brand-dark);display:block;line-height:1.3">${escPrompt(card.title)}</strong>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escPrompt(card.desc || '')}</div>
             </div>
           </div>
-          <div class="placement-card-actions">
-            <button type="button" class="btn-action-mini" title="${isHidden ? 'Tampilkan modul ini di dashboard siswa' : 'Sembunyikan modul ini dari dashboard siswa'}" onclick="toggleCardVisibilityAdmin(${catIdx}, ${cardIdx})" style="${isHidden ? 'color:var(--go);font-weight:800;border-color:#86EFAC;' : 'color:var(--muted);'}">
-              ${isHidden ? 'Tampilkan' : 'Sembunyikan'}
+          <div class="mod-card-controls">
+            ${reorderArrowsHtml}
+            <button type="button" class="mod-status-pill ${isHidden ? 'is-draft' : 'is-live'}" onclick="toggleCardVisibilityAdmin(${catIdx}, ${cardIdx})" title="${isHidden ? 'Klik untuk tampilkan di dashboard siswa' : 'Klik untuk simpan sebagai draft'}">
+              <span class="mod-status-dot"></span>
+              <span>${isHidden ? 'Draft' : 'Tampil'}</span>
             </button>
-            <button type="button" class="btn-action-mini" title="Geser Urutan Naik" onclick="moveCardAdmin(${catIdx}, ${cardIdx}, -1)" ${isFirstCard ? 'disabled' : ''}>
-              &uarr; Naik
-            </button>
-            <button type="button" class="btn-action-mini" title="Geser Urutan Turun" onclick="moveCardAdmin(${catIdx}, ${cardIdx}, 1)" ${isLastCard ? 'disabled' : ''}>
-              &darr; Turun
-            </button>
-            <select class="btn-action-mini" onchange="transferCardAdmin(${catIdx}, ${cardIdx}, this.value)" style="padding:5px 8px" title="Pindah ke Kategori Lain">
-              <option value="" disabled selected>Pindah Kategori...</option>
-              ${categories.map((c, i) => i !== catIdx ? `<option value="${i}">${c.categoryTitle}</option>` : '').join('')}
-            </select>
-            <button type="button" class="btn-action-mini" onclick="openQuickEditCardModal(${catIdx}, ${cardIdx})" title="Edit ringkas thumbnail, judul, dan deskripsi">
-              Edit Cepat
-            </button>
-            <a href="builder.html?editCardId=${card.id}" class="btn-action-mini builder-btn" title="Buka di Visual Studio Builder untuk edit seluruh isi blok kartu">
-              <span>Studio Builder &rarr;</span>
+            <button type="button" class="btn-action-mini" onclick="openQuickEditCardModal(${catIdx}, ${cardIdx})" title="Edit judul, thumbnail, dan link video">Edit Info</button>
+            <a href="builder.html?editCardId=${encodeURIComponent(card.id)}" class="btn-action-mini builder-btn" title="Buka di Visual Studio Builder untuk edit isi blok modul">
+              <span>Studio &rarr;</span>
             </a>
-            <button type="button" class="btn-action-mini del-btn" title="Hapus Kartu" onclick="deleteCardAdmin(${catIdx}, ${cardIdx})">
-              Hapus
-            </button>
+            <div class="mod-kebab-wrap">
+              <button type="button" class="mod-kebab-btn" onclick="toggleModuleKebabMenu(event, '${cardMenuId}')" aria-label="Menu opsi lainnya">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+              </button>
+              <div id="${cardMenuId}" class="mod-kebab-menu">
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); moveCardAdmin(${catIdx}, ${cardIdx}, -1)" ${isFirstCard ? 'disabled' : ''}>
+                  <span>&uarr;</span><span>Geser Naik</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); moveCardAdmin(${catIdx}, ${cardIdx}, 1)" ${isLastCard ? 'disabled' : ''}>
+                  <span>&darr;</span><span>Geser Turun</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); openMoveModuleCardModal(${catIdx}, ${cardIdx})" ${categories.length <= 1 ? 'disabled' : ''}>
+                  <span>&#8644;</span><span>Pindah ke Kategori...</span>
+                </button>
+                <div class="mod-kebab-sep"></div>
+                <button type="button" class="mod-kebab-item danger" onclick="closeAllModuleKebabMenus(); deleteCardAdmin(${catIdx}, ${cardIdx})">
+                  <span>&times;</span><span>Hapus Materi</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       `;
     }).join('');
 
+    const catReorderArrowsHtml = adminModuleReorderMode ? `
+      <button type="button" class="btn-action-mini" title="Geser Kategori Naik" onclick="moveCategoryAdmin(${catIdx}, -1)" ${isFirstCat ? 'disabled' : ''}>&uarr;</button>
+      <button type="button" class="btn-action-mini" title="Geser Kategori Turun" onclick="moveCategoryAdmin(${catIdx}, 1)" ${isLastCat ? 'disabled' : ''}>&darr;</button>
+    ` : '';
+
     return `
-      <div class="placement-cat-box" style="${isCatHidden ? 'opacity:0.85;border:1.5px dashed #CBD5E1;background:#F8FAFC;' : ''}">
+      <div class="placement-cat-box${isExpanded ? '' : ' is-collapsed'}" style="${isCatHidden ? 'opacity:0.88;border:1.5px dashed #CBD5E1;background:#F8FAFC;' : ''}">
         <div class="placement-cat-head">
-          <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span style="font-size:11px;font-weight:850;background:var(--brand);color:#fff;padding:2px 8px;border-radius:6px">KATEGORI ${catIdx + 1}</span>
-              <h4 class="placement-cat-title">${cat.categoryTitle}</h4>
-              <span style="font-size:12px;color:var(--muted);background:#F4EFE6;padding:2px 8px;border-radius:6px;border:1px solid #DFCFC0">${(cat.cards || []).length} Modul</span>
-              ${isCatHidden ? `<span style="font-size:11px;font-weight:800;background:#F1F5F9;color:#64748B;padding:2px 8px;border-radius:6px;border:1px solid #CBD5E1">Kategori Tersembunyi</span>` : ''}
+          <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;cursor:pointer" onclick="toggleModuleCategoryAccordion(${catIdx})">
+            <button type="button" class="placement-cat-toggle-btn" aria-label="${isExpanded ? 'Tutup kategori' : 'Buka kategori'}" aria-expanded="${isExpanded ? 'true' : 'false'}">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:11px;font-weight:850;background:var(--brand);color:#fff;padding:2px 8px;border-radius:6px">KATEGORI ${catIdx + 1}</span>
+                <h4 class="placement-cat-title">${escPrompt(cat.categoryTitle)}</h4>
+                <span style="font-size:12px;color:var(--muted);background:#F4EFE6;padding:2px 8px;border-radius:6px;border:1px solid #DFCFC0">${allCards.length} Modul</span>
+                ${isCatHidden ? `<span style="font-size:11px;font-weight:800;background:#F1F5F9;color:#64748B;padding:2px 8px;border-radius:6px;border:1px solid #CBD5E1">Tersembunyi</span>` : ''}
+              </div>
+              ${cat.categorySubtitle ? `<p class="placement-cat-sub">${escPrompt(cat.categorySubtitle)}</p>` : ''}
             </div>
-            ${cat.categorySubtitle ? `<p class="placement-cat-sub">${cat.categorySubtitle}</p>` : ''}
           </div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn-action-mini" title="${isCatHidden ? 'Tampilkan seluruh kategori ini di dashboard siswa' : 'Sembunyikan seluruh kategori ini dari dashboard siswa'}" onclick="toggleCategoryVisibilityAdmin(${catIdx})" style="${isCatHidden ? 'color:var(--go);font-weight:800;border-color:#86EFAC;' : ''}">
-              ${isCatHidden ? 'Tampilkan Kategori' : 'Sembunyikan Kategori'}
-            </button>
-            <button type="button" class="btn-action-mini" title="Geser Kategori Naik" onclick="moveCategoryAdmin(${catIdx}, -1)" ${isFirstCat ? 'disabled' : ''}>
-              &uarr; Geser Kategori
-            </button>
-            <button type="button" class="btn-action-mini" title="Geser Kategori Turun" onclick="moveCategoryAdmin(${catIdx}, 1)" ${isLastCat ? 'disabled' : ''}>
-              &darr; Geser Kategori
-            </button>
-            <button type="button" class="btn-action-mini" onclick="openEditCategoryModal(${catIdx})">
-              Ubah Judul Kategori
-            </button>
-            <button type="button" class="btn-action-mini del-btn" onclick="deleteCategoryAdmin(${catIdx})" title="Hapus Kategori">
-              Hapus Kategori
-            </button>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            ${catReorderArrowsHtml}
+            <div class="mod-kebab-wrap">
+              <button type="button" class="mod-kebab-btn" onclick="toggleModuleKebabMenu(event, '${catMenuId}')" aria-label="Menu pengaturan kategori">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+              </button>
+              <div id="${catMenuId}" class="mod-kebab-menu">
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); openAddModuleModal(${catIdx})">
+                  <span>+</span><span>Tambah Materi di Sini</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); openEditCategoryModal(${catIdx})">
+                  <span>&#9998;</span><span>Ubah Judul Kategori</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); toggleCategoryVisibilityAdmin(${catIdx})">
+                  <span>${isCatHidden ? '&#128065;' : '&#8709;'}</span><span>${isCatHidden ? 'Tampilkan Kategori' : 'Sembunyikan Kategori'}</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); moveCategoryAdmin(${catIdx}, -1)" ${isFirstCat ? 'disabled' : ''}>
+                  <span>&uarr;</span><span>Geser Kategori Naik</span>
+                </button>
+                <button type="button" class="mod-kebab-item" onclick="closeAllModuleKebabMenus(); moveCategoryAdmin(${catIdx}, 1)" ${isLastCat ? 'disabled' : ''}>
+                  <span>&darr;</span><span>Geser Kategori Turun</span>
+                </button>
+                <div class="mod-kebab-sep"></div>
+                <button type="button" class="mod-kebab-item danger" onclick="closeAllModuleKebabMenus(); deleteCategoryAdmin(${catIdx})">
+                  <span>&times;</span><span>Hapus Kategori</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
         <div class="placement-cat-cards">
-          ${cardsHtml.length > 0 ? cardsHtml : '<div style="text-align:center;padding:18px;color:var(--muted);font-size:13px;background:#FAF6EE;border-radius:10px;border:1px dashed var(--line)">Belum ada modul di kategori ini. Tambahkan kartu materi di bawah atau pindahkan dari kategori lain.</div>'}
+          ${cardsHtml.length > 0 ? cardsHtml : '<div style="text-align:center;padding:16px;color:var(--muted);font-size:13px;background:#FAF6EE;border-radius:10px;border:1px dashed var(--line);margin-bottom:10px">Belum ada modul di kategori ini.</div>'}
+          <button type="button" class="mod-add-in-cat-btn" onclick="openAddModuleModal(${catIdx})">
+            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Tambah Materi di &ldquo;${escPrompt(cat.categoryTitle)}&rdquo;</span>
+          </button>
         </div>
       </div>
     `;
-  }).join('');
+  }).filter(Boolean);
+
+  if (htmlParts.length === 0) {
+    container.innerHTML = `<div style="text-align:center;padding:28px 18px;color:var(--muted);font-size:13.5px;background:#FAF6EE;border-radius:14px;border:1.5px dashed var(--line)">Tidak ada materi yang cocok dengan filter${q ? ` &ldquo;${escPrompt(q)}&rdquo;` : ''}.</div>`;
+  } else {
+    container.innerHTML = htmlParts.join('');
+  }
 }
 
 function moveCategoryAdmin(catIdx, direction) {
   const success = window.LMS_DB.moveCategory(catIdx, direction);
   if (success) {
+    const targetIdx = catIdx + direction;
+    if (adminOpenModuleCats.has(catIdx)) {
+      adminOpenModuleCats.delete(catIdx);
+      adminOpenModuleCats.add(targetIdx);
+    }
     window.showToast('Urutan kategori di dashboard berhasil diperbarui!');
     refreshCategorySelect();
   }
@@ -2298,17 +3825,68 @@ function saveQuickEditCard() {
   }
 }
 
+function openMoveModuleCardModal(fromCatIdx, cardIdx) {
+  const categories = window.LMS_DB.getModuleCategories() || [];
+  const card = categories[fromCatIdx]?.cards?.[cardIdx];
+  if (!card) return;
+
+  const sub = document.getElementById('moveModuleCardSubtitle');
+  const opts = document.getElementById('moveModuleCategoryOptions');
+  const modal = document.getElementById('modalMoveModuleCard');
+  if (sub) sub.textContent = `Pilih kategori tujuan untuk materi "${card.title}":`;
+  if (opts) {
+    const targets = categories.map((c, idx) => ({ c, idx })).filter(x => x.idx !== fromCatIdx);
+    opts.innerHTML = targets.map(({ c, idx }) => `
+      <button type="button" class="mod-move-cat-opt" onclick="confirmMoveModuleCard(${fromCatIdx}, ${cardIdx}, ${idx})">
+        <span>${escPrompt(c.categoryTitle)}</span>
+        <span style="font-size:11.5px;color:var(--muted)">${(c.cards || []).length} modul &rarr;</span>
+      </button>
+    `).join('') || '<div style="padding:14px;text-align:center;color:var(--muted)">Belum ada kategori lain.</div>';
+  }
+  if (modal) modal.classList.add('open');
+}
+
+function closeMoveModuleCardModal() {
+  const modal = document.getElementById('modalMoveModuleCard');
+  if (modal) modal.classList.remove('open');
+}
+
+function confirmMoveModuleCard(fromCatIdx, cardIdx, toCatIdx) {
+  closeMoveModuleCardModal();
+  adminOpenModuleCats.add(toCatIdx);
+  transferCardAdmin(fromCatIdx, cardIdx, toCatIdx);
+}
+
+function openCreateCategoryModal() {
+  currentEditingCatIdx = -1;
+  const heading = document.getElementById('modalEditCategoryHeading');
+  const btn = document.getElementById('btnSaveCategoryModal');
+  if (heading) heading.textContent = 'Tambah Kategori Baru';
+  if (btn) btn.textContent = 'Buat Kategori';
+  document.getElementById('editCatTitle').value = '';
+  document.getElementById('editCatSubtitle').value = '';
+
+  const modal = document.getElementById('modalEditCategory');
+  if (modal) modal.classList.add('open');
+  setTimeout(() => document.getElementById('editCatTitle')?.focus(), 60);
+}
+
 function openEditCategoryModal(catIdx) {
   const categories = window.LMS_DB.getModuleCategories();
   const cat = categories[catIdx];
   if (!cat) return;
 
   currentEditingCatIdx = catIdx;
+  const heading = document.getElementById('modalEditCategoryHeading');
+  const btn = document.getElementById('btnSaveCategoryModal');
+  if (heading) heading.textContent = 'Ubah Judul Kategori';
+  if (btn) btn.textContent = 'Simpan Perubahan';
   document.getElementById('editCatTitle').value = cat.categoryTitle || '';
   document.getElementById('editCatSubtitle').value = cat.categorySubtitle || '';
 
   const modal = document.getElementById('modalEditCategory');
   if (modal) modal.classList.add('open');
+  setTimeout(() => document.getElementById('editCatTitle')?.focus(), 60);
 }
 
 function closeEditCategoryModal() {
@@ -2322,6 +3900,16 @@ function saveEditCategory() {
   const subtitle = document.getElementById('editCatSubtitle').value.trim();
   if (!title) return;
 
+  if (currentEditingCatIdx === -1) {
+    window.LMS_DB.createNewCategory(title, subtitle);
+    const categories = window.LMS_DB.getModuleCategories() || [];
+    if (categories.length > 0) adminOpenModuleCats.add(categories.length - 1);
+    window.showToast(`Kategori "${title}" berhasil dibuat!`);
+    closeEditCategoryModal();
+    refreshCategorySelect();
+    return;
+  }
+
   const success = window.LMS_DB.updateCategory(currentEditingCatIdx, title, subtitle);
   if (success) {
     window.showToast(`Kategori "${title}" berhasil diperbarui!`);
@@ -2331,12 +3919,39 @@ function saveEditCategory() {
 }
 
 function openCreateCategoryPrompt() {
-  const title = prompt('Masukkan Judul Kategori Baru:');
-  if (!title || !title.trim()) return;
-  const subtitle = prompt('Masukkan Subtitle Kategori (opsional):') || '';
-  window.LMS_DB.createNewCategory(title.trim(), subtitle.trim());
-  window.showToast(`Kategori "${title.trim()}" berhasil dibuat!`);
+  openCreateCategoryModal();
+}
+
+function openAddModuleModal(presetCatIdx) {
   refreshCategorySelect();
+  const sel = document.getElementById('selCategory');
+  if (sel && typeof presetCatIdx === 'number' && presetCatIdx >= 0) {
+    sel.value = String(presetCatIdx);
+  }
+  const titleEl = document.getElementById('inCardTitle');
+  const descEl = document.getElementById('inCardDesc');
+  const badgeEl = document.getElementById('inCardBadge');
+  const videoEl = document.getElementById('inCardVideo');
+  const thumbEl = document.getElementById('inCardThumbnail');
+  const prevEl = document.getElementById('inCardThumbPreview');
+  const hiddenEl = document.getElementById('inCardIsHidden');
+
+  if (titleEl) titleEl.value = '';
+  if (descEl) descEl.value = '';
+  if (badgeEl) badgeEl.value = '';
+  if (videoEl) videoEl.value = '';
+  if (thumbEl) thumbEl.value = 'banner-2.jpg';
+  if (prevEl) prevEl.src = 'banner-2.jpg';
+  if (hiddenEl) hiddenEl.checked = false;
+
+  const modal = document.getElementById('modalAddModuleCard');
+  if (modal) modal.classList.add('open');
+  setTimeout(() => titleEl?.focus(), 60);
+}
+
+function closeAddModuleModal() {
+  const modal = document.getElementById('modalAddModuleCard');
+  if (modal) modal.classList.remove('open');
 }
 
 async function handleThumbnailUpload(event, inputId, previewId) {
@@ -2378,10 +3993,23 @@ function resetThumbnailDefault(inputId, previewId) {
   window.showToast('Thumbnail dikembalikan ke gambar default.');
 }
 
-function handleAddCardSubmit() {
+function handleAddCardSubmit(openStudioAfter = false) {
   const catIdx = parseInt(document.getElementById('selCategory').value, 10);
-  const title = document.getElementById('inCardTitle').value.trim();
-  const desc = document.getElementById('inCardDesc').value.trim();
+  const titleEl = document.getElementById('inCardTitle');
+  const descEl = document.getElementById('inCardDesc');
+  const title = (titleEl?.value || '').trim();
+  const desc = (descEl?.value || '').trim();
+  if (!title) {
+    window.showToast('Harap isi Judul Materi terlebih dahulu.');
+    titleEl?.focus();
+    return;
+  }
+  if (!desc) {
+    window.showToast('Harap isi Deskripsi Ringkas materi.');
+    descEl?.focus();
+    return;
+  }
+
   const badge = document.getElementById('inCardBadge').value.trim() || 'Modul Baru';
   const thumbnail = (document.getElementById('inCardThumbnail')?.value || '').trim() || 'banner-2.jpg';
   let video = document.getElementById('inCardVideo').value.trim();
@@ -2411,14 +4039,15 @@ function handleAddCardSubmit() {
   });
 
   if (success) {
-    window.showToast(isHidden ? `Kartu "${title}" berhasil disimpan sebagai draft (tersembunyi)!` : `Kartu "${title}" berhasil ditambahkan ke dashboard siswa!`);
-    document.getElementById('inCardTitle').value = '';
-    document.getElementById('inCardDesc').value = '';
-    document.getElementById('inCardVideo').value = '';
-    if (document.getElementById('inCardIsHidden')) document.getElementById('inCardIsHidden').checked = false;
-    if (document.getElementById('inCardThumbnail')) document.getElementById('inCardThumbnail').value = 'banner-2.jpg';
-    if (document.getElementById('inCardThumbPreview')) document.getElementById('inCardThumbPreview').src = 'banner-2.jpg';
+    adminOpenModuleCats.add(catIdx);
+    closeAddModuleModal();
     refreshCategorySelect();
+    if (openStudioAfter) {
+      window.showToast('Materi tersimpan! Membuka Visual Studio Builder...');
+      window.location.href = 'builder.html?editCardId=' + encodeURIComponent(newCardId);
+      return;
+    }
+    window.showToast(isHidden ? `Kartu "${title}" berhasil disimpan sebagai draft!` : `Kartu "${title}" berhasil ditambahkan ke dashboard siswa!`);
   }
 }
 
@@ -3027,6 +4656,23 @@ function ensureCatalogSavedBeforeSingleEdit(id) {
   }
 }
 
+let adminPromptPage = 1;
+const ADMIN_PROMPT_PAGE_SIZE = 12;
+
+function resetPromptPageAndRender() {
+  adminPromptPage = 1;
+  renderAdminPrompts();
+}
+
+function setAdminPromptPage(nextPage) {
+  adminPromptPage = Math.max(1, Number(nextPage) || 1);
+  renderAdminPrompts();
+  const listEl = document.getElementById('adminPromptSearch');
+  if (listEl && window.innerWidth <= 768) {
+    listEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
 function renderAdminPrompts() {
   syncAdminPromptCategoryDropdowns();
   renderAdminPromptCategories();
@@ -3034,6 +4680,7 @@ function renderAdminPrompts() {
   const mergedState = getAdminEffectivePromptSyncState();
   const list = mergedState.list;
   const box = document.getElementById('adminPromptList');
+  const pagBar = document.getElementById('adminPromptPaginationBar');
   const countBadge = document.getElementById('adminPromptCountBadge');
   const syncBanner = document.getElementById('adminStudioSyncBanner');
   const syncMsg = document.getElementById('adminStudioSyncMsg');
@@ -3079,10 +4726,17 @@ function renderAdminPrompts() {
 
   if (filtered.length === 0) {
     box.innerHTML = '<div style="grid-column:1 / -1;padding:28px;text-align:center;color:var(--muted);font-size:13.5px;border:1.5px dashed var(--line);border-radius:14px">Belum ada prompt pada filter ini. Klik <strong>+ Tambah Prompt Baru</strong> untuk membuat atau ubah <strong>Kelompok Studio</strong> ke Resmi Asdos / Komunitas.</div>';
+    if (pagBar) pagBar.innerHTML = '';
     return;
   }
 
-  box.innerHTML = filtered.map(p => {
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ADMIN_PROMPT_PAGE_SIZE));
+  if (adminPromptPage > totalPages) adminPromptPage = totalPages;
+  if (adminPromptPage < 1) adminPromptPage = 1;
+  const startIdx = (adminPromptPage - 1) * ADMIN_PROMPT_PAGE_SIZE;
+  const pageItems = filtered.slice(startIdx, startIdx + ADMIN_PROMPT_PAGE_SIZE);
+
+  box.innerHTML = pageItems.map(p => {
     const cat = inferAdminPromptCategory(p);
     const tier = window.LMS_DB.getPromptTier ? window.LMS_DB.getPromptTier(p) : (p.tier === 'community' ? 'community' : 'official');
     const role = window.LMS_DB.getPromptStudioRole ? window.LMS_DB.getPromptStudioRole(p) : 'video';
@@ -3134,6 +4788,18 @@ function renderAdminPrompts() {
       </article>
     `;
   }).join('');
+
+  if (pagBar) {
+    const showFrom = startIdx + 1;
+    const showTo = Math.min(startIdx + ADMIN_PROMPT_PAGE_SIZE, filtered.length);
+    pagBar.innerHTML = `
+      <div class="admin-page-info">Menampilkan ${showFrom}–${showTo} dari ${filtered.length} prompt (Hal ${adminPromptPage} / ${totalPages})</div>
+      <div class="admin-page-btns">
+        <button type="button" class="admin-page-btn" onclick="setAdminPromptPage(${adminPromptPage - 1})" ${adminPromptPage <= 1 ? 'disabled' : ''}>&larr; Sebelumnya</button>
+        <button type="button" class="admin-page-btn" onclick="setAdminPromptPage(${adminPromptPage + 1})" ${adminPromptPage >= totalPages ? 'disabled' : ''}>Berikutnya &rarr;</button>
+      </div>
+    `;
+  }
 }
 
 function handleTogglePromptVisibility(id) {
@@ -3355,6 +5021,8 @@ function renderAdminReviews() {
 
   const total = adminReviewsCache.length;
   if (countTab) countTab.textContent = String(total);
+  const sbCountTab = document.getElementById('sbCountReviews');
+  if (sbCountTab) sbCountTab.textContent = String(total);
 
   const avg = total > 0
     ? (adminReviewsCache.reduce((s, r) => s + (Number(r.rating) || 0), 0) / total).toFixed(1)
@@ -3875,6 +5543,33 @@ document.addEventListener('DOMContentLoaded', () => {
   renderAdminHallOfFame();
   renderAdminPrompts();
   renderAdminDraftInbox();
+
+  // Desktop (>= 768px): auto-open panel tambah email agar langsung terlihat
+  if (window.innerWidth >= 768) {
+    toggleAdminCollapse('panelBatchWhitelist', true);
+  }
+
+  document.addEventListener('click', (ev) => {
+    const rightNav = document.querySelector('.top-nav-right');
+    if (rightNav && !rightNav.contains(ev.target)) {
+      closeAdminAvatarMenu();
+    }
+    if (!ev.target.closest || !ev.target.closest('.mod-kebab-wrap')) {
+      closeAllModuleKebabMenus();
+    }
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') {
+      closeAdminSidebar();
+      closeAdminAvatarMenu();
+      closeAdminPwaModal();
+      closeAllModuleKebabMenus();
+      closeAddModuleModal();
+      closeMoveModuleCardModal();
+      closeEditCategoryModal();
+    }
+  });
+
   const cfg = window.LMS_DB.getSupabaseConfig();
   if (cfg.url) document.getElementById('sbUrlInput').value = cfg.url;
   if (cfg.anonKey) document.getElementById('sbKeyInput').value = cfg.anonKey;

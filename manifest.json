@@ -1,0 +1,24 @@
+{
+  "name": "Asdos Digital Academy — Ruang Belajar",
+  "short_name": "Asdos Kelas",
+  "description": "Ruang belajar kelas Animasi AI Asdos Digital Academy: materi harian, galeri karya member, Asdos Prompt, dan Tanya Asdos AI.",
+  "start_url": "./dashboard.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF9F0",
+  "theme_color": "#FFF9F0",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "asdos-square.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
