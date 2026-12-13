@@ -14,3 +14,6 @@ $RECYCLE.BIN/
 # Local Editor
 .vscode/
 .idea/
+
+# Local Video Production Studio (do not push heavy media)
+video-studio/

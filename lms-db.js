@@ -2320,6 +2320,7 @@
       if (!resp.ok) return null;
       const rows = await resp.json();
       if (Array.isArray(rows) && rows.length > 0 && rows[0].value !== undefined) {
+        applyGlobalSettingRowToLocal({ key: key, value: rows[0].value });
         if (rows[0].updated_at) {
           updateSettingsVersionMeta(key, rows[0].updated_at);
         }

@@ -134,10 +134,249 @@
       place-items: center;
       text-decoration: none;
     }
+    .btn-view-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--muted);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-view-toggle:hover {
+      border-color: var(--brand);
+      color: var(--brand-dark);
+      background: #FAF5EC;
+    }
+    .btn-view-toggle svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
 
     #karyaMainArea {
-      padding-top: 18px;
+      padding-top: 14px;
       padding-bottom: 54px;
+    }
+
+    /* MODE UTAMA: TIKTOK FYP VERTICAL SNAP FEED */
+    .karya-fyp-stage {
+      position: relative;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 22px;
+      border: 2px solid #1E2E33;
+      background: #0F1B1F;
+      box-shadow: 0 18px 42px rgba(22, 34, 38, 0.24);
+      overflow: hidden;
+    }
+    .karya-fyp-track {
+      height: clamp(480px, calc(100dvh - 206px), 730px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .karya-fyp-track::-webkit-scrollbar { display: none; }
+    .karya-fyp-slide {
+      height: 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: linear-gradient(160deg, #10242A 0%, #173D47 100%);
+    }
+    .karya-fyp-video-area {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: #0D191D;
+    }
+    .karya-fyp-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.9;
+    }
+    .karya-fyp-fallback-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      color: rgba(255, 249, 240, 0.88);
+      background: radial-gradient(circle at 50% 35%, rgba(31, 107, 122, 0.55) 0%, rgba(13, 25, 29, 0.96) 75%);
+    }
+    .karya-fyp-iframe-slot {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+    }
+    .karya-fyp-iframe-slot iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+    .karya-fyp-top-pills {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 54px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .karya-fyp-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 27, 31, 0.72);
+      backdrop-filter: blur(6px);
+      color: #FFFDF8;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .karya-fyp-pill.is-cat {
+      background: rgba(255, 243, 191, 0.94);
+      color: #164F5B;
+      border-color: transparent;
+    }
+    .karya-fyp-sound-hint {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 27, 31, 0.68);
+      color: #E2F1F4;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .karya-fyp-meta-bar {
+      position: relative;
+      z-index: 4;
+      background: #132227;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #FFFDF8;
+    }
+    .karya-fyp-meta-text {
+      min-width: 0;
+      flex: 1;
+    }
+    .karya-fyp-author {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #FFF3BF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .karya-fyp-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+    .karya-fyp-open-btn {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFDF8;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .karya-fyp-open-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .karya-fyp-nav-rail {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .karya-rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 27, 31, 0.78);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .karya-rail-btn:hover:not(:disabled) {
+      background: var(--brand);
+      transform: scale(1.06);
+    }
+    .karya-rail-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .karya-rail-counter {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FFFDF8;
+      background: rgba(15, 27, 31, 0.75);
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .karya-fallback-cover {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 12px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 35%, rgba(45, 134, 150, 0.48), rgba(16, 36, 42, 0.94));
+      color: rgba(255, 249, 240, 0.85);
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
     /* KARYA MEMBER HERO & FILTER */
@@ -482,7 +721,16 @@
       .wrap { padding: 0 14px; }
       .top-nav-in { height: 60px; }
       #karyaMainArea {
+        padding-top: 10px;
         padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      }
+      .karya-fyp-stage {
+        max-width: 100%;
+        border-radius: 18px;
+      }
+      .karya-fyp-track {
+        height: calc(100dvh - 208px);
+        min-height: 440px;
       }
       .karya-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -494,6 +742,8 @@
       .karya-play-circle svg { width: 18px; height: 18px; }
       .btn-top-ai span { display: none; }
       .btn-top-ai { padding: 6px 9px; }
+      .btn-view-toggle span { display: none; }
+      .btn-view-toggle { padding: 6px 9px; }
     }
   </style>
 </head>
@@ -507,10 +757,14 @@
       </button>
       <div class="header-page-meta">
         <div class="header-page-title">Karya Member</div>
-        <div class="header-page-sub">Galeri video animasi AI peserta Asdos</div>
+        <div class="header-page-sub" id="karyaHeaderSub">FYP video animasi AI peserta Asdos</div>
       </div>
     </div>
     <div class="top-nav-right" id="karyaTopRight">
+      <button type="button" id="btnToggleKaryaView" class="btn-view-toggle" title="Ganti tampilan antara FYP &amp; Feeds Galeri" aria-label="Ganti ke mode Feeds Galeri">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Feeds</span>
+      </button>
       <a href="asdos-ai.html" class="btn-top-ai" title="Tanya Asdos AI kapan saja">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
         <span>Asdos AI</span>
@@ -546,12 +800,123 @@
 
 <script src="lms-db.js?v=20261213-st2"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
-<script src="lms-nav.js?v=20261213-ap3"></script>
+<script src="lms-nav.js?v=20261213-ap4"></script>
 <script>
 (function () {
   'use strict';
 
   var karyaCategoryFilter = 'Semua';
+  var karyaViewMode = 'fyp'; // Default utama = FYP TikTok; opsi 'grid' (Feeds) lebih tersembunyi via toggle
+  var activeFypIndex = 0;
+  var fypObserver = null;
+
+  function updateViewToggleUi() {
+    var btn = document.getElementById('btnToggleKaryaView');
+    var sub = document.getElementById('karyaHeaderSub');
+    if (sub) {
+      sub.textContent = (karyaViewMode === 'fyp')
+        ? 'FYP video animasi AI peserta Asdos'
+        : 'Mode Feeds Galeri karya member';
+    }
+    if (!btn) return;
+    if (karyaViewMode === 'fyp') {
+      btn.title = 'Lihat semua karya dalam mode Feeds Galeri';
+      btn.setAttribute('aria-label', 'Lihat mode Feeds Galeri');
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' +
+        '<span>Feeds</span>';
+    } else {
+      btn.title = 'Kembali ke mode FYP TikTok';
+      btn.setAttribute('aria-label', 'Kembali ke mode FYP TikTok');
+      btn.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
+        '<span>FYP</span>';
+    }
+  }
+
+  function buildTikTokEmbedSrc(videoId) {
+    var cleanVid = String(videoId || '').replace(/[^0-9]/g, '');
+    return 'https://www.tiktok.com/player/v1/' + cleanVid + '?embed_from=oembed&music_info=1&description=0&autoplay=1&muted=1';
+  }
+
+  function activateFypSlide(idx) {
+    var track = document.getElementById('karyaFypTrack');
+    if (!track) return;
+    var slides = track.querySelectorAll('.karya-fyp-slide');
+    if (!slides.length) return;
+
+    var clamped = Math.max(0, Math.min(slides.length - 1, idx));
+    activeFypIndex = clamped;
+
+    for (var i = 0; i < slides.length; i++) {
+      var slot = slides[i].querySelector('.karya-fyp-iframe-slot');
+      var vid = slides[i].getAttribute('data-fyp-vid');
+      if (!slot || !vid) continue;
+      if (i === clamped) {
+        if (!slot.querySelector('iframe')) {
+          var iframe = document.createElement('iframe');
+          iframe.src = buildTikTokEmbedSrc(vid);
+          iframe.title = slides[i].getAttribute('data-fyp-title') || 'Video Karya Member';
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';
+          iframe.allowFullscreen = true;
+          slot.appendChild(iframe);
+        }
+      } else if (slot.firstChild) {
+        slot.innerHTML = '';
+      }
+    }
+
+    var prevBtn = document.getElementById('btnFypPrev');
+    var nextBtn = document.getElementById('btnFypNext');
+    var countEl = document.getElementById('fypRailCounter');
+    if (prevBtn) prevBtn.disabled = (clamped <= 0);
+    if (nextBtn) nextBtn.disabled = (clamped >= slides.length - 1);
+    if (countEl) countEl.textContent = (clamped + 1) + '/' + slides.length;
+  }
+
+  function stepFypSlide(delta) {
+    var track = document.getElementById('karyaFypTrack');
+    if (!track) return;
+    var slides = track.querySelectorAll('.karya-fyp-slide');
+    if (!slides.length) return;
+    var next = Math.max(0, Math.min(slides.length - 1, activeFypIndex + delta));
+    var targetSlide = slides[next];
+    if (targetSlide && targetSlide.scrollIntoView) {
+      targetSlide.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (targetSlide) {
+      track.scrollTop = targetSlide.offsetTop;
+    }
+    activateFypSlide(next);
+  }
+
+  function initFypObserver() {
+    if (fypObserver) {
+      fypObserver.disconnect();
+      fypObserver = null;
+    }
+    var track = document.getElementById('karyaFypTrack');
+    if (!track) return;
+    var slides = track.querySelectorAll('.karya-fyp-slide');
+    if (!slides.length) return;
+
+    activateFypSlide(0);
+
+    if (typeof IntersectionObserver !== 'function') return;
+    fypObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          var idx = parseInt(entry.target.getAttribute('data-fyp-idx'), 10);
+          if (!isNaN(idx) && idx !== activeFypIndex) {
+            activateFypSlide(idx);
+          }
+        }
+      });
+    }, { root: track, threshold: 0.6 });
+
+    for (var i = 0; i < slides.length; i++) {
+      fypObserver.observe(slides[i]);
+    }
+  }
 
   function escapeHtml(str) {
     return String(str || '').replace(/[&<>"']/g, function (c) {
@@ -638,6 +1003,66 @@
       return;
     }
 
+    if (karyaViewMode === 'fyp') {
+      var fypSlidesHtml = filtered.map(function (item, idx) {
+        var cleanVid = String(item.videoId || '').replace(/[^0-9]/g, '');
+        var safeTitle = escapeHtml(item.title || 'Karya Animasi AI Member');
+        var safeAuthor = escapeHtml(item.memberName || 'Member Asdos') + (item.tiktokHandle ? (' · ' + escapeHtml(item.tiktokHandle)) : '');
+        var safeCat = escapeHtml(item.category || 'Karya');
+        var safeUrl = escapeHtml(item.tiktokUrl || ('https://www.tiktok.com/video/' + encodeURIComponent(item.videoId)));
+        var posterHtml = item.thumbnailUrl
+          ? '<img class="karya-fyp-poster" src="' + escapeHtml(item.thumbnailUrl) + '" alt="' + safeTitle + '" loading="lazy">'
+          : '<div class="karya-fyp-fallback-bg">' +
+              '<svg viewBox="0 0 24 24" width="38" height="38" stroke="#FFF3BF" stroke-width="1.8" fill="none"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
+              '<div style="font-size:13px;font-weight:800">' + safeAuthor + '</div>' +
+              '<div style="font-size:11.5px;opacity:0.75">Memuat pemutar TikTok...</div>' +
+            '</div>';
+
+        return '<article class="karya-fyp-slide" data-fyp-idx="' + idx + '" data-fyp-vid="' + escapeHtml(cleanVid) + '" data-fyp-title="' + safeTitle + '">' +
+          '<div class="karya-fyp-video-area">' +
+            posterHtml +
+            '<div class="karya-fyp-top-pills">' +
+              '<span class="karya-fyp-pill is-cat">' + safeCat + '</span>' +
+              '<span class="karya-fyp-sound-hint">Ketuk video untuk suara</span>' +
+            '</div>' +
+            '<div class="karya-fyp-iframe-slot"></div>' +
+          '</div>' +
+          '<div class="karya-fyp-meta-bar">' +
+            '<div class="karya-fyp-meta-text">' +
+              '<div class="karya-fyp-author">' + safeAuthor + '</div>' +
+              '<div class="karya-fyp-title">' + safeTitle + '</div>' +
+            '</div>' +
+            '<a class="karya-fyp-open-btn" href="' + safeUrl + '" target="_blank" rel="noopener noreferrer">TikTok &nearr;</a>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+
+      mount.innerHTML = catBarHtml +
+        '<section class="karya-fyp-stage" aria-label="FYP Video Karya Member">' +
+          '<div class="karya-fyp-track" id="karyaFypTrack">' + fypSlidesHtml + '</div>' +
+          (filtered.length > 1
+            ? '<div class="karya-fyp-nav-rail">' +
+                '<button type="button" class="karya-rail-btn" id="btnFypPrev" title="Video sebelumnya" aria-label="Video sebelumnya">' +
+                  '<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.6" fill="none"><polyline points="18 15 12 9 6 15"/></svg>' +
+                '</button>' +
+                '<span class="karya-rail-counter" id="fypRailCounter">1/' + filtered.length + '</span>' +
+                '<button type="button" class="karya-rail-btn" id="btnFypNext" title="Video berikutnya" aria-label="Video berikutnya">' +
+                  '<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.6" fill="none"><polyline points="6 9 12 15 18 9"/></svg>' +
+                '</button>' +
+              '</div>'
+            : '') +
+        '</section>';
+
+      updateViewToggleUi();
+      initFypObserver();
+      return;
+    }
+
+    if (fypObserver) {
+      fypObserver.disconnect();
+      fypObserver = null;
+    }
+
     var cardsHtml = filtered.map(function (item) {
       var safeId = escapeHtml(item.id || item.videoId);
       var safeTitle = escapeHtml(item.title || 'Karya Animasi AI Member');
@@ -646,7 +1071,7 @@
       var safeUrl = escapeHtml(item.tiktokUrl || ('https://www.tiktok.com/video/' + encodeURIComponent(item.videoId)));
       var thumbHtml = item.thumbnailUrl
         ? '<img class="karya-facade-img" src="' + escapeHtml(item.thumbnailUrl) + '" alt="' + safeTitle + '" loading="lazy">'
-        : '';
+        : '<div class="karya-fallback-cover"><span>' + escapeHtml(item.tiktokHandle || item.memberName || 'TikTok Video') + '</span></div>';
 
       return '<article class="karya-card">' +
         '<div class="karya-media-wrap">' +
@@ -670,6 +1095,7 @@
       '</article>';
     }).join('');
 
+    updateViewToggleUi();
     mount.innerHTML = headerHtml + catBarHtml + '<div class="karya-grid">' + cardsHtml + '</div>';
   }
 
@@ -729,10 +1155,29 @@
           renderKaryaMember();
           return;
         }
+        var prevBtn = e.target.closest('#btnFypPrev');
+        if (prevBtn) {
+          stepFypSlide(-1);
+          return;
+        }
+        var nextBtn = e.target.closest('#btnFypNext');
+        if (nextBtn) {
+          stepFypSlide(1);
+          return;
+        }
         var playBtn = e.target.closest('[data-karya-play]');
         if (playBtn) {
           openTikTokPlayerModal(playBtn.getAttribute('data-karya-play'));
         }
+      });
+    }
+
+    var viewToggleBtn = document.getElementById('btnToggleKaryaView');
+    if (viewToggleBtn && viewToggleBtn.dataset.bound !== '1') {
+      viewToggleBtn.dataset.bound = '1';
+      viewToggleBtn.addEventListener('click', function () {
+        karyaViewMode = (karyaViewMode === 'fyp') ? 'grid' : 'fyp';
+        renderKaryaMember();
       });
     }
 
@@ -760,18 +1205,30 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeTikTokPlayerModal();
+    if (karyaViewMode === 'fyp') {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepFypSlide(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepFypSlide(-1);
+      }
+    }
   });
 
   document.addEventListener('DOMContentLoaded', async function () {
     if (window.LMS_DB && window.LMS_DB.getGlobalSettingFromSupabase) {
       try {
-        await window.LMS_DB.getGlobalSettingFromSupabase('hall_of_fame');
+        var remoteHof = await window.LMS_DB.getGlobalSettingFromSupabase('hall_of_fame');
+        if (Array.isArray(remoteHof)) {
+          try { localStorage.setItem('asdos_lms_hall_of_fame_v1', JSON.stringify(remoteHof)); } catch (e) {}
+        }
         var nextSignature = JSON.stringify(getActiveHallOfFameList());
         if (nextSignature !== initialSignature) {
           initialSignature = nextSignature;
           renderKaryaMember();
         }
-        window.LMS_DB.getGlobalSettingFromSupabase('info');
+        window.LMS_DB.getGlobalSettingFromSupabase('info_settings');
       } catch (err) {
         console.warn('[karya] Gagal sync hall_of_fame dari Supabase:', err);
       }

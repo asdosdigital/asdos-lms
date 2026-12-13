@@ -241,7 +241,7 @@
           '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
           '<span>Karya Member</span>' +
         '</a>' +
-        '<a class="sb-nav-item" href="asdos-ai.html">' +
+        '<a class="sb-nav-item' + (t === 'ai' ? ' active' : '') + '" href="asdos-ai.html">' +
           '<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>' +
           '<span>Tanya Asdos AI</span>' +
         '</a>' +

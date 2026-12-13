@@ -9,6 +9,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="lms-nav.css?v=20261213-hof1">
   <style>
     :root {
       --bg: #FFF9F0;
@@ -1008,7 +1009,9 @@
 
     @media (max-width: 600px) {
       .topbar { padding: 10px 12px; }
+      .brand-logo { display: none; }
       .brand-sub { display: none; }
+      .status-badge { font-size: 10.5px; padding: 2px 7px; }
       .btn-ghost span { display: none; }
       .btn-ghost { padding: 7px 9px; }
       .msg-row { max-width: 95%; }
@@ -1025,6 +1028,9 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand-group">
+      <button type="button" id="btnSidebarToggle" class="btn-hamburger" onclick="if(window.ASDOS_NAV)window.ASDOS_NAV.toggleSidebar()" aria-label="Buka menu sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="15" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
       <img src="asdos-square.png" alt="Asdos Digital Academy" class="brand-logo" width="38" height="38">
       <div class="brand-text">
         <div class="brand-title">
@@ -1222,6 +1228,9 @@
 
 <div class="toast-pill" id="toastPill" role="status"></div>
 
+<script src="lms-db.js?v=20261213-st2"></script>
+<script src="lms-core.js?v=20261202-f2"></script>
+<script src="lms-nav.js?v=20261213-ap4"></script>
 <script>
   (function () {
     'use strict';
@@ -2200,6 +2209,9 @@
     });
 
     (async function restoreCachedMentor() {
+      if (window.ASDOS_NAV) {
+        window.ASDOS_NAV.init({ activeTab: 'ai', dockVisible: false });
+      }
       var savedPin = getCachedPin();
       if (!savedPin) return;
       try {
