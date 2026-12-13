@@ -2182,7 +2182,7 @@
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
       <div class="tour-actions">
         <button type="button" class="tour-btn-prev" id="tourPrevBtn" onclick="prevTourStep()">Kembali</button>
-        <button type="button" class="tour-btn-prev" id="tourStudioBtn" style="display:none;border-color:var(--brand);color:var(--brand-dark)" onclick="finishOnboardingTour('studio')">Tur Studio &rarr;</button>
+        <button type="button" class="tour-btn-prev" id="tourStudioBtn" style="display:none;border-color:var(--brand);color:var(--brand-dark)" onclick="finishOnboardingTour('studio')">Tur Prompt &rarr;</button>
         <button type="button" class="tour-btn-next" id="tourNextBtn" onclick="nextTourStep()">Lanjut &rarr;</button>
       </div>
     </div>
@@ -2191,7 +2191,7 @@
 
 <script src="lms-db.js?v=20261213-st2"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
-<script src="lms-nav.js?v=20261213-st2"></script>
+<script src="lms-nav.js?v=20261213-ap1"></script>
 <script>
 // ==========================================================================
 // STATE HALAMAN BELAJAR
@@ -4189,16 +4189,16 @@ const ONBOARDING_TOUR_STEPS = [
     tab: 0,
     target: '#btnSidebarToggle',
     stickyTarget: true,
-    title: 'Menu (\u2630), Rakit Prompt & Karya Member',
-    desc: 'Gunakan bar Belajar \u2022 Rakit Prompt \u2022 Karya (di bawah saat pakai HP) atau menu garis tiga ini untuk merakit prompt di Studio Prompt, melihat Karya Member, Tanya Asdos AI, dan kontak WhatsApp Mentor.',
+    title: 'Menu (\u2630), Asdos Prompt & Karya Member',
+    desc: 'Gunakan bar Belajar \u2022 Asdos Prompt \u2022 Karya (di bawah saat pakai HP) atau menu garis tiga ini untuk merakit prompt di Asdos Prompt, melihat Karya Member, Tanya Asdos AI, dan kontak WhatsApp Mentor.',
     ctaLabel: 'Lanjut \u2192'
   },
   {
     tab: 0,
     target: '#continueHighlightCard',
     isFinal: true,
-    title: 'Semua Siap! Mulai Day 1 atau Cek Studio Prompt',
-    desc: 'Supaya praktikmu urut, yuk mulai dari Day 1! Atau klik "Tur Studio" jika ingin panduan interaktif merakit prompt lebih dulu (panduan Studio juga otomatis muncul saat pertama buka Rakit Prompt).',
+    title: 'Semua Siap! Mulai Day 1 atau Cek Asdos Prompt',
+    desc: 'Supaya praktikmu urut, yuk mulai dari Day 1! Atau klik "Tur Prompt" jika ingin panduan interaktif Asdos Prompt lebih dulu (panduan juga otomatis muncul saat pertama buka Asdos Prompt).',
     ctaLabel: 'Mulai dari Day 1 \u2192'
   }
 ];

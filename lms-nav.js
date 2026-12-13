@@ -166,7 +166,7 @@
       '</a>' +
       '<a href="studio-prompt.html" class="mobile-bottom-btn' + (t === 'prompt' ? ' active' : '') + '" data-nav-tab="prompt">' +
         '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
-        '<span>Rakit Prompt</span>' +
+        '<span>Asdos Prompt</span>' +
       '</a>' +
       '<a href="karya.html" class="mobile-bottom-btn' + (t === 'karya' ? ' active' : '') + '" data-nav-tab="karya">' +
         '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
@@ -191,7 +191,7 @@
         '</a>' +
         '<a href="studio-prompt.html" class="dash-tab-btn' + (t === 'prompt' ? ' active' : '') + '" id="deskTabStudioLink" data-nav-tab="prompt">' +
           '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
-          '<span>Rakit Prompt</span>' +
+          '<span>Asdos Prompt</span>' +
         '</a>' +
         '<a href="karya.html" class="dash-tab-btn' + (t === 'karya' ? ' active' : '') + '" id="deskTabKaryaLink" data-nav-tab="karya">' +
           '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
@@ -235,7 +235,7 @@
         '</a>' +
         '<a class="sb-nav-item' + (t === 'prompt' ? ' active' : '') + '" href="studio-prompt.html">' +
           '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
-          '<span>Studio Rakit Prompt</span>' +
+          '<span>Asdos Prompt</span>' +
         '</a>' +
         '<a class="sb-nav-item' + (t === 'karya' ? ' active' : '') + '" href="karya.html">' +
           '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>' +
@@ -402,7 +402,7 @@
       '<div class="mentor-help-section">' +
         '<h4>Alat Utama Kelas Asdos</h4>' +
         '<div class="asdos-compact-grid">' +
-          renderAsdosCompactCard({ title: 'Studio Rakit Prompt', desc: 'Pengganti Custom GPT — rakit & salin prompt siap tempel', url: 'studio-prompt.html' }) +
+          renderAsdosCompactCard({ title: 'Asdos Prompt', desc: 'Pengganti Custom GPT — rakit & salin prompt siap tempel', url: 'studio-prompt.html' }) +
           renderAsdosCompactCard({ title: 'Tanya Asdos AI', desc: 'Asisten AI 24 jam khusus materi animasi AI Asdos', url: 'asdos-ai.html' }) +
           cleanTools.map(renderAsdosCompactCard).join('') +
         '</div>' +
