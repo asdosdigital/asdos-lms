@@ -1393,7 +1393,7 @@
       if (low.indexOf('capcut.com') !== -1) return { label: 'Buka CapCut', kind: 'tool' };
       if (low.indexOf('wa.me/') !== -1) return { label: 'Chat WhatsApp Mentor', kind: 'tool' };
       if (low.indexOf('akademianimasi.my.id') !== -1) {
-        if (low.indexOf('studio-prompt') !== -1) return { label: 'Buka Asdos Prompt', kind: 'lms' };
+        if (low.indexOf('asdos-prompt') !== -1 || low.indexOf('studio-prompt') !== -1) return { label: 'Buka Asdos Prompt', kind: 'lms' };
         var dayMatch = low.match(/day\s*(\d+)/);
         if (dayMatch) return { label: 'Buka Materi Day ' + dayMatch[1], kind: 'lms' };
         if (low.indexOf('dashboard') !== -1) return { label: 'Buka Ruang Belajar', kind: 'lms' };

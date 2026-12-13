@@ -3,7 +3,7 @@
  * Menyatukan Desktop Tab Bar, Mobile Floating Bottom Dock, Sidebar Menu,
  * Modal Program 7 Hari, dan Modal Bantuan & Kontak Mentor di semua halaman utama:
  * - dashboard.html (activeTab: 'belajar')
- * - studio-prompt.html (activeTab: 'prompt')
+ * - asdos-prompt.html (activeTab: 'prompt')
  * - karya.html (activeTab: 'karya')
  */
 (function () {
@@ -164,7 +164,7 @@
         '<svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>' +
         '<span>Belajar</span>' +
       '</a>' +
-      '<a href="studio-prompt.html" class="mobile-bottom-btn' + (t === 'prompt' ? ' active' : '') + '" data-nav-tab="prompt">' +
+      '<a href="asdos-prompt.html" class="mobile-bottom-btn' + (t === 'prompt' ? ' active' : '') + '" data-nav-tab="prompt">' +
         '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
         '<span>Asdos Prompt</span>' +
       '</a>' +
@@ -189,7 +189,7 @@
           '<svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>' +
           '<span>Belajar</span>' +
         '</a>' +
-        '<a href="studio-prompt.html" class="dash-tab-btn' + (t === 'prompt' ? ' active' : '') + '" id="deskTabStudioLink" data-nav-tab="prompt">' +
+        '<a href="asdos-prompt.html" class="dash-tab-btn' + (t === 'prompt' ? ' active' : '') + '" id="deskTabStudioLink" data-nav-tab="prompt">' +
           '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
           '<span>Asdos Prompt</span>' +
         '</a>' +
@@ -233,7 +233,7 @@
           '<svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>' +
           '<span>Materi Belajar</span>' +
         '</a>' +
-        '<a class="sb-nav-item' + (t === 'prompt' ? ' active' : '') + '" href="studio-prompt.html">' +
+        '<a class="sb-nav-item' + (t === 'prompt' ? ' active' : '') + '" href="asdos-prompt.html">' +
           '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
           '<span>Asdos Prompt</span>' +
         '</a>' +
@@ -250,7 +250,7 @@
           '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
           '<span>Peta Program 7 Hari</span>' +
         '</button>' +
-        '<a class="sb-nav-item" href="studio-prompt.html?view=favs">' +
+        '<a class="sb-nav-item" href="asdos-prompt.html?view=favs">' +
           '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
           '<span>Prompt Favorit Saya</span>' +
         '</a>' +
@@ -402,7 +402,7 @@
       '<div class="mentor-help-section">' +
         '<h4>Alat Utama Kelas Asdos</h4>' +
         '<div class="asdos-compact-grid">' +
-          renderAsdosCompactCard({ title: 'Asdos Prompt', desc: 'Pengganti Custom GPT — rakit & salin prompt siap tempel', url: 'studio-prompt.html' }) +
+          renderAsdosCompactCard({ title: 'Asdos Prompt', desc: 'Pengganti Custom GPT — rakit & salin prompt siap tempel', url: 'asdos-prompt.html' }) +
           renderAsdosCompactCard({ title: 'Tanya Asdos AI', desc: 'Asisten AI 24 jam khusus materi animasi AI Asdos', url: 'asdos-ai.html' }) +
           cleanTools.map(renderAsdosCompactCard).join('') +
         '</div>' +
@@ -507,7 +507,7 @@
   function scheduleSiblingPrefetch() {
     if (!document.head || document.head.dataset.asdosPrefetched === '1') return;
     document.head.dataset.asdosPrefetched = '1';
-    var pages = ['dashboard.html', 'studio-prompt.html', 'karya.html'];
+    var pages = ['dashboard.html', 'asdos-prompt.html', 'karya.html'];
     var run = function () {
       pages.forEach(function (href) {
         try {

@@ -2191,7 +2191,7 @@
 
 <script src="lms-db.js?v=20261213-st2"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
-<script src="lms-nav.js?v=20261213-ap1"></script>
+<script src="lms-nav.js?v=20261213-ap3"></script>
 <script>
 // ==========================================================================
 // STATE HALAMAN BELAJAR
@@ -2234,7 +2234,7 @@ function closeTopAvatarMenu() {
 
 function goToDashboardTab(index) {
   if (index === 1) {
-    window.location.href = 'studio-prompt.html';
+    window.location.href = 'asdos-prompt.html';
   } else if (index === 2) {
     window.location.href = 'karya.html';
   }
@@ -4451,7 +4451,7 @@ function finishOnboardingTour(goDay1 = false) {
   }
 
   if (goDay1 === 'studio') {
-    window.location.href = 'studio-prompt.html?tour=1';
+    window.location.href = 'asdos-prompt.html?tour=1';
     return;
   }
 
@@ -4507,7 +4507,7 @@ try {
   const earlyQp = new URLSearchParams(window.location.search);
   const earlyTab = earlyQp.get('tab');
   if (earlyTab === 'prompt') {
-    window.location.replace(earlyQp.get('view') === 'catalog' ? 'studio-prompt.html?view=catalog' : 'studio-prompt.html');
+    window.location.replace(earlyQp.get('view') === 'catalog' ? 'asdos-prompt.html?view=catalog' : 'asdos-prompt.html');
   } else if (earlyTab === 'karya') {
     window.location.replace('karya.html');
   }
