@@ -391,6 +391,21 @@
 
     var blocks = [baseBody, projectLines.join('\n')];
 
+    if (!isCharSheet && (charactersText || locationsText)) {
+      var refRules = [
+        '==================================================',
+        'ATURAN ASET REFERENSI WAJIB (CHARACTER & BACKGROUND)',
+        '=================================================='
+      ];
+      if (charactersText) {
+        refRules.push('- **WAJIB PROMPT CHARACTER SHEET:** Karena Karakter sudah diisi di atas, di bagian paling awal sebelum breakdown adegan kamu WAJIB menuliskan **1 codeblock khusus Prompt Character Sheet** (Bahasa Inggris, siap copy-paste ke generator gambar). Tampilkan seluruh karakter di atas secara utuh & konsisten (depan full-body, close-up wajah, samping/belakang, berlatar belakang polos netral tanpa properti agar mudah dikunci sebagai referensi).');
+      }
+      if (locationsText) {
+        refRules.push('- **WAJIB PROMPT BACKGROUND SHEET:** Karena Latar Tempat sudah diisi di atas, sebelum breakdown adegan kamu WAJIB menuliskan **1 codeblock khusus Prompt Background Sheet** (Bahasa Inggris, **tanpa karakter/orang di dalamnya**) yang mendeskripsikan detail lengkap setiap latar tempat di atas (tata letak, suasana, pencahayaan, properti utama, & gaya visual) agar latar selalu konsisten antar adegan.');
+      }
+      blocks.push(refRules.join('\n'));
+    }
+
     if (includeOmni) {
       var omniAdapted = ADAPTED_OFFICIAL_PROMPTS['prompt-1796855690026'];
       if (omniAdapted) {

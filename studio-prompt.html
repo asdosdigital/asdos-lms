@@ -2364,13 +2364,12 @@
           <span class="adv-field-hint"><strong>Text to Video:</strong> prompt adegan video mandiri siap tempel. <strong>Image to Video:</strong> AI pisahkan Prompt Gambar referensi lalu Prompt Gerakan Videonya.</span>
         </div>
 
-        <div class="field-block" style="gap:6px">
-          <span class="field-label" style="font-size:13px">Target Tempel Prompt</span>
+        <div class="field-block d-none" id="targetFlowBlock" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Pintasan Klip Pendek (&lt; 15 dtk)</span>
           <div class="chip-group" id="targetChips">
-            <button type="button" class="opt-chip selected" data-target="chatgpt_flow">ChatGPT / Gemini &rarr; Generator Video (Lengkap)</button>
-            <button type="button" class="opt-chip d-none" id="btnTargetDirectFlow" data-target="direct_flow">Langsung Google Flow (Ringkas)</button>
+            <button type="button" class="opt-chip" id="btnTargetDirectFlow" data-target="direct_flow">Langsung Google Flow (Ringkas)</button>
           </div>
-          <div class="direct-flow-hint" id="directFlowHint">Opsi "Langsung Google Flow" otomatis muncul bila durasi dipilih di bawah 15 detik (5–10 dtk).</div>
+          <div class="direct-flow-hint" id="directFlowHint">Opsional untuk video 5–10 detik: aktifkan tombol di atas bila ingin 1 prompt ringkas langsung ke Google Flow (tanpa lewat ChatGPT/Gemini).</div>
         </div>
 
         <label class="check-line">
@@ -2538,7 +2537,7 @@
 <script src="lms-core.js?v=20261202-f2"></script>
 <script src="lms-nav.js?v=20261213-ap1"></script>
 <script src="studio-prompt-catalog.js?v=20261213-st2"></script>
-<script src="studio-prompts-adapted.js?v=20261213-st2"></script>
+<script src="studio-prompts-adapted.js?v=20261213-ap2"></script>
 <script>
   (function () {
     'use strict';
@@ -2565,7 +2564,7 @@
       ideaCategory: 'Semua',
       selectedVideoId: '',
       selectedStyleId: 'style-default',
-      topic: 'kenapa langit warnanya biru',
+      topic: '',
       format: 'Shorts / Reels 9:16',
       durationSeconds: 30,
       duration: '30 detik (~3 adegan)',
@@ -2595,6 +2594,7 @@
     var durationCustomInput = document.getElementById('durationCustomInput');
     var durationSlider = document.getElementById('durationSlider');
     var durationSummaryBadge = document.getElementById('durationSummaryBadge');
+    var targetFlowBlock = document.getElementById('targetFlowBlock');
     var btnTargetDirectFlow = document.getElementById('btnTargetDirectFlow');
     var directFlowHint = document.getElementById('directFlowHint');
     var extraCharactersInput = document.getElementById('extraCharactersInput');
@@ -3401,16 +3401,16 @@
 
     function syncTargetFlowVisibility() {
       var allowDirect = state.durationSeconds < 15;
-      if (btnTargetDirectFlow) {
-        btnTargetDirectFlow.classList.toggle('d-none', !allowDirect);
+      if (targetFlowBlock) {
+        targetFlowBlock.classList.toggle('d-none', !allowDirect);
       }
       if (!allowDirect && state.targetMode === 'direct_flow') {
         state.targetMode = 'chatgpt_flow';
       }
       if (directFlowHint) {
         directFlowHint.textContent = allowDirect
-          ? 'Durasi di bawah 15 detik aktif — opsi "Langsung Google Flow" tersedia!'
-          : 'Opsi "Langsung Google Flow" otomatis muncul bila durasi dipilih di bawah 15 detik (5–10 dtk).';
+          ? 'Opsional untuk video 5–10 detik: aktifkan tombol di atas bila ingin 1 prompt ringkas langsung ke Google Flow (tanpa lewat ChatGPT/Gemini).'
+          : '';
       }
     }
 
@@ -3882,9 +3882,9 @@
     });
 
     document.getElementById('targetChips').addEventListener('click', function (e) {
-      var c = e.target.closest('[data-target]');
+      var c = e.target.closest('[data-target="direct_flow"]');
       if (!c) return;
-      state.targetMode = c.getAttribute('data-target');
+      state.targetMode = state.targetMode === 'direct_flow' ? 'chatgpt_flow' : 'direct_flow';
       syncChipSelections();
       updatePromptCard();
     });
