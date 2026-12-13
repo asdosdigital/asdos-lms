@@ -325,7 +325,9 @@
     var vid = opts.videoItem;
     var sty = opts.styleItem;
     var topicText = String(opts.topic || '').trim() || '[Tulis topik video kamu di sini]';
-    var extraText = String(opts.extraSubject || '').trim();
+    var charactersText = String(opts.characters || opts.extraSubject || '').trim();
+    var locationsText = String(opts.locations || '').trim();
+    var generationMode = opts.generationMode === 'image_to_video' ? 'image_to_video' : 'text_to_video';
     var formatText = opts.format || 'Shorts / Reels 9:16';
     var durationText = opts.duration || '30 detik (3 adegan)';
     var voiceText = opts.voice || 'Hangat dan santai';
@@ -333,7 +335,7 @@
     var includeOmni = Boolean(opts.includeOmniRevision);
     var useOriginalRaw = Boolean(opts.useOriginalRaw);
 
-    var adapted = (!useOriginalRaw && vid && !vid.isNewDraft) ? ADAPTED_OFFICIAL_PROMPTS[vid.id] : null;
+    var adapted = (!useOriginalRaw && vid && vid.tier !== 'community') ? ADAPTED_OFFICIAL_PROMPTS[vid.id] : null;
     var isCharSheet = vid && vid.title.toLowerCase().indexOf('character sheet') !== -1;
 
     // Mode 1: Langsung Google Flow (Ringkas) untuk non-Character Sheet
@@ -343,16 +345,17 @@
         : 'Expressive clean 3D cartoon animation style, warm lighting, high detail';
       return [
         'Create a cinematic AI animation scene about: "' + topicText + '".',
-        extraText ? ('Character / Product focus: ' + extraText + '.') : '',
+        charactersText ? ('Characters / Product: ' + charactersText + '.') : '',
+        locationsText ? ('Setting / Locations: ' + locationsText + '.') : '',
         'Visual Style: ' + styleClause,
-        'Aspect Ratio: ' + formatText + ' | Clip pacing: ' + durationText + ' | Mood/Voice: ' + voiceText + '.',
+        'Aspect Ratio: ' + formatText + ' | Clip pacing: ' + durationText + ' | Mood/Voice: ' + voiceText + ' | Workflow: ' + (generationMode === 'image_to_video' ? 'Image to Video' : 'Text to Video') + '.',
         'Smooth natural camera movement, strong character consistency, crisp storytelling visual, no watermark, no random text.'
       ].filter(Boolean).join('\n\n');
     }
 
     // Mode 2: Prompt Character Sheet (Direct Template Substitution — 0 redundansi!)
     if (adapted && adapted.mode === 'direct_template') {
-      var charDesc = extraText ? (topicText + ' — ' + extraText) : topicText;
+      var charDesc = charactersText ? (topicText + ' — ' + charactersText) : topicText;
       var styleVal = (sty && sty.promptText)
         ? (sty.title + ' — ' + sty.promptText.trim())
         : 'Stylized 3D Cartoon (Pixar-quality, ekspresif dan ramah)';
@@ -361,18 +364,24 @@
         .replace('{{GAYA_VISUAL_CS}}', styleVal);
     }
 
-    // Mode 3: Engine Prompt (Adaptasi Seamless / Draft Baru / Mode Bandingkan Asli)
+    // Mode 3: Engine Prompt (Adaptasi Seamless / Resmi / Komunitas / Bandingkan Asli)
     var baseBody = adapted ? adapted.promptText : (vid && vid.promptText ? vid.promptText.trim() : '');
     var styleSummary = (sty && sty.promptText)
       ? (sty.title + '\n' + sty.promptText.trim())
       : 'Ikut Bawaan (gunakan gaya paling sesuai standar prompt di atas secara konsisten)';
+
+    var modeInstruction = generationMode === 'image_to_video'
+      ? 'Image to Video — WAJIB keluarkan (1) Prompt Gambar terlebih dahulu untuk membuat frame awal referensi yang presisi, lalu (2) Prompt Gerakan Video per adegan (fokus aksi, ekspresi, dialog, & kamera dari frame gambar tersebut).'
+      : 'Text to Video (Default) — WAJIB jadikan setiap Prompt Video per adegan berdiri utuh mandiri (sudah memuat deskripsi lengkap karakter, latar tempat, komposisi visual, pencahayaan, gerakan kamera, aksi & dialog) agar bisa langsung ditempel ke generator video (Flow / Muse / Nexabot / dll.).';
 
     var projectLines = [
       '==================================================',
       'DATA PROYEK SAYA',
       '==================================================',
       '- Topik / Ide Utama: ' + topicText,
-      extraText ? ('- Detail Karakter / Produk: ' + extraText) : '',
+      charactersText ? ('- Karakter (boleh lebih dari 1): ' + charactersText) : '',
+      locationsText ? ('- Latar Tempat (boleh lebih dari 1): ' + locationsText) : '',
+      '- Mode Generasi Video: ' + modeInstruction,
       '- Format Rasio: ' + formatText,
       '- Target Durasi: ' + durationText,
       '- Nada Suara / VO: ' + voiceText,

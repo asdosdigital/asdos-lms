@@ -1,7 +1,8 @@
 /* ==========================================================================
-   ASDOS DIGITAL ACADEMY — KATALOG PROMPT BARU (DRAFT REVIEW) & BANK IDE
-   Dipisahkan dari Prompt Resmi Asdos (Supabase LMS_DB.getPrompts()) agar
-   mentor mudah meninjau, mengedit, lalu mempromosikannya menjadi Prompt Resmi.
+   ASDOS DIGITAL ACADEMY — KATALOG STUDIO RESMI, KOMUNITAS & PRESET ACAK
+   Seluruh 11 template hasil kurasi kini masuk kelompok Resmi Asdos (dapat
+   dikelola & diedit lewat Panel Admin admin.html). Bagian Komunitas diisi
+   dinamis lewat Supabase oleh admin (tier: 'community').
    ========================================================================== */
 
 (function (global) {
@@ -21,15 +22,17 @@
     'prompt-1796648620733': 'assets/lms-media/studio/vid-cerita.jpg'
   };
 
-  var NEW_DRAFT_VIDEO_PROMPTS = [
+  var MIGRATED_OFFICIAL_VIDEO_PROMPTS = [
     {
       id: 'draft-vid-explainer-3d',
       title: 'Explainer 3D Penampang (Curiosity)',
       category: 'Prompt Video',
-      targetTool: 'ChatGPT / Gemini -> Google Flow',
-      isNewDraft: true,
-      sourceRef: 'GitHub: zack-d-films-ai-video-generator',
+      tier: 'official',
+      studioRole: 'video',
+      targetTool: 'ChatGPT / Gemini -> Flow / Muse / Nexabot',
+      isNewDraft: false,
       shortSummary: 'Video edukasi 3D rasa penasaran dengan efek penampang/ilustrasi jelas per adegan.',
+      description: 'Cocok untuk konten fakta sains, anatomi, dan cara kerja benda dengan visual penampang 3D yang menarik.',
       imageUrl: 'assets/lms-media/studio/vid-explainer-3d.jpg',
       previewBg: 'linear-gradient(135deg, #1E4E5F 0%, #2C7A8C 100%)',
       previewTag: '3D Explainer',
@@ -56,10 +59,12 @@
       id: 'draft-vid-micro-drama',
       title: 'Micro-Drama Sinematik 3 Adegan',
       category: 'Prompt Video',
-      targetTool: 'ChatGPT / Gemini -> Google Flow',
-      isNewDraft: true,
-      sourceRef: 'GitHub: Open-AI-Micro-Drama & google-flow-scripting',
+      tier: 'official',
+      studioRole: 'video',
+      targetTool: 'ChatGPT / Gemini -> Flow / Muse / Nexabot',
+      isNewDraft: false,
       shortSummary: 'Cerita pendek beremosi (Awal -> Konflik/Twist -> Solusi) dengan pengunci wajah karakter.',
+      description: 'Struktur cerita 3 babak pendek agar emosi penonton tersentuh atau terhibur sampai akhir.',
       imageUrl: 'assets/lms-media/studio/vid-micro-drama.svg',
       previewBg: 'linear-gradient(135deg, #2D4A3E 0%, #3E7B5F 100%)',
       previewTag: 'Micro-Drama',
@@ -83,10 +88,12 @@
       id: 'draft-vid-commercial-ad',
       title: 'Iklan Produk Komersial (Veo/Flow)',
       category: 'Prompt Video',
-      targetTool: 'ChatGPT / Gemini -> Google Flow',
-      isNewDraft: true,
-      sourceRef: 'GitHub: veo_prompts & awesome-veo-3-prompts',
+      tier: 'official',
+      studioRole: 'video',
+      targetTool: 'ChatGPT / Gemini -> Flow / Muse / Nexabot',
+      isNewDraft: false,
       shortSummary: 'Blueprint iklan produk profesional: Hero Shot makro, pemakaian nyata, dan penutup CTA.',
+      description: 'Fokus menonjolkan wujud dan manfaat produk dengan alur problem, hero shot, dan CTA.',
       imageUrl: 'assets/lms-media/studio/vid-commercial-ad.svg',
       previewBg: 'linear-gradient(135deg, #6B4423 0%, #B87333 100%)',
       previewTag: 'Iklan Produk',
@@ -110,10 +117,12 @@
       id: 'draft-vid-quick-charsheet',
       title: 'Character Sheet Cepat 3 Sudut (16:9)',
       category: 'Karakter & Skrip',
-      targetTool: 'Langsung Google Flow / ChatGPT',
-      isNewDraft: true,
-      sourceRef: 'GitHub: google-flow-scripting-skill',
+      tier: 'official',
+      studioRole: 'video',
+      targetTool: 'ChatGPT / Flow / Muse / Nexabot',
+      isNewDraft: false,
       shortSummary: 'Template cepat merancang 3 pose karakter (Depan, Close-Up, Samping) agar konsisten di Flow.',
+      description: 'Menghasilkan lembar referensi karakter 3 sudut supaya karakter tidak berubah wajah di tiap adegan.',
       imageUrl: 'assets/lms-media/studio/vid-quick-charsheet.svg',
       previewBg: 'linear-gradient(135deg, #3B4F6B 0%, #5B7FA6 100%)',
       previewTag: 'Character Sheet',
@@ -132,13 +141,16 @@
     }
   ];
 
-  var NEW_DRAFT_STYLE_PROMPTS = [
+  var MIGRATED_OFFICIAL_STYLE_PROMPTS = [
     {
       id: 'draft-style-pixar',
       title: 'Pixar 3D Cartoon',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: Awesome-AI-ImageStyles',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya animasi 3D ekspresif dengan mata besar, tekstur halus, dan pencahayaan hangat.',
       imageUrl: 'assets/lms-media/studio/style-pixar.jpg',
       previewBg: 'linear-gradient(145deg, #1F6B7A 0%, #56B4C6 100%)',
       previewBadge: '3D Hangat',
@@ -147,9 +159,12 @@
     {
       id: 'draft-style-claymation',
       title: 'Claymation Stop-Motion',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: Awesome-AI-ImageStyles & stopmagic',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya boneka tanah liat stop-motion buatan tangan yang unik dan menggemaskan.',
       imageUrl: 'assets/lms-media/studio/style-claymation.svg',
       previewBg: 'linear-gradient(145deg, #A85B3C 0%, #E09168 100%)',
       previewBadge: 'Tanah Liat',
@@ -158,9 +173,12 @@
     {
       id: 'draft-style-diorama',
       title: 'Diorama 3D Isometrik',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: Awesome-AI-ImageStyles & dioramas',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya miniatur ruangan atau dunia kecil isometrik 3D dengan sudut pandang atas yang rapi.',
       imageUrl: 'assets/lms-media/studio/style-diorama.jpg',
       previewBg: 'linear-gradient(145deg, #2E7D4F 0%, #6CC08A 100%)',
       previewBadge: 'Miniatur 3D',
@@ -169,9 +187,12 @@
     {
       id: 'draft-style-ghibli',
       title: 'Anime Hangat Sinematik',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: awesome-video-prompts',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya anime 2D lukisan tangan dengan latar pemandangan rindang dan cahaya senja lembut.',
       imageUrl: 'assets/lms-media/studio/style-ghibli.jpg',
       previewBg: 'linear-gradient(145deg, #3D6B82 0%, #86BBD8 100%)',
       previewBadge: '2D Anime',
@@ -180,9 +201,12 @@
     {
       id: 'draft-style-papercut',
       title: 'Kertas Guntingan (Papercut)',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: awesome-video-prompts',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya lapisan kertas guntingan bertumpuk dengan bayangan lembut ala buku cerita.',
       imageUrl: 'assets/lms-media/studio/style-papercut.jpg',
       previewBg: 'linear-gradient(145deg, #9E6A2C 0%, #E4B262 100%)',
       previewBadge: 'Craft Paper',
@@ -191,9 +215,12 @@
     {
       id: 'draft-style-voxel',
       title: 'Voxel / Low-Poly Retro',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: Awesome-AI-ImageStyles',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya balok 3D kotak-kotak (voxel) yang ceria dan penuh warna.',
       imageUrl: 'assets/lms-media/studio/style-voxel.svg',
       previewBg: 'linear-gradient(145deg, #4B4E7D 0%, #8689C2 100%)',
       previewBadge: 'Kotak 3D',
@@ -202,13 +229,117 @@
     {
       id: 'draft-style-cinematic',
       title: 'Sinematik Realistis',
-      category: 'Gaya Animasi',
-      isNewDraft: true,
-      sourceRef: 'GitHub: veo_prompts & veo-use',
+      category: 'Prompt Gaya',
+      tier: 'official',
+      studioRole: 'style',
+      targetTool: 'Semua Generator Gambar & Video',
+      isNewDraft: false,
+      shortSummary: 'Gaya foto/film nyata 35mm dengan pencahayaan alami dan bokeh lembut.',
       imageUrl: 'assets/lms-media/studio/style-cinematic.svg',
       previewBg: 'linear-gradient(145deg, #2A2420 0%, #63574F 100%)',
       previewBadge: 'Film 35mm',
       promptText: 'Photorealistic cinematic 35mm film aesthetic, natural golden-hour lighting, shallow depth of field with creamy bokeh, lifelike textures and natural skin tones, steady smooth dolly camera movement, clean commercial film color grading.'
+    }
+  ];
+
+  var CHARACTER_PRESETS = [
+    '1) Ibu Rina (35 thn, ramah, hijab dusty pink & apron krem)\n2) Adik Bima (6 thn, rambut ikal pakai kaos kuning ceria)',
+    'Kucing oranye gemuk pakai celemek bakso, kacamata bulat kecil, dan topi koki mungil',
+    '1) Mbak Dira (kreator muda ceria, kemeja linen sage & tote bag)\n2) Maskot botol tumbler mint bermata lucu yang bisa bicara',
+    'Nenek Sari (62 thn, lembut, berkebaya katun pastel) bersama seekor kucing abu-abu berbulu lebat',
+    '1) Dokter Gigi Tika (jas putih rapi & senyum menenangkan)\n2) Kuman Gula ungu mungil bertanduk lucu',
+    'Robot mini warna putih-teal dengan layar LED wajah ekspresif dan topi jerami kecil'
+  ];
+
+  var LOCATION_PRESETS = [
+    '1) Dapur rumah hangat dengan cahaya jendela pagi\n2) Teras depan rumah bertanaman hijau segar',
+    '1) Pasar tradisional pagi hari yang ramai warna-warni\n2) Ruang makan keluarga yang nyaman & rapi',
+    'Sudut kafe kecil bergaya kayu hangat dengan lampu gantung kuning lembut dan meja bar kopi',
+    '1) Halaman sekolah dasar ceria\n2) Ruang kelas papan tulis kayu dengan poster warna-warni',
+    'Studio podcast mini hangat dengan sofa krem, mikrofon meja, dan rak buku estetik di belakang',
+    'Kebun sayur halaman belakang saat golden hour sore yang damai'
+  ];
+
+  var CONTEXT_DETAIL_PRESETS = [
+    {
+      key: 'affiliate_iklan',
+      keywords: ['affiliate', 'iklan', 'promosi', 'komersial', 'produk', 'gamis', 'baju', 'skincare', 'serum', 'tumbler', 'bumbu', 'jualan', 'review'],
+      characters: [
+        '1) Kak Nadia (28 thn, ramah, hijab beige & outfit kasual rapi)\n2) Produk utama yang tampil tajam & proporsional di tangan',
+        '1) Ibu Rina (34 thn, ekspresif, blus katun pastel)\n2) Asisten mini karakter maskot merek yang menggemaskan',
+        'Host muda energik dengan kemeja linen sage memegang produk secara natural di dekat kamera'
+      ],
+      locations: [
+        '1) Ruang tamu minimalis terang cahaya jendela pagi\n2) Meja review estetik dengan dekor tanaman kecil',
+        '1) Dapur rumah bersih bernuansa kayu hangat\n2) Sudut teras depan saat cuaca cerah alami',
+        'Mini studio foto produk berlatar krem lembut dengan pencahayaan softbox natural'
+      ]
+    },
+    {
+      key: 'object_talk',
+      keywords: ['object talk', 'benda', 'wajan', 'hp', 'charger', 'es krim', 'kopi', 'botol', 'curhat', 'berbicara'],
+      characters: [
+        '1) Benda utama bergaya kartun hidup bermata ekspresif & mulut kecil lucu\n2) Benda pendamping mungil di sebelahnya dengan ekspresi kaget',
+        'Karakter benda sehari-hari berwajah imut lengkap dengan tangan-kaki mini yang ekspresif saat berdialog',
+        '1) Tokoh benda tua bijak berkacamata bulat kecil\n2) Tokoh benda baru yang ceria dan penuh semangat'
+      ],
+      locations: [
+        'Atas meja dapur hangat dengan sudut pandang makro setara tinggi benda',
+        'Meja kamar tidur estetik di samping lampu meja kuning redup yang cozy',
+        'Rak kulkas atau meja makan keluarga dengan latar bokeh lembut di belakang'
+      ]
+    },
+    {
+      key: 'podcast',
+      keywords: ['podcast', 'ngobrol', 'obrolan', 'debat', 'diskusi', 'host', 'tamu'],
+      characters: [
+        '1) Host utama (wanita ramah berkacamata, blazer santai krem)\n2) Bintang tamu ceria (hoodie pastel, gestur tangan aktif saat bicara)',
+        '1) Ibu Rina (gaya keibuan tenang, hijab sage)\n2) Kak Dira (kreator muda antusias dengan catatan kecil)',
+        'Dua sahabat karib karakter animasi duduk berhadapan santai sambil sesekali tertawa kecil'
+      ],
+      locations: [
+        'Studio podcast mini hangat dengan dua mikrofon meja, sofa krem, lampu neon lembut & rak buku estetik',
+        'Sudut ruang kerja cozy berlatar dinding bata putih, tanaman monstera, dan lampu meja hangat'
+      ]
+    },
+    {
+      key: 'fakta_edukasi',
+      keywords: ['fakta', 'unik', 'kenapa', 'sains', 'edukasi', 'explainer', 'penampang', 'bulan', 'langit', 'gunung', 'air', 'matematika', 'guru', 'anak', 'sejarah'],
+      characters: [
+        '1) Kak Bima (pemandu edukasi muda ramah berkacamata, jaket teal)\n2) Maskot robot mini melayang yang membantu menunjuk diagram',
+        'Karakter guru muda ceria menunjuk model visual 3D yang melayang jelas di depan kamera',
+        'Penjelajah cilik penuh rasa ingin tahu memakai ransel kecil dan kaca pembesar'
+      ],
+      locations: [
+        '1) Ruang diorama laboratorium mini penuh model peraga bersih\n2) Latar ilustrasi alam terbuka yang lapang',
+        'Ruang kelas hangat papan tulis kayu dengan model bumi/sains tiga dimensi di atas meja',
+        'Pemandangan alam cerah dengan visual penampang potong melintang yang rapi & jelas'
+      ]
+    },
+    {
+      key: 'cerita_drama',
+      keywords: ['cerita', 'dongeng', 'drama', 'micro-drama', 'kisah', 'kucing', 'semut', 'nenek', 'robot', 'petualangan'],
+      characters: [
+        '1) Kucing oranye gemuk bercelemek kain lucu & ekspresif\n2) Anak kecil berseragam bermain yang penasaran dan ceria',
+        '1) Nenek Sari (62 thn, lembut, berkebaya katun pastel)\n2) Kucing abu-abu setia yang selalu mengikuti ke mana pun',
+        '1) Tokoh utama berhati hangat dengan jaket kuning mencolok\n2) Sahabat mungilnya yang ceroboh tapi menggemaskan'
+      ],
+      locations: [
+        '1) Gang perumahan tradisional yang tenang saat senja keemasan\n2) Teras rumah kayu penuh pot bunga hangat',
+        '1) Dapur kayu klasik dengan uap masakan pagi\n2) Taman belakang rindang bermandikan sinar matahari sore',
+        '1) Jalan setapak desa yang damai\n2) Ruang keluarga hangat saat malam hari dengan lampu kuning lembut'
+      ]
+    },
+    {
+      key: 'character_sheet',
+      keywords: ['character sheet', 'karakter sheet', '3 sudut', 'referensi karakter'],
+      characters: [
+        'Satu karakter utama unik (misal: gadis kreator ceria berhijab dusty pink, kacamata bulat tipis, blazer krem & tas selempang cokelat)',
+        'Satu maskot hewan lucu (misal: kucing oranye chubby memakai celemek biru muda dan topi koki kecil)'
+      ],
+      locations: [
+        'Latar belakang studio netral abu-abu krem polos bersih tanpa distraksi (clean neutral backdrop)'
+      ]
     }
   ];
 
@@ -446,10 +577,18 @@
     }
   ];
 
+  var PROMOTED_OFFICIAL_PROMPTS = MIGRATED_OFFICIAL_VIDEO_PROMPTS.concat(MIGRATED_OFFICIAL_STYLE_PROMPTS);
+
   global.ASDOS_STUDIO_CATALOG = {
     OFFICIAL_916_THUMBS: OFFICIAL_916_THUMBS,
-    NEW_DRAFT_VIDEO_PROMPTS: NEW_DRAFT_VIDEO_PROMPTS,
-    NEW_DRAFT_STYLE_PROMPTS: NEW_DRAFT_STYLE_PROMPTS,
+    PROMOTED_OFFICIAL_PROMPTS: PROMOTED_OFFICIAL_PROMPTS,
+    MIGRATED_OFFICIAL_VIDEO_PROMPTS: MIGRATED_OFFICIAL_VIDEO_PROMPTS,
+    MIGRATED_OFFICIAL_STYLE_PROMPTS: MIGRATED_OFFICIAL_STYLE_PROMPTS,
+    NEW_DRAFT_VIDEO_PROMPTS: [],
+    NEW_DRAFT_STYLE_PROMPTS: [],
+    CHARACTER_PRESETS: CHARACTER_PRESETS,
+    LOCATION_PRESETS: LOCATION_PRESETS,
+    CONTEXT_DETAIL_PRESETS: CONTEXT_DETAIL_PRESETS,
     IDEA_BANK: IDEA_BANK
   };
 })(window);

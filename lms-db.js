@@ -18,6 +18,7 @@
   const KEY_INFO = 'asdos_lms_info_settings_v2';
   const KEY_PROMPTS = 'asdos_lms_prompts_v1';
   const KEY_PROMPT_CATEGORIES = 'asdos_lms_prompt_categories_v1';
+  const KEY_HALL_OF_FAME = 'asdos_lms_hall_of_fame_v1';
   const KEY_SUPABASE = 'asdos_lms_supabase_config_v1';
   const DEFAULT_PROMPT_CATEGORIES = [
     'Gaya Animasi',
@@ -1867,6 +1868,56 @@
     return { success: true, isHidden: !!list[idx].isHidden, prompt: list[idx] };
   }
 
+  function getPromptTier(p) {
+    return (p && p.tier === 'community') ? 'community' : 'official';
+  }
+
+  function getPromptStudioRole(p) {
+    if (!p) return 'video';
+    if (p.studioRole === 'video' || p.studioRole === 'style' || p.studioRole === 'revision') {
+      return p.studioRole;
+    }
+    const cat = String(p.category || '').toLowerCase();
+    const titleLow = String(p.title || '').toLowerCase();
+    if (cat.indexOf('revisi') !== -1 || titleLow.indexOf('revisi') !== -1) return 'revision';
+    if (cat.indexOf('gaya') !== -1 || titleLow.indexOf('prompt visual') !== -1) return 'style';
+    return 'video';
+  }
+
+  function mergeStudioCatalogPrompts(existingList, catalogItems) {
+    const base = Array.isArray(existingList) ? existingList.slice() : [];
+    const extras = Array.isArray(catalogItems) ? catalogItems : [];
+    const existingIds = new Set(base.map(p => String(p && p.id || '').trim()).filter(Boolean));
+    const existingTitles = new Set(base.map(p => String(p && p.title || '').toLowerCase().trim()).filter(Boolean));
+    let addedCount = 0;
+
+    extras.forEach(item => {
+      if (!item || !item.id || !item.title) return;
+      const cid = String(item.id).trim();
+      const cTitle = String(item.title).toLowerCase().trim();
+      if (existingIds.has(cid) || existingTitles.has(cTitle)) return;
+      base.push(Object.assign({}, item, {
+        tier: item.tier === 'community' ? 'community' : 'official',
+        studioRole: item.studioRole || getPromptStudioRole(item),
+        isHidden: !!item.isHidden
+      }));
+      existingIds.add(cid);
+      existingTitles.add(cTitle);
+      addedCount++;
+    });
+
+    return { list: base, addedCount: addedCount };
+  }
+
+  function syncStudioCatalogToCloud(catalogItems) {
+    const current = getPrompts();
+    const res = mergeStudioCatalogPrompts(current, catalogItems);
+    if (res.addedCount > 0) {
+      savePrompts(res.list);
+    }
+    return res;
+  }
+
   function getPromptCategories() {
     try {
       const raw = localStorage.getItem(KEY_PROMPT_CATEGORIES);
@@ -2104,6 +2155,7 @@
     if (key === 'info_settings') return KEY_INFO;
     if (key === 'prompts') return KEY_PROMPTS;
     if (key === 'prompt_categories') return KEY_PROMPT_CATEGORIES;
+    if (key === 'hall_of_fame') return KEY_HALL_OF_FAME;
     if (key === 'activation_code_config') return KEY_ACTIVATION_CONFIG;
     if (key && key.startsWith('builder_card_')) return 'asdos_' + key;
     return null;
@@ -2137,6 +2189,9 @@
     } else if (row.key === 'prompt_categories' && Array.isArray(row.value)) {
       localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value));
       infoChanged = true;
+    } else if (row.key === 'hall_of_fame' && Array.isArray(row.value)) {
+      localStorage.setItem(KEY_HALL_OF_FAME, JSON.stringify(row.value));
+      infoChanged = true;
     } else if (row.key === 'activation_code_config' && row.value && typeof row.value === 'object') {
       localStorage.setItem(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value));
     } else if (row.key.startsWith('builder_card_') && row.value) {
@@ -2144,6 +2199,61 @@
     }
 
     return { coursesChanged, infoChanged };
+  }
+
+  function getHallOfFame() {
+    try {
+      const raw = localStorage.getItem(KEY_HALL_OF_FAME);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveHallOfFame(list) {
+    const clean = Array.isArray(list) ? list : [];
+    try {
+      localStorage.setItem(KEY_HALL_OF_FAME, JSON.stringify(clean));
+    } catch (e) {}
+    saveGlobalSettingToSupabase('hall_of_fame', clean);
+    return clean;
+  }
+
+  function addHallOfFameItem(item) {
+    const list = getHallOfFame();
+    const rec = {
+      id: 'hof-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      videoId: String(item.videoId || '').trim(),
+      canonicalUrl: String(item.canonicalUrl || '').trim(),
+      originalUrl: String(item.originalUrl || item.canonicalUrl || '').trim(),
+      memberName: String(item.memberName || 'Member Asdos').trim(),
+      tiktokHandle: String(item.tiktokHandle || '').trim(),
+      title: String(item.title || 'Karya Animasi AI').trim(),
+      category: String(item.category || 'Cerita').trim(),
+      thumbnailUrl: String(item.thumbnailUrl || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    list.unshift(rec);
+    saveHallOfFame(list);
+    return rec;
+  }
+
+  function deleteHallOfFameItem(id) {
+    const next = getHallOfFame().filter(x => x && x.id !== id);
+    return saveHallOfFame(next);
+  }
+
+  function moveHallOfFameItem(id, dir) {
+    const list = getHallOfFame();
+    const idx = list.findIndex(x => x && x.id === id);
+    if (idx < 0) return list;
+    const nextIdx = idx + (dir < 0 ? -1 : 1);
+    if (nextIdx < 0 || nextIdx >= list.length) return list;
+    const tmp = list[idx];
+    list[idx] = list[nextIdx];
+    list[nextIdx] = tmp;
+    return saveHallOfFame(list);
   }
 
   async function saveGlobalSettingToSupabase(key, value) {
@@ -3221,12 +3331,21 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     movePrompt,
     togglePromptVisibility,
     deletePrompt,
+    getPromptTier,
+    getPromptStudioRole,
+    mergeStudioCatalogPrompts,
+    syncStudioCatalogToCloud,
     getPromptCategories,
     savePromptCategories,
     addPromptCategory,
     renamePromptCategory,
     deletePromptCategory,
     movePromptCategory,
+    getHallOfFame,
+    saveHallOfFame,
+    addHallOfFameItem,
+    deleteHallOfFameItem,
+    moveHallOfFameItem,
     getSupabaseConfig,
     saveSupabaseConfig,
     syncWhitelistFromSupabase,

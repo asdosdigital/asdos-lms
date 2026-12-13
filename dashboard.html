@@ -10,6 +10,7 @@
   <link rel="icon" type="image/png" href="asdos-square.png?v=2">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="lms-core.css?v=20261207-sb1">
+  <link rel="stylesheet" href="lms-nav.css?v=20261212-hof1">
   <style>
     /* =====================================================================
        PALET v3 "Dapur Hangat": krem hangat + teal tenang + hijau daun
@@ -54,6 +55,7 @@
 
     /* Top Nav */
     .top-nav {
+      view-transition-name: asdos-top-nav;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -1951,6 +1953,40 @@
       .studio-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .studio-cta-primary { width: 100%; }
     }
+
+    /* TOPBAR PILL ASDOS AI */
+    .btn-top-ai {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #E9F4F6;
+      border: 1.5px solid #9CCCD6;
+      color: var(--brand-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+    .btn-top-ai:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .btn-top-ai svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      fill: none;
+      flex-shrink: 0;
+    }
+    @media (max-width: 768px) {
+      .btn-top-ai span { display: none; }
+      .btn-top-ai { padding: 6px 9px; }
+    }
   </style>
 </head>
 <body>
@@ -1975,26 +2011,6 @@
     </div>
   </div>
 </header>
-
-<!-- LEFT SIDEBAR NAVIGATION DRAWER -->
-<div class="sb-backdrop" id="studentSidebarBackdrop" onclick="closeStudentSidebar()"></div>
-<aside class="sb-drawer" id="studentSidebarDrawer" aria-label="Menu Navigasi Siswa" aria-hidden="true">
-  <div class="sb-head">
-    <div class="sb-brand">
-      <img src="asdos-square.png" alt="Asdos Digital">
-      <div class="sb-brand-texts">
-        <strong>Asdos Digital Academy</strong>
-        <span>Ruang Belajar Siswa</span>
-      </div>
-    </div>
-    <button type="button" class="sb-close-btn" onclick="closeStudentSidebar()" aria-label="Tutup menu">
-      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-  </div>
-  <div id="studentSidebarDynamicBody" style="display:flex;flex-direction:column;flex:1;min-height:0">
-    <!-- Dinamis via JS saat login -->
-  </div>
-</aside>
 
 <main class="wrap" id="dashboardMainArea">
   <div class="asdos-loader-stage" id="asdosLoadingStage" role="status" aria-live="polite" aria-label="Memuat Ruang Belajar">
@@ -2021,44 +2037,6 @@
     </div>
   </div>
 </main>
-
-<!-- FLOATING BOTTOM NAVIGATION (MOBILE DOCK 4 TOMBOL) -->
-<nav class="mobile-bottom-nav d-none" id="mobileBottomNav" aria-label="Navigasi Menu Belajar">
-  <button type="button" class="mobile-bottom-btn active" data-tab-index="0" onclick="goToDashboardTab(0)">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-    <span>Belajar</span>
-  </button>
-  <button type="button" class="mobile-bottom-btn" data-tab-index="1" onclick="goToDashboardTab(1)">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>
-    <span>Rakit Prompt</span>
-  </button>
-  <button type="button" class="mobile-bottom-btn" data-tab-index="2" onclick="goToDashboardTab(2)">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-    <span>Info &amp; Tools</span>
-  </button>
-  <button type="button" class="mobile-bottom-btn" id="btnDockSidebarMenu" onclick="toggleStudentSidebar()" aria-label="Buka menu lengkap">
-    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-    <span>Menu</span>
-  </button>
-</nav>
-
-<!-- MODAL: DAFTAR BAB PROGRAM 7 HARI -->
-<div id="modal7Day" class="modal-backdrop">
-  <div class="modal-box">
-    <div class="modal-head">
-      <div>
-        <h3>Program Fundamental 7 Hari Animasi AI</h3>
-        <p style="margin:2px 0 0;font-size:13px;color:var(--muted)">Selesaikan langkah bertahap untuk membuka sertifikat di Day 7</p>
-      </div>
-      <button type="button" class="modal-close" onclick="closeModal7Day()" aria-label="Tutup">
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-    <div id="modal7DayList">
-      <!-- Dinamis via JS -->
-    </div>
-  </div>
-</div>
 
 <!-- MODAL: PEMUTAR VIDEO TUTORIAL TAMBAHAN -->
 <div id="modalVideoPlayer" class="modal-backdrop">
@@ -2204,27 +2182,24 @@
       <div class="tour-dots" id="tourDots" aria-hidden="true"></div>
       <div class="tour-actions">
         <button type="button" class="tour-btn-prev" id="tourPrevBtn" onclick="prevTourStep()">Kembali</button>
+        <button type="button" class="tour-btn-prev" id="tourStudioBtn" style="display:none;border-color:var(--brand);color:var(--brand-dark)" onclick="finishOnboardingTour('studio')">Tur Studio &rarr;</button>
         <button type="button" class="tour-btn-next" id="tourNextBtn" onclick="nextTourStep()">Lanjut &rarr;</button>
       </div>
     </div>
   </div>
 </div>
 
-<script src="lms-db.js?v=20261209-egress1"></script>
+<script src="lms-db.js?v=20261213-st2"></script>
 <script src="lms-core.js?v=20261202-f2"></script>
+<script src="lms-nav.js?v=20261213-st2"></script>
 <script>
 // ==========================================================================
-// STATE TAB & SWIPE GESTURES
+// STATE HALAMAN BELAJAR
 // ==========================================================================
-const KEY_SWIPE_HINT_DISMISSED = 'asdos_swipe_hint_dismissed_v1';
 const KEY_LEARN_COLLAPSED = 'asdos_learn_collapsed_cats_v1';
 
-let currentTabIndex = 0;
-let tabScrollPositions = { 0: null, 1: null, 2: null };
 let isMobileProfileExpanded = false;
 let isDashboardBootstrapping = true;
-let isSwipeHintDismissed = false;
-try { isSwipeHintDismissed = localStorage.getItem(KEY_SWIPE_HINT_DISMISSED) === '1'; } catch(e){}
 
 function loadCollapsedLearnCats() {
   try {
@@ -2235,66 +2210,7 @@ function loadCollapsedLearnCats() {
 }
 let learnGalleryState = { status: 'all', query: '', collapsedCats: loadCollapsedLearnCats() };
 
-let swipeStartX = 0;
-let swipeStartY = 0;
-let swipeStartTime = 0;
-let isHorizontalGesture = false;
-
-let activeSlideObserver = null;
-
-function dismissSwipeHint() {
-  isSwipeHintDismissed = true;
-  try { localStorage.setItem(KEY_SWIPE_HINT_DISMISSED, '1'); } catch(e){}
-  const pill = document.getElementById('swipeHintPill');
-  if (pill) pill.style.display = 'none';
-}
-
-function getTabTopScrollY() {
-  const tabsBar = document.getElementById('dashTabsNav');
-  const vp = document.getElementById('dashSwipeViewport');
-  const anchor = (tabsBar && tabsBar.offsetParent !== null) ? tabsBar : vp;
-  const nav = document.querySelector('.top-nav');
-  if (!anchor) return 0;
-  const navH = nav ? nav.offsetHeight : 66;
-  const anchorTop = anchor.getBoundingClientRect().top + window.scrollY;
-  return Math.max(0, Math.round(anchorTop - navH - 12));
-}
-
-function syncSwipeViewportHeight() {
-  const vp = document.getElementById('dashSwipeViewport');
-  const slides = [
-    document.getElementById('slide-belajar'),
-    document.getElementById('slide-prompt'),
-    document.getElementById('slide-informasi')
-  ];
-  const active = slides[currentTabIndex];
-  if (!vp || !active) return;
-  vp.style.height = active.scrollHeight + 'px';
-
-  if (window.ResizeObserver) {
-    if (activeSlideObserver) activeSlideObserver.disconnect();
-    activeSlideObserver = new ResizeObserver(() => {
-      if (vp && active) {
-        vp.style.height = active.scrollHeight + 'px';
-      }
-    });
-    activeSlideObserver.observe(active);
-  }
-}
-
-const HEADER_TAB_META = [
-  { title: 'Materi Belajar', sub: 'Langkah praktik animasi AI harian' },
-  { title: 'Studio Rakit Prompt', sub: 'Rakit prompt siap tempel + Bank Ide' },
-  { title: 'Info & Tools', sub: 'Kontak mentor, link praktik & alat bantu' }
-];
-
-function updateHeaderTabMeta(index) {
-  const meta = HEADER_TAB_META[index] || HEADER_TAB_META[0];
-  const titleEl = document.getElementById('headerPageTitle');
-  const subEl = document.getElementById('headerPageSub');
-  if (titleEl) titleEl.textContent = meta.title;
-  if (subEl) subEl.textContent = meta.sub;
-}
+function syncSwipeViewportHeight() {}
 
 function setHeaderAuthenticatedMode(isLoggedIn) {
   const btnHam = document.getElementById('btnSidebarToggle');
@@ -2303,44 +2219,6 @@ function setHeaderAuthenticatedMode(isLoggedIn) {
   if (btnHam) btnHam.classList.toggle('d-none', !isLoggedIn);
   if (pageMeta) pageMeta.classList.toggle('d-none', !isLoggedIn);
   if (brandLink) brandLink.classList.toggle('d-none', !!isLoggedIn);
-}
-
-function openStudentSidebar() {
-  closeTopAvatarMenu();
-  const backdrop = document.getElementById('studentSidebarBackdrop');
-  const drawer = document.getElementById('studentSidebarDrawer');
-  const btn = document.getElementById('btnSidebarToggle');
-  if (backdrop) backdrop.classList.add('open');
-  if (drawer) {
-    drawer.classList.add('open');
-    drawer.setAttribute('aria-hidden', 'false');
-  }
-  if (btn) btn.setAttribute('aria-expanded', 'true');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeStudentSidebar() {
-  const backdrop = document.getElementById('studentSidebarBackdrop');
-  const drawer = document.getElementById('studentSidebarDrawer');
-  const btn = document.getElementById('btnSidebarToggle');
-  if (backdrop) backdrop.classList.remove('open');
-  if (drawer) {
-    drawer.classList.remove('open');
-    drawer.setAttribute('aria-hidden', 'true');
-  }
-  if (btn) btn.setAttribute('aria-expanded', 'false');
-  if (!document.querySelector('.modal-backdrop.open')) {
-    document.body.style.overflow = '';
-  }
-}
-
-function toggleStudentSidebar() {
-  const drawer = document.getElementById('studentSidebarDrawer');
-  if (drawer && drawer.classList.contains('open')) {
-    closeStudentSidebar();
-  } else {
-    openStudentSidebar();
-  }
 }
 
 function toggleTopAvatarMenu(ev) {
@@ -2354,164 +2232,12 @@ function closeTopAvatarMenu() {
   if (menu) menu.classList.remove('open');
 }
 
-function openFavoritePromptsFromMenu() {
-  closeStudentSidebar();
-  goToDashboardTab(1);
-  const det = document.getElementById('ketenganCatalogDetails');
-  if (det) det.open = true;
-  if (typeof setPromptGalleryCategory === 'function') {
-    setPromptGalleryCategory('Favorit');
+function goToDashboardTab(index) {
+  if (index === 1) {
+    window.location.href = 'studio-prompt.html';
+  } else if (index === 2) {
+    window.location.href = 'karya.html';
   }
-}
-
-function renderStudentSidebarContent(student, levelInfo, overall) {
-  const body = document.getElementById('studentSidebarDynamicBody');
-  if (!body || !student) return;
-  const displayName = student.username || student.name || 'Peserta';
-  const initial = displayName.trim().charAt(0).toUpperCase() || 'A';
-
-  body.innerHTML =
-    '<div class="sb-student-box">' +
-    '<div class="sb-student-ava">' + escapeHtml(initial) + '</div>' +
-    '<div class="sb-student-info">' +
-    '<strong>' + escapeHtml(displayName) + '</strong>' +
-    '<span>Level ' + (levelInfo ? levelInfo.levelNumber : 1) + ' &bull; ' + (overall ? overall.percent : 0) + '% Tuntas</span>' +
-    '</div>' +
-    '</div>' +
-    '<div class="sb-scroll">' +
-    '<div class="sb-group-label">Menu Utama</div>' +
-    '<button type="button" class="sb-nav-item" data-sb-tab="0" onclick="goToDashboardTab(0); closeStudentSidebar();">' +
-    '<svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>' +
-    '<span>Materi Belajar</span>' +
-    '</button>' +
-    '<button type="button" class="sb-nav-item" data-sb-tab="1" onclick="goToDashboardTab(1); closeStudentSidebar();">' +
-    '<svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>' +
-    '<span>Studio Rakit Prompt</span>' +
-    '</button>' +
-    '<button type="button" class="sb-nav-item" data-sb-tab="2" onclick="goToDashboardTab(2); closeStudentSidebar();">' +
-    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
-    '<span>Info &amp; Tools</span>' +
-    '</button>' +
-    '<div class="sb-group-label" style="margin-top:8px">Pintasan Cepat</div>' +
-    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openModal7Day();">' +
-    '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' +
-    '<span>Peta Program 7 Hari</span>' +
-    '</button>' +
-    '<button type="button" class="sb-nav-item" onclick="openFavoritePromptsFromMenu();">' +
-    '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
-    '<span>Prompt Favorit Saya</span>' +
-    '</button>' +
-    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openStudentReviewModal(\'sidebar\');">' +
-    '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
-    '<span>Beri Ulasan &amp; Saran</span>' +
-    '</button>' +
-    '<button type="button" class="sb-nav-item" id="btnSidebarTourReplay" onclick="closeStudentSidebar(); startOnboardingTour(true);">' +
-    '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>' +
-    '<span>Panduan Fitur Kelas</span>' +
-    '</button>' +
-    '<div class="sb-group-label" style="margin-top:8px">Akun &amp; Bantuan</div>' +
-    '<button type="button" class="sb-nav-item" onclick="closeStudentSidebar(); openEditUsernameModal();">' +
-    '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' +
-    '<span>Ganti Nama Publik</span>' +
-    '</button>' +
-    '<a class="sb-nav-item" href="index.html">' +
-    '<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' +
-    '<span>Halaman Depan Kelas</span>' +
-    '</a>' +
-    '</div>' +
-    '<div class="sb-footer">' +
-    '<button type="button" class="sb-nav-item danger" onclick="closeStudentSidebar(); doLogout();">' +
-    '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>' +
-    '<span>Keluar Akun</span>' +
-    '</button>' +
-    '</div>';
-}
-
-function goToDashboardTab(index, smooth = true) {
-  if (index < 0) index = 0;
-  if (index > 2) index = 2;
-  const prevTab = currentTabIndex;
-  const tabChanged = index !== prevTab;
-
-  if (smooth && tabChanged) {
-    tabScrollPositions[prevTab] = window.scrollY;
-  }
-
-  currentTabIndex = index;
-
-  const track = document.getElementById('dashSwipeTrack');
-  if (track) {
-    track.style.transition = smooth ? 'transform 0.32s cubic-bezier(0.25, 1, 0.5, 1)' : 'none';
-    track.style.transform = `translateX(-${index * (100 / 3)}%)`;
-  }
-
-  // Sync tombol aktif di Desktop tab, Mobile bottom nav, Sidebar, dan Judul Header
-  document.querySelectorAll('.dash-tab-btn, .mobile-bottom-btn[data-tab-index]').forEach(btn => {
-    const btnIdx = parseInt(btn.dataset.tabIndex, 10);
-    btn.classList.toggle('active', btnIdx === index);
-  });
-  document.querySelectorAll('#studentSidebarDynamicBody .sb-nav-item[data-sb-tab]').forEach(btn => {
-    const btnIdx = parseInt(btn.dataset.sbTab, 10);
-    btn.classList.toggle('active', btnIdx === index);
-  });
-  updateHeaderTabMeta(index);
-
-  syncSwipeViewportHeight();
-
-  // Kembalikan ke posisi scroll terakhir tab tujuan, atau tepat ke awal area tab (bukan ke Kartu Profil)
-  if (smooth && tabChanged) {
-    dismissSwipeHint();
-    const savedY = tabScrollPositions[index];
-    const tabTopY = getTabTopScrollY();
-    const targetY = (savedY !== null && savedY !== undefined) ? savedY : tabTopY;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }
-}
-
-function initSwipeGestures() {
-  const viewport = document.getElementById('dashSwipeViewport');
-  if (!viewport) return;
-
-  viewport.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    if (e.target && e.target.closest && e.target.closest('.prompt-cat-bar, .learn-filter-bar, .prompt-box, input, textarea, select')) {
-      isHorizontalGesture = false;
-      swipeStartTime = 0;
-      return;
-    }
-    swipeStartX = e.touches[0].clientX;
-    swipeStartY = e.touches[0].clientY;
-    swipeStartTime = Date.now();
-    isHorizontalGesture = false;
-  }, { passive: true });
-
-  viewport.addEventListener('touchmove', (e) => {
-    if (e.touches.length !== 1 || !swipeStartTime) return;
-    const diffX = e.touches[0].clientX - swipeStartX;
-    const diffY = e.touches[0].clientY - swipeStartY;
-
-    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 10) {
-      isHorizontalGesture = true;
-    }
-  }, { passive: true });
-
-  viewport.addEventListener('touchend', (e) => {
-    if (!isHorizontalGesture) return;
-    const diffX = e.changedTouches[0].clientX - swipeStartX;
-    const duration = Date.now() - swipeStartTime;
-
-    const isFlick = duration < 320 && Math.abs(diffX) > 35;
-    const isDrag = Math.abs(diffX) > 65;
-
-    if (isFlick || isDrag) {
-      if (diffX < 0) {
-        goToDashboardTab(currentTabIndex + 1);
-      } else {
-        goToDashboardTab(currentTabIndex - 1);
-      }
-    }
-    isHorizontalGesture = false;
-  }, { passive: true });
 }
 
 // Audio synthesizer for feedback
@@ -2657,14 +2383,13 @@ function renderDashboard() {
   if (isDashboardBootstrapping) return;
   const main = document.getElementById('dashboardMainArea');
   const userNav = document.getElementById('topUserNav');
-  const bottomNav = document.getElementById('mobileBottomNav');
   const student = window.LMS_DB.getCurrentStudent();
 
   // KONDISI 1: BELUM MASUK AKUN
   if (!student) {
     setHeaderAuthenticatedMode(false);
     closeStudentSidebar();
-    if (bottomNav) bottomNav.classList.add('d-none');
+    if (window.ASDOS_NAV) window.ASDOS_NAV.setDockVisible(false);
 
     userNav.innerHTML = `
       <a href="index.html" style="font-size:14px;font-weight:750;color:var(--brand);display:inline-flex;align-items:center;gap:4px">
@@ -2785,7 +2510,7 @@ function renderDashboard() {
   if (!student.hasSetUsername || authState.step === 'setup_username') {
     setHeaderAuthenticatedMode(false);
     closeStudentSidebar();
-    if (bottomNav) bottomNav.classList.add('d-none');
+    if (window.ASDOS_NAV) window.ASDOS_NAV.setDockVisible(false);
 
     userNav.innerHTML = `
       <span class="user-tag">
@@ -2829,13 +2554,10 @@ function renderDashboard() {
 
   // KONDISI 2: SUDAH MASUK AKUN & SUDAH ATUR USERNAME
   setHeaderAuthenticatedMode(true);
-  if (bottomNav) bottomNav.classList.remove('d-none');
 
   const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
   const levelInfo = window.LMS_DB.getStudentLevel(overall.completedDays);
   const categories = window.LMS_DB.getModuleCategories();
-  const infoSettings = window.LMS_DB.getInfoSettings();
-  const promptsList = window.LMS_DB.getPrompts();
 
   const continueTarget = getSmartContinueTarget(categories, overall);
   const badgeSrc = levelInfo.badgeSvg || ('assets/badges/level-' + levelInfo.levelNumber + '.svg');
@@ -2843,6 +2565,10 @@ function renderDashboard() {
   const avatarInitial = (displayStudentName || 'A').trim().charAt(0).toUpperCase() || 'A';
 
   userNav.innerHTML = `
+    <a href="asdos-ai.html" class="btn-top-ai" title="Tanya Asdos AI kapan saja">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      <span>Asdos AI</span>
+    </a>
     <button type="button" class="top-avatar-btn" onclick="toggleTopAvatarMenu(event)" title="${escapeHtml(displayStudentName)}" aria-label="Menu akun ${escapeHtml(displayStudentName)}">
       ${escapeHtml(avatarInitial)}
     </button>
@@ -2851,6 +2577,10 @@ function renderDashboard() {
         <strong>${escapeHtml(displayStudentName)}</strong>
         <span>${escapeHtml(student.email)}</span>
       </div>
+      <button type="button" class="tam-item" onclick="closeTopAvatarMenu(); openMentorHelpModal();">
+        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Bantuan &amp; Kontak Mentor</span>
+      </button>
       <button type="button" class="tam-item" onclick="closeTopAvatarMenu(); openEditUsernameModal();">
         <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         <span>Ganti Nama Publik</span>
@@ -2865,9 +2595,20 @@ function renderDashboard() {
       </button>
     </div>
   `;
-  renderStudentSidebarContent(student, levelInfo, overall);
+  if (window.ASDOS_NAV) {
+    window.ASDOS_NAV.init({
+      activeTab: 'belajar',
+      dockVisible: true,
+      desktopMountId: 'asdosDesktopTabsMount',
+      onOpenReview: openStudentReviewModal,
+      onReplayTour: startOnboardingTour,
+      onEditUsername: openEditUsernameModal,
+      onLogout: doLogout
+    });
+    window.ASDOS_NAV.renderSidebar(student, levelInfo, overall);
+  }
 
-  // Render HTML Struktur Lengkap dengan Navigasi Atas & Carousel Slide
+  // Render HTML Struktur Lengkap Ruang Belajar (Fokus 100% Kurikulum & Modul)
   main.innerHTML = `
     <!-- 1. KARTU PROFIL & LEVEL SISWA -->
     <section class="student-profile-card${isMobileProfileExpanded ? ' is-mobile-expanded' : ''}" id="studentProfileCard">
@@ -2913,169 +2654,37 @@ function renderDashboard() {
       </div>
     </section>
 
-    <!-- NAVIGASI TAB DESKTOP (> 768px) -->
-    <div class="dash-tabs-nav" id="dashTabsNav" role="tablist" aria-label="Menu Ruang Belajar">
-      <button type="button" class="dash-tab-btn active" role="tab" data-tab-index="0" onclick="goToDashboardTab(0)">
-        <svg viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-        <span>Belajar</span>
-      </button>
-      <button type="button" class="dash-tab-btn" role="tab" data-tab-index="1" onclick="goToDashboardTab(1)">
-        <svg viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="m3 21 9-9"/></svg>
-        <span>Rakit Prompt</span>
-      </button>
-      <button type="button" class="dash-tab-btn" role="tab" data-tab-index="2" onclick="goToDashboardTab(2)">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-        <span>Info &amp; Tools</span>
-      </button>
-    </div>
+    <!-- NAVIGASI TAB DESKTOP (> 768px) DIREKTORI BERSAMA (Belajar | Rakit Prompt | Karya Member) -->
+    <div id="asdosDesktopTabsMount"></div>
 
-    ${!isSwipeHintDismissed ? `
-    <!-- PETUNJUK GESER DENGAN JEMPOL (SEKALI SAJA KHUSUS HP) -->
-    <div class="swipe-hint-pill" id="swipeHintPill">
-      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-      <span>Geser layar untuk pindah menu</span>
-      <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-      <button type="button" class="swipe-hint-close" onclick="dismissSwipeHint()" aria-label="Tutup petunjuk">&times;</button>
-    </div>
-    ` : ''}
-
-    <!-- 3. VIEWPORT CAROUSEL GESER (THUMB SWIPE CONTAINER) -->
-    <div class="dash-swipe-viewport" id="dashSwipeViewport">
-      <div class="dash-swipe-track" id="dashSwipeTrack">
-        
-        <!-- SLIDE 0: BELAJAR -->
-        <div class="dash-swipe-slide" id="slide-belajar">
-          <!-- Kartu Sorotan Lanjut Belajar (Smart Last Activity) -->
-          <div class="continue-highlight-card" id="continueHighlightCard">
-            <div class="ch-info">
-              <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.9">${escapeHtml(continueTarget.eyebrow)}</strong>
-              <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">${escapeHtml(continueTarget.title)}</h3>
-              <p style="margin:0;font-size:15px;opacity:0.92">${escapeHtml(continueTarget.desc)}</p>
-              ${continueTarget.stepBadge ? `<div class="ch-step-pill">${escapeHtml(continueTarget.stepBadge)}</div>` : ''}
-            </div>
-            <a href="${continueTarget.url}" class="ch-btn">
-              <span>${escapeHtml(continueTarget.ctaLabel)} &rarr;</span>
-            </a>
-          </div>
-
-          <!-- Filter Pencarian & Status Materi Belajar -->
-          ${renderLearnGalleryControls(categories, overall)}
-
-          <!-- Kategori & Galeri Modul Belajar (Collapsible Categories + Notion Gallery Cards) -->
-          <div id="learnCategoriesContainer">
-            ${renderCategoriesHtml(categories, overall)}
-          </div>
+    <!-- KONTEN UTAMA: BELAJAR -->
+    <div id="slide-belajar">
+      <!-- Kartu Sorotan Lanjut Belajar (Smart Last Activity) -->
+      <div class="continue-highlight-card" id="continueHighlightCard">
+        <div class="ch-info">
+          <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.9">${escapeHtml(continueTarget.eyebrow)}</strong>
+          <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">${escapeHtml(continueTarget.title)}</h3>
+          <p style="margin:0;font-size:15px;opacity:0.92">${escapeHtml(continueTarget.desc)}</p>
+          ${continueTarget.stepBadge ? `<div class="ch-step-pill">${escapeHtml(continueTarget.stepBadge)}</div>` : ''}
         </div>
+        <a href="${continueTarget.url}" class="ch-btn">
+          <span>${escapeHtml(continueTarget.ctaLabel)} &rarr;</span>
+        </a>
+      </div>
 
-        <!-- SLIDE 1: STUDIO RAKIT PROMPT (UTAMA) + KATALOG KETENGAN (SEKUNDER) -->
-        <div class="dash-swipe-slide" id="slide-prompt">
-          <div class="studio-launcher-card">
-            <div class="studio-launcher-top">
-              <div>
-                <div class="studio-launcher-eyebrow">Utama &bull; Pengganti Custom GPT</div>
-                <h3>Studio Rakit Prompt Asdos</h3>
-                <p>Pilih jenis video, ketik 1 kalimat topik (atau ambil dari Bank Ide), pilih gaya visual &amp; format, lalu salin 1 prompt utuh langsung ke ChatGPT, Gemini, atau Google Flow.</p>
-              </div>
-              <a href="studio-prompt.html" class="studio-cta-primary">
-                <span>Buka Studio Rakit Prompt &rarr;</span>
-              </a>
-            </div>
-            <div class="studio-quick-grid">
-              <a href="studio-prompt.html?video=Asdos%20Fakta%20Unik" class="studio-quick-btn">
-                <strong>Fakta Unik</strong>
-                <span>3 adegan viral</span>
-              </a>
-              <a href="studio-prompt.html?video=Asdos%20Affiliate" class="studio-quick-btn">
-                <strong>Affiliate Produk</strong>
-                <span>Promosi &amp; UGC</span>
-              </a>
-              <a href="studio-prompt.html?video=Asdos%20Cerita" class="studio-quick-btn">
-                <strong>Cerita &amp; Dongeng</strong>
-                <span>Alur karakter utuh</span>
-              </a>
-              <a href="studio-prompt.html?video=Prompt%20Character%20Sheet" class="studio-quick-btn">
-                <strong>Character Sheet</strong>
-                <span>Kunci wajah konsisten</span>
-              </a>
-              <a href="studio-prompt.html?video=Asdos%20Object%20Talk" class="studio-quick-btn">
-                <strong>Object Talk</strong>
-                <span>Benda mati bicara</span>
-              </a>
-              <a href="studio-prompt.html?section=ideas" class="studio-quick-btn">
-                <strong>Bank Ide Konten</strong>
-                <span>22+ ide siap pakai</span>
-              </a>
-            </div>
-          </div>
+      <!-- Filter Pencarian & Status Materi Belajar -->
+      ${renderLearnGalleryControls(categories, overall)}
 
-          <details class="ketengan-details" id="ketenganCatalogDetails">
-            <summary class="ketengan-summary">
-              <div class="ketengan-summary-left">
-                <strong>Lihat Katalog Prompt Lengkap (Ketengan)</strong>
-                <span>Buka daftar prompt satuan mentah, favorit lama, dan panduan per kartu.</span>
-              </div>
-              <div class="ketengan-summary-right">
-                <span class="ketengan-count-pill">${promptsList.length} Prompt</span>
-                <svg class="ketengan-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-              </div>
-            </summary>
-            <div class="ketengan-body">
-              ${renderPromptsGalleryControls(promptsList)}
-              <div class="prompt-gallery-grid" id="promptGalleryGrid">
-                ${renderPromptsHtml(promptsList)}
-              </div>
-            </div>
-          </details>
-        </div>
-
-        <!-- SLIDE 2: INFORMASI -->
-        <div class="dash-swipe-slide" id="slide-informasi">
-          <!-- Informasi Penting & Kontak Mentor -->
-          <div class="info-block" id="infoMentorBlock">
-            <h3>Informasi Penting Pengajar</h3>
-            <ol class="info-announcement-list">
-              ${(infoSettings.announcements || []).map(txt => `<li>${txt}</li>`).join('')}
-            </ol>
-            
-            <!-- WhatsApp Mentor 1 & Mentor 2 Compact Actions -->
-            <div class="mentors-compact-group">
-              ${renderMentorCard(infoSettings.mentor1, 1)}
-              ${renderMentorCard(infoSettings.mentor2, 2)}
-            </div>
-          </div>
-
-          <!-- Link Penting Praktik -->
-          <div class="info-block">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-              <h3 style="margin:0">Link Penting Praktik</h3>
-              <span style="font-size:12px;font-weight:750;color:var(--brand);background:#FAF4EC;border:1px solid #E8DCCB;padding:2px 8px;border-radius:12px">${(infoSettings.importantLinks || []).length} Tautan</span>
-            </div>
-            <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Platform generator, studio suara, dan referensi praktik yang dipakai dalam materi.</p>
-            <div class="asdos-compact-grid">
-              ${(infoSettings.importantLinks || []).map(link => renderAsdosCompactCard(link)).join('')}
-            </div>
-          </div>
-
-          <!-- Tools Asdos -->
-          <div class="info-block">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-              <h3 style="margin:0">Tools Asdos</h3>
-              <span style="font-size:12px;font-weight:750;color:var(--brand);background:#FAF4EC;border:1px solid #E8DCCB;padding:2px 8px;border-radius:12px">${(infoSettings.toolsAsdos || []).length} Aplikasi</span>
-            </div>
-            <p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Aplikasi bantu khusus untuk mempercepat produksi video animasi Anda.</p>
-            <div class="asdos-compact-grid">
-              ${(infoSettings.toolsAsdos || []).map(tool => renderAsdosCompactCard(tool)).join('')}
-            </div>
-          </div>
-        </div>
-
+      <!-- Kategori & Galeri Modul Belajar (Collapsible Categories + Notion Gallery Cards) -->
+      <div id="learnCategoriesContainer">
+        ${renderCategoriesHtml(categories, overall)}
       </div>
     </div>
   `;
 
-  // Inisialisasi gestur sentuh (thumb swipe)
-  initSwipeGestures();
-  goToDashboardTab(currentTabIndex, false);
+  if (window.ASDOS_NAV) {
+    window.ASDOS_NAV.renderDesktopTabs('asdosDesktopTabsMount');
+  }
 
   // Catat kunjungan & jadwalkan cek pop-up ulasan (Day 5+ atau 4x visit)
   recordDashboardVisit();
@@ -3823,53 +3432,6 @@ function fallbackCopyText(text, onDone) {
 }
 
 // ==========================================================================
-// MODAL PROGRAM 7 HARI
-// ==========================================================================
-function openModal7Day() {
-  const modal = document.getElementById('modal7Day');
-  const container = document.getElementById('modal7DayList');
-  const progress = window.getLmsProgress ? window.getLmsProgress() : {};
-
-  container.innerHTML = window.ASDOS_CURRICULUM.map(item => {
-    const isDone = window.isDayCompleted ? window.isDayCompleted(item.day) : false;
-    const arr = progress['day' + item.day] || [];
-    const count = Array.isArray(arr) ? arr.filter(Boolean).length : 0;
-
-    let statusPill = '';
-    if (isDone) {
-      statusPill = `
-        <span style="font-size:13px;font-weight:800;color:var(--go);display:inline-flex;align-items:center;gap:4px">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="3" fill="none"><polyline points="20 6 9 17 4 12"/></svg>
-          <span>Selesai</span>
-        </span>
-      `;
-    } else if (count > 0) {
-      statusPill = `<span style="font-size:13px;font-weight:800;color:var(--brand)">${count}/${item.steps}</span>`;
-    } else {
-      statusPill = `<span style="font-size:13px;font-weight:800;color:var(--muted)">Mulai &rarr;</span>`;
-    }
-
-    return `
-      <a href="${item.url}" class="modal-lesson-item ${isDone ? 'done' : ''}">
-        <div>
-          <strong style="display:block;font-size:15px;color:var(--ink)">Day ${item.day} - ${item.title}</strong>
-          <small style="color:var(--muted);font-size:13px">${item.desc}</small>
-        </div>
-        ${statusPill}
-      </a>
-    `;
-  }).join('');
-
-  modal.classList.add('open');
-  document.body.style.overflow = 'hidden';
-}
-
-function closeModal7Day() {
-  document.getElementById('modal7Day').classList.remove('open');
-  document.body.style.overflow = '';
-}
-
-// ==========================================================================
 // MODAL PEMUTAR VIDEO
 // ==========================================================================
 let currentPlayingVideoCardId = null;
@@ -4304,8 +3866,6 @@ async function doLogout() {
     await window.LMS_DB.logoutStudent();
     window.showToast('Anda telah keluar dari akun.');
     authState.step = 'email';
-    currentTabIndex = 0;
-    tabScrollPositions = { 0: null, 1: null, 2: null };
     isMobileProfileExpanded = false;
     hasCheckedStudentReviewInSession = false;
     if (reviewPromptTimerId) {
@@ -4626,33 +4186,19 @@ const ONBOARDING_TOUR_STEPS = [
     ctaLabel: 'Lanjut \u2192'
   },
   {
-    tab: 1,
-    target: '#promptGalleryControls',
-    title: 'Prompt Gallery Siap Pakai',
-    desc: 'Butuh inspirasi gaya animasi, prompt video, atau prompt revisi? Pilih kategori, tandai \u2605 Favorit, atau langsung salin prompt dari kartu di bawah.',
-    ctaLabel: 'Lanjut \u2192'
-  },
-  {
-    tab: 2,
-    target: '#infoMentorBlock',
-    title: 'Tanya Mentor & Tools Asdos',
-    desc: 'Bingung waktu praktik? Buka tab Info & Tools ini untuk chat WhatsApp Mentor secara langsung dan mengakses Link Praktik serta Tools Asdos di bawahnya.',
-    ctaLabel: 'Lanjut \u2192'
-  },
-  {
     tab: 0,
     target: '#btnSidebarToggle',
     stickyTarget: true,
-    title: 'Menu Samping (\u2630) & Pintasan Cepat',
-    desc: 'Klik ikon garis tiga ini kapan saja untuk lompat cepat ke Peta Program 7 Hari, Prompt Favorit, Beri Ulasan, atau memutar ulang panduan ini.',
+    title: 'Menu (\u2630), Rakit Prompt & Karya Member',
+    desc: 'Gunakan bar Belajar \u2022 Rakit Prompt \u2022 Karya (di bawah saat pakai HP) atau menu garis tiga ini untuk merakit prompt di Studio Prompt, melihat Karya Member, Tanya Asdos AI, dan kontak WhatsApp Mentor.',
     ctaLabel: 'Lanjut \u2192'
   },
   {
     tab: 0,
     target: '#continueHighlightCard',
     isFinal: true,
-    title: 'Semua Siap! Mulai dari Day 1',
-    desc: 'Kamu sudah mengenal semua fitur ruang belajar. Supaya praktikmu urut dan cepat paham, yuk langsung mulai dari materi pertama (Day 1).',
+    title: 'Semua Siap! Mulai Day 1 atau Cek Studio Prompt',
+    desc: 'Supaya praktikmu urut, yuk mulai dari Day 1! Atau klik "Tur Studio" jika ingin panduan interaktif merakit prompt lebih dulu (panduan Studio juga otomatis muncul saat pertama buka Rakit Prompt).',
     ctaLabel: 'Mulai dari Day 1 \u2192'
   }
 ];
@@ -4770,6 +4316,7 @@ function goToTourStep(idx) {
   const titleEl = document.getElementById('tourTitle');
   const descEl = document.getElementById('tourDesc');
   const prevBtn = document.getElementById('tourPrevBtn');
+  const studioBtn = document.getElementById('tourStudioBtn');
   const nextBtn = document.getElementById('tourNextBtn');
   const skipBtn = document.getElementById('tourSkipBtn');
   const dotsEl = document.getElementById('tourDots');
@@ -4786,6 +4333,9 @@ function goToTourStep(idx) {
 
   if (prevBtn) {
     prevBtn.style.display = safeIdx > 0 ? 'inline-flex' : 'none';
+  }
+  if (studioBtn) {
+    studioBtn.style.display = step.isFinal ? 'inline-flex' : 'none';
   }
   if (skipBtn) {
     skipBtn.textContent = step.isFinal ? 'Jelajahi Dulu' : 'Lewati';
@@ -4900,6 +4450,11 @@ function finishOnboardingTour(goDay1 = false) {
     markTourDoneForStudent(student.email);
   }
 
+  if (goDay1 === 'studio') {
+    window.location.href = 'studio-prompt.html?tour=1';
+    return;
+  }
+
   if (goDay1) {
     window.location.href = getDay1StartUrl();
     return;
@@ -4947,69 +4502,153 @@ function runWithTimeout(promise, timeoutMs, fallbackVal) {
   ]);
 }
 
+// Baca URL parameter sedini mungkin (termasuk redirect cepat ?tab=prompt / ?tab=karya)
+try {
+  const earlyQp = new URLSearchParams(window.location.search);
+  const earlyTab = earlyQp.get('tab');
+  if (earlyTab === 'prompt') {
+    window.location.replace(earlyQp.get('view') === 'catalog' ? 'studio-prompt.html?view=catalog' : 'studio-prompt.html');
+  } else if (earlyTab === 'karya') {
+    window.location.replace('karya.html');
+  }
+  if (earlyQp.get('mode') === 'activate' || earlyQp.has('activate')) {
+    authState.authMode = 'activate';
+  }
+  if (earlyQp.get('ulasan') === '1' || earlyQp.has('ulasan')) {
+    forceReviewModalFromUrl = true;
+  }
+  if (earlyQp.get('tour') === '1' || earlyQp.has('tour')) {
+    forceOnboardingTourFromUrl = true;
+  }
+} catch(e){}
+
+function getCachedModulesVersionStamp() {
+  try {
+    if (window.LMS_DB && window.LMS_DB.getSettingsVersionsMeta) {
+      const m = window.LMS_DB.getSettingsVersionsMeta();
+      return (m && m.updatedAtByKey && m.updatedAtByKey.modules) ? String(m.updatedAtByKey.modules) : '';
+    }
+  } catch(e){}
+  return '';
+}
+
+// Fast-path: jika user sudah login di localStorage, render Ruang Belajar & dock 0ms tanpa loading screen
+const initialCachedStudent = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
+const hasInstantCachedSession = Boolean(initialCachedStudent && initialCachedStudent.email && initialCachedStudent.hasSetUsername);
+let didInstantRender = false;
+
+if (hasInstantCachedSession) {
+  isDashboardBootstrapping = false;
+  if (window.ASDOS_NAV) {
+    window.ASDOS_NAV.init({
+      activeTab: 'belajar',
+      dockVisible: true,
+      desktopMountId: 'asdosDesktopTabsMount',
+      onOpenReview: openStudentReviewModal,
+      onReplayTour: startOnboardingTour,
+      onEditUsername: openEditUsernameModal,
+      onLogout: doLogout
+    });
+  }
+  try {
+    renderDashboard();
+    didInstantRender = true;
+  } catch (instantErr) {
+    console.error('[dashboard] Instant render error:', instantErr);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
-  const bootStartedAt = Date.now();
-  const MIN_LOADER_MS = 350;
   const MAX_NETWORK_MS = 4500;
   let kickedToastMsg = '';
 
-  // 1. Silent auto-login via Trusted Device token di Supabase
-  updateAsdosLoader(32, 'Sebentar, Asdos lagi siap-siap...', 'Lagi ngecek akses perangkat kamu dulu ya');
-  if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
-    const sessionRes = await runWithTimeout(window.LMS_DB.checkTrustedDeviceSession(), MAX_NETWORK_MS, null);
-    if (sessionRes && sessionRes.kicked && sessionRes.message) {
-      kickedToastMsg = sessionRes.message;
+  // Jalur Cepat (sudah render 0ms dari cache): cek sesi & update cloud secara senyap di latar belakang
+  if (didInstantRender) {
+    try {
+      const modulesStampBefore = getCachedModulesVersionStamp();
+      if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
+        const sessionRes = await runWithTimeout(window.LMS_DB.checkTrustedDeviceSession(), MAX_NETWORK_MS, null);
+        if (sessionRes && sessionRes.kicked) {
+          kickedToastMsg = sessionRes.message || 'Sesi perangkat Anda telah berakhir.';
+          renderDashboard();
+          if (kickedToastMsg) window.showToast(kickedToastMsg);
+          return;
+        }
+      }
+      if (window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
+        await runWithTimeout(window.LMS_DB.syncGlobalSettingsFromSupabase(), MAX_NETWORK_MS, false);
+        const modulesStampAfter = getCachedModulesVersionStamp();
+        if (modulesStampAfter && modulesStampAfter !== modulesStampBefore) {
+          renderDashboard();
+        }
+      }
+    } catch (bgErr) {
+      console.warn('[dashboard] Background sync error:', bgErr);
     }
+    return;
   }
 
-  // 2. Sinkronkan Pengaturan Global & Whitelist dari Supabase Cloud (dibatasi sisa timeout)
-  updateAsdosLoader(72, 'Lagi ngumpulin materi & prompt terbaru...', 'Biar semua modul dan panduan kamu paling update');
-  const elapsedAfterSession = Date.now() - bootStartedAt;
-  const remainingNetworkMs = MAX_NETWORK_MS - elapsedAfterSession;
-  if (remainingNetworkMs > 300 && window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
-    await runWithTimeout(window.LMS_DB.syncGlobalSettingsFromSupabase(), remainingNetworkMs, false);
+  // Jalur Cold-Start (pengunjung baru / belum ada cache login): tampilkan loader & cek auto-login
+  if (window.ASDOS_NAV) {
+    window.ASDOS_NAV.init({
+      activeTab: 'belajar',
+      dockVisible: false,
+      onOpenReview: openStudentReviewModal,
+      onReplayTour: startOnboardingTour,
+      onEditUsername: openEditUsernameModal,
+      onLogout: doLogout
+    });
   }
 
-  // 3. Deteksi URL parameter aktivasi mandiri & link cepat ulasan (?ulasan=1)
+  const bootStartedAt = Date.now();
+  const MIN_LOADER_MS = 350;
+
   try {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('mode') === 'activate' || urlParams.has('activate')) {
-      authState.authMode = 'activate';
-    }
-    if (urlParams.get('ulasan') === '1' || urlParams.has('ulasan')) {
-      forceReviewModalFromUrl = true;
-    }
-    if (urlParams.get('tour') === '1' || urlParams.has('tour')) {
-      forceOnboardingTourFromUrl = true;
-    }
-  } catch(e){}
-
-  // 4. Pastikan minimal durasi halus & animasi penutup singkat sebelum masuk kelas
-  updateAsdosLoader(100, 'Bentar lagi beres, yuk mulai!', 'Membuka ruang belajar kamu sekarang...');
-  const totalElapsed = Date.now() - bootStartedAt;
-  const minRemain = Math.max(0, MIN_LOADER_MS - totalElapsed);
-  if (minRemain > 0) {
-    await new Promise(resolve => setTimeout(resolve, minRemain));
-  }
-
-  const stage = document.getElementById('asdosLoadingStage');
-  if (stage) {
-    stage.classList.add('is-leaving');
-    await new Promise(resolve => setTimeout(resolve, 180));
-  }
-
-  isDashboardBootstrapping = false;
-  renderDashboard();
-  try {
-    const qp = new URLSearchParams(window.location.search);
-    if (qp.get('tab') === 'prompt') {
-      goToDashboardTab(1, false);
-      if (qp.get('view') === 'catalog') {
-        const det = document.getElementById('ketenganCatalogDetails');
-        if (det) det.open = true;
+    // 1. Silent auto-login via Trusted Device token di Supabase
+    updateAsdosLoader(32, 'Sebentar, Asdos lagi siap-siap...', 'Lagi ngecek akses perangkat kamu dulu ya');
+    if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
+      const sessionRes = await runWithTimeout(window.LMS_DB.checkTrustedDeviceSession(), MAX_NETWORK_MS, null);
+      if (sessionRes && sessionRes.kicked && sessionRes.message) {
+        kickedToastMsg = sessionRes.message;
       }
     }
-  } catch(e){}
+
+    // 2. Sinkronkan Pengaturan Global & Whitelist dari Supabase Cloud (dibatasi sisa timeout)
+    updateAsdosLoader(72, 'Lagi ngumpulin materi & prompt terbaru...', 'Biar semua modul dan panduan kamu paling update');
+    const elapsedAfterSession = Date.now() - bootStartedAt;
+    const remainingNetworkMs = MAX_NETWORK_MS - elapsedAfterSession;
+    if (remainingNetworkMs > 300 && window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
+      await runWithTimeout(window.LMS_DB.syncGlobalSettingsFromSupabase(), remainingNetworkMs, false);
+    }
+
+    // 3. Pastikan minimal durasi halus & animasi penutup singkat sebelum masuk kelas
+    updateAsdosLoader(100, 'Bentar lagi beres, yuk mulai!', 'Membuka ruang belajar kamu sekarang...');
+    const totalElapsed = Date.now() - bootStartedAt;
+    const minRemain = Math.max(0, MIN_LOADER_MS - totalElapsed);
+    if (minRemain > 0) {
+      await new Promise(resolve => setTimeout(resolve, minRemain));
+    }
+
+    const stage = document.getElementById('asdosLoadingStage');
+    if (stage) {
+      stage.classList.add('is-leaving');
+      await new Promise(resolve => setTimeout(resolve, 180));
+    }
+  } catch (bootErr) {
+    console.error('[dashboard] Boot error:', bootErr);
+  } finally {
+    isDashboardBootstrapping = false;
+    try {
+      renderDashboard();
+    } catch (renderErr) {
+      console.error('[dashboard] Render error:', renderErr);
+      const mainEl = document.getElementById('dashboardMainArea');
+      if (mainEl) {
+        mainEl.innerHTML = '<div class="auth-box-wrap"><h2>Gagal Memuat Halaman</h2><p>Terjadi kendala saat menyiapkan ruang belajar. Silakan muat ulang halaman.</p><button type="button" class="btn-auth-submit" onclick="window.location.reload()">Muat Ulang Halaman</button></div>';
+      }
+    }
+  }
+
   if (kickedToastMsg) {
     window.showToast(kickedToastMsg);
   }

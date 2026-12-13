@@ -826,7 +826,7 @@
       Course Builder (Galeri Materi)
     </button>
     <button type="button" class="atab-btn" onclick="switchAdminTab('sec-info')">
-      Informasi &amp; Tools Asdos
+      Karya Member &amp; Kontak Mentor
     </button>
     <button type="button" class="atab-btn" onclick="switchAdminTab('sec-prompts')">
       Bank Prompt
@@ -1048,9 +1048,68 @@
   <!-- TAB 3: INFORMASI & TOOLS ASDOS                                      -->
   <!-- =================================================================== -->
   <section id="sec-info" class="tab-section">
+    <!-- KELOLA KARYA MEMBER (EMBED TIKTOK) -->
+    <div class="panel-box" style="border:2px solid #BCDCE2">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <div>
+          <h3 style="margin:0 0 4px">Kelola Karya Member (Embed Video TikTok)</h3>
+          <p class="pdesc" style="margin:0">Tempel tautan TikTok dari grup WA (link pendek <code>vt.tiktok.com</code> maupun link penuh), klik <strong>Ambil Otomatis</strong>, lalu tambahkan ke tab <strong>Karya Member</strong> di dashboard siswa.</p>
+        </div>
+        <span id="adminHofCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#E9F4F6;border:1px solid #BCDCE2;padding:5px 12px;border-radius:999px">0 Karya</span>
+      </div>
+
+      <form onsubmit="event.preventDefault(); handleAddHallOfFame();" style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <input type="url" id="inHofUrl" placeholder="Tempel link TikTok member (contoh: https://vt.tiktok.com/ZSY...)" style="flex:1;min-width:220px;background:#FFFFFF" required>
+          <button type="button" class="btn-outline" id="btnResolveTikTok" onclick="resolveTikTokInput()" style="white-space:nowrap;font-weight:800">
+            Ambil Otomatis
+          </button>
+        </div>
+        <div id="hofResolveStatus" style="display:none;font-size:12.5px;margin-bottom:10px;padding:8px 11px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line)"></div>
+
+        <input type="hidden" id="inHofVideoId">
+        <input type="hidden" id="inHofCanonicalUrl">
+        <input type="hidden" id="inHofThumbUrl">
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px">
+          <div>
+            <label for="inHofMember" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Nama Member / Kreator:</label>
+            <input type="text" id="inHofMember" placeholder="misal: Kak Kris / @krisanimasi" style="background:#FFFFFF" required>
+          </div>
+          <div>
+            <label for="inHofHandle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Username TikTok (opsional):</label>
+            <input type="text" id="inHofHandle" placeholder="misal: @krisanimasi" style="background:#FFFFFF">
+          </div>
+          <div>
+            <label for="inHofCategory" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Kategori Karya:</label>
+            <select id="inHofCategory" style="background:#FFFFFF">
+              <option value="Cerita">Cerita &amp; Dongeng</option>
+              <option value="Affiliate / UMKM">Affiliate / UMKM</option>
+              <option value="Fakta Unik">Fakta Unik</option>
+              <option value="Edukasi">Edukasi</option>
+              <option value="Object Talk">Object Talk</option>
+              <option value="Podcast">Podcast</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div style="flex:1;min-width:220px">
+            <label for="inHofTitle" style="font-size:12px;font-weight:750;display:block;margin-bottom:4px">Judul / Caption Singkat Karya:</label>
+            <input type="text" id="inHofTitle" placeholder="misal: Animasi Kucing Penjual Bakso 3D" style="background:#FFFFFF" required>
+          </div>
+          <button type="submit" class="btn-save" id="btnAddHofSubmit" style="white-space:nowrap">
+            + Tambahkan ke Karya Member
+          </button>
+        </div>
+      </form>
+
+      <div id="adminHofList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>
+    </div>
+
     <div class="panel-box">
       <h3>Kelola Informasi Pengajar &amp; Kontak WhatsApp Mentor</h3>
-      <p class="pdesc">Teks pengumuman dan 2 tombol kontak WhatsApp pengajar yang muncul di Tab Informasi dashboard siswa.</p>
+      <p class="pdesc">Teks pengumuman dan 2 tombol kontak WhatsApp pengajar yang muncul di menu <strong>Bantuan &amp; Kontak Mentor</strong> (Sidebar siswa).</p>
 
       <div style="background:#FAF8F5;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:18px">
         <h4 style="margin:0 0 12px;font-size:14.5px;color:var(--brand-dark);font-weight:800">Pengumuman Informasi Berjalan</h4>
@@ -1193,10 +1252,15 @@
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding:12px;background:#FAF6EE;border-radius:12px;border:1px solid var(--line)">
         <input type="search" id="adminPromptSearch" placeholder="Cari judul, klasifikasi, isi prompt, atau tool..." oninput="renderAdminPrompts()" style="flex:1;min-width:200px;padding:8px 12px;font-size:13px;background:#ffffff">
-        <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="width:auto;min-width:165px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterCat" onchange="renderAdminPrompts()" style="width:auto;min-width:155px;padding:8px 12px;font-size:13px;background:#ffffff">
           <option value="Semua">Semua Klasifikasi</option>
         </select>
-        <select id="adminPromptFilterVis" onchange="renderAdminPrompts()" style="width:auto;min-width:150px;padding:8px 12px;font-size:13px;background:#ffffff">
+        <select id="adminPromptFilterTier" onchange="renderAdminPrompts()" style="width:auto;min-width:150px;padding:8px 12px;font-size:13px;background:#ffffff">
+          <option value="all">Semua Kelompok</option>
+          <option value="official">Resmi Asdos</option>
+          <option value="community">Komunitas</option>
+        </select>
+        <select id="adminPromptFilterVis" onchange="renderAdminPrompts()" style="width:auto;min-width:140px;padding:8px 12px;font-size:13px;background:#ffffff">
           <option value="all">Semua Status</option>
           <option value="visible">Sedang Tampil</option>
           <option value="hidden">Tersembunyi</option>
@@ -1204,7 +1268,26 @@
         <span id="adminPromptCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#ffffff;border:1px solid var(--line);padding:6px 12px;border-radius:999px">0 Prompt</span>
       </div>
 
+      <div id="adminStudioSyncBanner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1.5px solid #9CCCD6;background:#E9F4F6;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="font-size:13px;color:var(--brand-dark)">
+          <strong id="adminStudioSyncMsg">11 template hasil kurasi siap disinkronkan ke database Resmi Asdos.</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Setelah disinkronkan, Anda bebas mengedit gambar, judul, ringkasan, maupun teks seluruh template di atas (atau memindahkannya ke Komunitas).</div>
+        </div>
+        <button type="button" class="btn-save" style="padding:8px 14px;font-size:12.5px" onclick="handleSyncStudioCatalogToCloud()">Sinkronkan ke Resmi Asdos</button>
+      </div>
+
       <div id="adminPromptList" class="admin-pg-grid"></div>
+    </div>
+
+    <!-- 3. Ringkasan Katalog Komunitas (Kelola langsung di daftar di atas) -->
+    <div class="panel-box" style="border:1.5px solid #BCDCE2;background:#F6FAFB">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <div>
+          <h3 style="margin:0 0 4px">Kelola Prompt Resmi Asdos &amp; Komunitas</h3>
+          <p class="pdesc" style="margin:0">Gunakan tombol <strong>+ Tambah Prompt Baru</strong> atau klik <strong>Edit</strong> pada kartu di atas, lalu atur <strong>Kelompok Studio</strong> ke <em>Resmi Asdos</em> atau <em>Komunitas</em> dan <strong>Peran di Studio</strong> (Jenis Video / Gaya Visual).</p>
+        </div>
+        <span id="adminCommunityCountBadge" style="font-size:12px;font-weight:800;color:var(--brand-dark);background:#FFFFFF;border:1px solid #BCDCE2;padding:5px 12px;border-radius:999px">0 Komunitas</span>
+      </div>
     </div>
   </section>
 
@@ -1565,6 +1648,30 @@
             </div>
           </div>
 
+          <div class="form-row">
+            <div>
+              <label for="inPromptTier">Kelompok Studio:</label>
+              <select id="inPromptTier" onchange="updateAdminPromptLivePreview()">
+                <option value="official">Resmi Asdos</option>
+                <option value="community">Komunitas</option>
+              </select>
+            </div>
+            <div>
+              <label for="inPromptStudioRole">Peran di Studio Rakit Prompt:</label>
+              <select id="inPromptStudioRole" onchange="updateAdminPromptLivePreview()">
+                <option value="auto">Otomatis (Ikut Klasifikasi)</option>
+                <option value="video">Jenis Video (Langkah 1)</option>
+                <option value="style">Gaya Visual (Langkah 3)</option>
+                <option value="revision">Aturan Revisi Omni 1.2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inPromptAuthorNote">Kontributor / Sumber (Opsional, misal @ibu_rina untuk Komunitas):</label>
+            <input type="text" id="inPromptAuthorNote" placeholder="misal: Kontributor Member @ibu_rina atau Kurasi Asdos">
+          </div>
+
           <div class="form-group">
             <label for="inPromptSummary">Teks Simpel Kartu Depan (Maks 1-2 Baris):</label>
             <input type="text" id="inPromptSummary" placeholder="misal: Ubah adegan animasimu menjadi dunia blok lego 3D sinematik" oninput="updateAdminPromptLivePreview()">
@@ -1632,8 +1739,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261209-egress2"></script>
+<script src="lms-db.js?v=20261213-st2"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
+<script src="studio-prompt-catalog.js?v=20261213-st2"></script>
 <script>
 // ==========================================================================
 // 1. ADMIN AUTHENTICATION (PASSWORD-BASED VIA SUPABASE)
@@ -1755,6 +1863,10 @@ function switchAdminTab(secId) {
 
   if (secId === 'sec-modules') {
     refreshCategorySelect();
+  } else if (secId === 'sec-info') {
+    renderAdminHallOfFame();
+  } else if (secId === 'sec-prompts') {
+    renderAdminDraftInbox();
   } else if (secId === 'sec-reviews') {
     loadAdminReviews(false);
   }
@@ -2853,6 +2965,7 @@ function updateAdminPromptLivePreview() {
   if (!box) return;
   const title = (document.getElementById('inPromptTitle')?.value || '').trim() || 'Judul Prompt Anda';
   const cat = document.getElementById('inPromptCategory')?.value || 'Gaya Animasi';
+  const tierVal = document.getElementById('inPromptTier')?.value === 'community' ? 'Komunitas' : 'Resmi Asdos';
   const tool = (document.getElementById('inPromptTool')?.value || '').trim() || 'ChatGPT & Flow';
   const summary = (document.getElementById('inPromptSummary')?.value || '').trim()
     || (document.getElementById('inPromptDesc')?.value || '').trim()
@@ -2867,6 +2980,7 @@ function updateAdminPromptLivePreview() {
     <div style="position:relative;width:100%;aspect-ratio:16/9;background:#FAF6EE;border-bottom:1px solid var(--line);overflow:hidden">
       ${visHtml}
       <span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);color:var(--brand-dark);border:1px solid var(--line);font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">${escPrompt(cat)}</span>
+      <span style="position:absolute;top:8px;right:8px;background:rgba(22,79,91,.92);color:#FFF3BF;font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">${escPrompt(tierVal)}</span>
     </div>
     <div style="padding:12px 13px">
       <div style="font-size:11px;font-weight:800;color:var(--brand);margin-bottom:3px">${escPrompt(tool)}</div>
@@ -2880,27 +2994,79 @@ function updateAdminPromptLivePreview() {
   `;
 }
 
+function getAdminEffectivePromptSyncState() {
+  const dbList = window.LMS_DB.getPrompts();
+  const cat = window.ASDOS_STUDIO_CATALOG || {};
+  const catalogItems = Array.isArray(cat.PROMOTED_OFFICIAL_PROMPTS) ? cat.PROMOTED_OFFICIAL_PROMPTS : [];
+  if (window.LMS_DB.mergeStudioCatalogPrompts) {
+    return window.LMS_DB.mergeStudioCatalogPrompts(dbList, catalogItems);
+  }
+  return { list: dbList, addedCount: 0 };
+}
+
+function handleSyncStudioCatalogToCloud() {
+  const cat = window.ASDOS_STUDIO_CATALOG || {};
+  const catalogItems = Array.isArray(cat.PROMOTED_OFFICIAL_PROMPTS) ? cat.PROMOTED_OFFICIAL_PROMPTS : [];
+  if (window.LMS_DB && window.LMS_DB.syncStudioCatalogToCloud) {
+    const res = window.LMS_DB.syncStudioCatalogToCloud(catalogItems);
+    renderAdminPrompts();
+    window.showToast(res.addedCount > 0
+      ? (res.addedCount + ' template Resmi Asdos berhasil disimpan ke Cloud!')
+      : 'Semua template Studio sudah sinkron di Cloud.');
+  }
+}
+
+function ensureCatalogSavedBeforeSingleEdit(id) {
+  const dbList = window.LMS_DB.getPrompts();
+  if (dbList.some(item => String(item.id) === String(id))) return;
+  const cat = window.ASDOS_STUDIO_CATALOG || {};
+  const catalogItems = Array.isArray(cat.PROMOTED_OFFICIAL_PROMPTS) ? cat.PROMOTED_OFFICIAL_PROMPTS : [];
+  const target = catalogItems.find(item => String(item.id) === String(id));
+  if (target && window.LMS_DB.addPrompt) {
+    window.LMS_DB.addPrompt(Object.assign({}, target));
+  }
+}
+
 function renderAdminPrompts() {
   syncAdminPromptCategoryDropdowns();
   renderAdminPromptCategories();
 
-  const list = window.LMS_DB.getPrompts();
+  const mergedState = getAdminEffectivePromptSyncState();
+  const list = mergedState.list;
   const box = document.getElementById('adminPromptList');
   const countBadge = document.getElementById('adminPromptCountBadge');
+  const syncBanner = document.getElementById('adminStudioSyncBanner');
+  const syncMsg = document.getElementById('adminStudioSyncMsg');
+  const commBadge = document.getElementById('adminCommunityCountBadge');
   if (!box) return;
+
+  if (syncBanner) {
+    syncBanner.style.display = mergedState.addedCount > 0 ? 'flex' : 'none';
+    if (syncMsg && mergedState.addedCount > 0) {
+      syncMsg.textContent = mergedState.addedCount + ' template Studio yang dipindahkan ke Resmi Asdos siap disinkronkan ke Supabase.';
+    }
+  }
+
+  const commCount = list.filter(p => window.LMS_DB.getPromptTier && window.LMS_DB.getPromptTier(p) === 'community').length;
+  if (commBadge) {
+    commBadge.textContent = commCount + ' Prompt Komunitas';
+  }
 
   const q = (document.getElementById('adminPromptSearch')?.value || '').trim().toLowerCase();
   const catFilter = document.getElementById('adminPromptFilterCat')?.value || 'Semua';
+  const tierFilter = document.getElementById('adminPromptFilterTier')?.value || 'all';
   const visFilter = document.getElementById('adminPromptFilterVis')?.value || 'all';
 
   const filtered = list.filter(p => {
     const pCat = inferAdminPromptCategory(p);
+    const pTier = window.LMS_DB.getPromptTier ? window.LMS_DB.getPromptTier(p) : (p.tier === 'community' ? 'community' : 'official');
     const isHidden = !!p.isHidden;
     if (catFilter !== 'Semua' && pCat !== catFilter) return false;
+    if (tierFilter !== 'all' && pTier !== tierFilter) return false;
     if (visFilter === 'visible' && isHidden) return false;
     if (visFilter === 'hidden' && !isHidden) return false;
     if (q) {
-      const hay = [p.title, p.targetTool, p.description, p.shortSummary, p.exampleNote, p.promptText, pCat].join(' ').toLowerCase();
+      const hay = [p.title, p.targetTool, p.description, p.shortSummary, p.exampleNote, p.promptText, p.authorNote, pCat].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -2912,12 +3078,15 @@ function renderAdminPrompts() {
   }
 
   if (filtered.length === 0) {
-    box.innerHTML = '<div style="grid-column:1 / -1;padding:28px;text-align:center;color:var(--muted);font-size:13.5px;border:1.5px dashed var(--line);border-radius:14px">Belum ada prompt pada filter ini. Klik <strong>+ Tambah Prompt Baru</strong> untuk membuat.</div>';
+    box.innerHTML = '<div style="grid-column:1 / -1;padding:28px;text-align:center;color:var(--muted);font-size:13.5px;border:1.5px dashed var(--line);border-radius:14px">Belum ada prompt pada filter ini. Klik <strong>+ Tambah Prompt Baru</strong> untuk membuat atau ubah <strong>Kelompok Studio</strong> ke Resmi Asdos / Komunitas.</div>';
     return;
   }
 
   box.innerHTML = filtered.map(p => {
     const cat = inferAdminPromptCategory(p);
+    const tier = window.LMS_DB.getPromptTier ? window.LMS_DB.getPromptTier(p) : (p.tier === 'community' ? 'community' : 'official');
+    const role = window.LMS_DB.getPromptStudioRole ? window.LMS_DB.getPromptStudioRole(p) : 'video';
+    const roleLabel = role === 'style' ? 'Gaya Visual' : (role === 'revision' ? 'Aturan Revisi' : 'Jenis Video');
     const safeId = escPrompt(p.id);
     const isHidden = !!p.isHidden;
     const thumbHtml = p.imageUrl
@@ -2929,7 +3098,7 @@ function renderAdminPrompts() {
     const summaryText = (p.shortSummary && p.shortSummary.trim()) ? p.shortSummary.trim() : (p.description || 'Belum ada ringkasan');
     const visBadgeHtml = isHidden
       ? `<span style="position:absolute;top:8px;right:8px;background:#F1F5F9;color:#475569;border:1px solid #CBD5E1;font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">Tersembunyi</span>`
-      : `<span style="position:absolute;top:8px;right:8px;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">Tampil</span>`;
+      : `<span style="position:absolute;top:8px;right:8px;background:${tier === 'community' ? '#FFF3BF' : '#164F5B'};color:${tier === 'community' ? '#7A4B00' : '#FFFFFF'};font-size:10px;font-weight:850;padding:2px 8px;border-radius:99px">${tier === 'community' ? 'Komunitas' : 'Resmi Asdos'}</span>`;
     const toggleBtnLabel = isHidden ? 'Tampilkan' : 'Sembunyikan';
     const toggleBtnStyle = isHidden
       ? 'padding:5px 9px;font-size:11.5px;color:var(--go-dark);border-color:#86EFAC;background:#F0FDF4;font-weight:800'
@@ -2939,12 +3108,12 @@ function renderAdminPrompts() {
       <article class="admin-pg-card" style="${isHidden ? 'opacity:0.78;background:#FAF8F5;border-style:dashed;' : ''}">
         <div class="admin-pg-thumb" data-prompt-id="${safeId}" onclick="openPromptEditorModal(this.dataset.promptId)">
           ${thumbHtml}
-          <span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);color:var(--brand-dark);border:1px solid var(--line);font-size:10.5px;font-weight:850;padding:2px 9px;border-radius:99px">${escPrompt(cat)}</span>
+          <span style="position:absolute;top:8px;left:8px;background:rgba(255,255,255,.94);color:var(--brand-dark);border:1px solid var(--line);font-size:10.5px;font-weight:850;padding:2px 9px;border-radius:99px">${escPrompt(roleLabel)}</span>
           ${visBadgeHtml}
         </div>
         <div class="admin-pg-body">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
-            <span style="font-size:11px;font-weight:800;color:var(--brand)">${escPrompt(p.targetTool || 'AI Tool')}</span>
+            <span style="font-size:11px;font-weight:800;color:var(--brand)">${escPrompt(cat)}${p.authorNote ? (' · ' + escPrompt(p.authorNote)) : ''}</span>
             <span style="font-size:10.5px;color:var(--muted)">${(p.promptText || '').length} kar</span>
           </div>
           <div style="font-size:15px;font-weight:850;color:var(--brand-dark);line-height:1.3">${escPrompt(p.title)}</div>
@@ -2969,6 +3138,7 @@ function renderAdminPrompts() {
 
 function handleTogglePromptVisibility(id) {
   if (!window.LMS_DB || !window.LMS_DB.togglePromptVisibility) return;
+  ensureCatalogSavedBeforeSingleEdit(id);
   const res = window.LMS_DB.togglePromptVisibility(id);
   if (res && res.success) {
     const title = (res.prompt && res.prompt.title) ? res.prompt.title : 'Prompt';
@@ -2984,6 +3154,7 @@ function openPromptEditorModal(id = '') {
   if (!modal) return;
 
   if (id) {
+    ensureCatalogSavedBeforeSingleEdit(id);
     const list = window.LMS_DB.getPrompts();
     const p = list.find(item => String(item.id) === String(id));
     if (!p) {
@@ -2996,6 +3167,9 @@ function openPromptEditorModal(id = '') {
     document.getElementById('editPromptId').value = p.id;
     document.getElementById('inPromptTitle').value = p.title || '';
     document.getElementById('inPromptCategory').value = cat;
+    document.getElementById('inPromptTier').value = p.tier === 'community' ? 'community' : 'official';
+    document.getElementById('inPromptStudioRole').value = (p.studioRole === 'video' || p.studioRole === 'style' || p.studioRole === 'revision') ? p.studioRole : 'auto';
+    document.getElementById('inPromptAuthorNote').value = p.authorNote || '';
     document.getElementById('inPromptTool').value = p.targetTool || '';
     document.getElementById('inPromptSummary').value = p.shortSummary || '';
     document.getElementById('inPromptImage').value = p.imageUrl || '';
@@ -3015,6 +3189,9 @@ function openPromptEditorModal(id = '') {
     document.getElementById('editPromptId').value = '';
     document.getElementById('inPromptTitle').value = '';
     document.getElementById('inPromptCategory').value = cats[0];
+    document.getElementById('inPromptTier').value = 'official';
+    document.getElementById('inPromptStudioRole').value = 'auto';
+    document.getElementById('inPromptAuthorNote').value = '';
     document.getElementById('inPromptTool').value = '';
     document.getElementById('inPromptSummary').value = '';
     document.getElementById('inPromptImage').value = '';
@@ -3047,6 +3224,10 @@ function handleSavePromptModal() {
   const editId = (document.getElementById('editPromptId')?.value || '').trim();
   const title = document.getElementById('inPromptTitle').value.trim();
   const category = document.getElementById('inPromptCategory').value;
+  const tier = document.getElementById('inPromptTier')?.value === 'community' ? 'community' : 'official';
+  const studioRoleRaw = document.getElementById('inPromptStudioRole')?.value || 'auto';
+  const studioRole = (studioRoleRaw === 'video' || studioRoleRaw === 'style' || studioRoleRaw === 'revision') ? studioRoleRaw : 'auto';
+  const authorNote = (document.getElementById('inPromptAuthorNote')?.value || '').trim();
   const tool = document.getElementById('inPromptTool').value.trim();
   const shortSummary = document.getElementById('inPromptSummary').value.trim();
   const imageUrl = document.getElementById('inPromptImage').value.trim();
@@ -3057,6 +3238,9 @@ function handleSavePromptModal() {
   const payload = {
     title: title,
     category: category,
+    tier: tier,
+    studioRole: studioRole,
+    authorNote: authorNote,
     targetTool: tool,
     shortSummary: shortSummary,
     imageUrl: imageUrl,
@@ -3079,6 +3263,7 @@ function handleSavePromptModal() {
 }
 
 function handleDuplicatePrompt(id) {
+  ensureCatalogSavedBeforeSingleEdit(id);
   const list = window.LMS_DB.getPrompts();
   const src = list.find(item => item.id === id);
   if (!src) return;
@@ -3092,6 +3277,7 @@ function handleDuplicatePrompt(id) {
 }
 
 function handleMovePrompt(id, dir) {
+  ensureCatalogSavedBeforeSingleEdit(id);
   if (window.LMS_DB.movePrompt && window.LMS_DB.movePrompt(id, dir)) {
     renderAdminPrompts();
     window.showToast('Urutan prompt diperbarui.');
@@ -3466,6 +3652,219 @@ async function uploadAllSettingsToSb() {
   window.showToast(res.message);
 }
 
+// ==========================================================================
+// 7. KELOLA KARYA MEMBER (TIKTOK HALL OF FAME) & PROMOSI PROMPT BARU (DRAFT)
+// ==========================================================================
+const RESOLVE_TIKTOK_ENDPOINT = 'https://jxfvwrhwidtidasctiif.supabase.co/functions/v1/resolve-tiktok';
+
+function setHofStatus(msg, isError) {
+  const el = document.getElementById('hofResolveStatus');
+  if (!el) return;
+  el.style.display = 'block';
+  el.textContent = msg;
+  el.style.color = isError ? '#8A2A12' : '#164F5B';
+  el.style.borderColor = isError ? '#F0B6A8' : '#BCDCE2';
+  el.style.background = isError ? '#FFF0EC' : '#E9F4F6';
+}
+
+async function resolveTikTokInput() {
+  const urlEl = document.getElementById('inHofUrl');
+  const btn = document.getElementById('btnResolveTikTok');
+  const rawUrl = (urlEl ? urlEl.value : '').trim();
+  if (!rawUrl) {
+    setHofStatus('Tempel link TikTok terlebih dahulu.', true);
+    return;
+  }
+
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Mengambil...';
+  }
+  setHofStatus('Menghubungi server untuk membaca ID video & thumbnail TikTok...', false);
+
+  try {
+    const resp = await fetch(RESOLVE_TIKTOK_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: rawUrl })
+    });
+    const data = await resp.json().catch(() => ({ ok: false }));
+    if (!resp.ok || !data || !data.ok) {
+      setHofStatus((data && data.error) ? data.error : 'Gagal membaca link TikTok. Coba salin URL panjang dari browser.', true);
+      return;
+    }
+
+    document.getElementById('inHofVideoId').value = data.videoId || '';
+    document.getElementById('inHofCanonicalUrl').value = data.canonicalUrl || rawUrl;
+    document.getElementById('inHofThumbUrl').value = data.thumbnailUrl || '';
+
+    const memberEl = document.getElementById('inHofMember');
+    const handleEl = document.getElementById('inHofHandle');
+    const titleEl = document.getElementById('inHofTitle');
+    if (memberEl && !memberEl.value.trim()) memberEl.value = data.authorName || '';
+    if (handleEl && !handleEl.value.trim()) handleEl.value = data.authorHandle || '';
+    if (titleEl && !titleEl.value.trim()) titleEl.value = data.title || ('Karya Video ' + (data.authorName || 'Member'));
+
+    setHofStatus('Berhasil! Video ID: ' + data.videoId + (data.authorHandle ? ' (' + data.authorHandle + ')' : '') + '. Silakan cek nama & kategori lalu klik Tambahkan.', false);
+  } catch (err) {
+    setHofStatus('Koneksi terganggu saat membaca link TikTok.', true);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Ambil Otomatis';
+    }
+  }
+}
+
+async function handleAddHallOfFame() {
+  const urlVal = (document.getElementById('inHofUrl').value || '').trim();
+  let videoId = (document.getElementById('inHofVideoId').value || '').trim();
+  let canonicalUrl = (document.getElementById('inHofCanonicalUrl').value || '').trim() || urlVal;
+  let thumbUrl = (document.getElementById('inHofThumbUrl').value || '').trim();
+
+  if (!videoId) {
+    const m = urlVal.match(/\/(?:video|photo)\/(\d{15,22})/);
+    if (m) {
+      videoId = m[1];
+    } else {
+      await resolveTikTokInput();
+      videoId = (document.getElementById('inHofVideoId').value || '').trim();
+      canonicalUrl = (document.getElementById('inHofCanonicalUrl').value || '').trim() || urlVal;
+      thumbUrl = (document.getElementById('inHofThumbUrl').value || '').trim();
+    }
+  }
+
+  if (!videoId) {
+    window.showToast('Klik "Ambil Otomatis" atau pakai URL TikTok yang memuat ID video.');
+    return;
+  }
+
+  const memberName = (document.getElementById('inHofMember').value || '').trim() || 'Member Asdos';
+  const tiktokHandle = (document.getElementById('inHofHandle').value || '').trim();
+  const category = (document.getElementById('inHofCategory').value || 'Cerita').trim();
+  const title = (document.getElementById('inHofTitle').value || '').trim() || ('Karya ' + memberName);
+
+  window.LMS_DB.addHallOfFameItem({
+    videoId,
+    canonicalUrl,
+    originalUrl: urlVal,
+    memberName,
+    tiktokHandle,
+    title,
+    category,
+    thumbnailUrl: thumbUrl
+  });
+
+  document.getElementById('inHofUrl').value = '';
+  document.getElementById('inHofVideoId').value = '';
+  document.getElementById('inHofCanonicalUrl').value = '';
+  document.getElementById('inHofThumbUrl').value = '';
+  document.getElementById('inHofMember').value = '';
+  document.getElementById('inHofHandle').value = '';
+  document.getElementById('inHofTitle').value = '';
+  const st = document.getElementById('hofResolveStatus');
+  if (st) st.style.display = 'none';
+
+  renderAdminHallOfFame();
+  window.showToast('Karya TikTok member ditambahkan & disinkronkan ke cloud!');
+}
+
+function renderAdminHallOfFame() {
+  const container = document.getElementById('adminHofList');
+  const badge = document.getElementById('adminHofCountBadge');
+  if (!container || !window.LMS_DB || !window.LMS_DB.getHallOfFame) return;
+
+  const list = window.LMS_DB.getHallOfFame();
+  if (badge) badge.textContent = list.length + ' Karya';
+
+  if (list.length === 0) {
+    container.innerHTML = '<div style="grid-column:1/-1;font-size:13px;color:var(--muted);padding:12px;background:#FAF8F5;border:1px dashed var(--line);border-radius:12px">Belum ada karya TikTok member. Tempel link TikTok dari grup WA di form atas untuk mulai mengisi tab <strong>Karya Member</strong>!</div>';
+    return;
+  }
+
+  container.innerHTML = '';
+  list.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1.5px solid var(--line);border-radius:14px;background:#FFFFFF;padding:11px;display:flex;gap:10px;align-items:flex-start';
+
+    const thumb = document.createElement('div');
+    thumb.style.cssText = 'width:54px;height:96px;border-radius:9px;overflow:hidden;background:#164F5B;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#FFF3BF;font-size:11px;font-weight:800';
+    if (item.thumbnailUrl) {
+      const img = document.createElement('img');
+      img.src = item.thumbnailUrl;
+      img.alt = item.title || '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+      thumb.appendChild(img);
+    } else {
+      thumb.textContent = '9:16';
+    }
+    card.appendChild(thumb);
+
+    const info = document.createElement('div');
+    info.style.cssText = 'flex:1;min-width:0;display:flex;flex-direction:column;gap:4px';
+
+    const catPill = document.createElement('span');
+    catPill.style.cssText = 'align-self:flex-start;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#E9F4F6;color:#164F5B';
+    catPill.textContent = item.category || 'Karya';
+    info.appendChild(catPill);
+
+    const ttl = document.createElement('strong');
+    ttl.style.cssText = 'font-size:13px;line-height:1.3;color:var(--ink)';
+    ttl.textContent = item.title || 'Karya Member';
+    info.appendChild(ttl);
+
+    const who = document.createElement('span');
+    who.style.cssText = 'font-size:11.5px;color:var(--muted)';
+    who.textContent = item.memberName + (item.tiktokHandle ? ' (' + item.tiktokHandle + ')' : '');
+    info.appendChild(who);
+
+    const acts = document.createElement('div');
+    acts.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;margin-top:4px';
+
+    const link = document.createElement('a');
+    link.href = item.canonicalUrl || item.originalUrl || '#';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.className = 'btn-outline';
+    link.style.cssText = 'padding:3px 8px;font-size:11px;text-decoration:none';
+    link.textContent = 'TikTok ↗';
+    acts.appendChild(link);
+
+    if (idx > 0) {
+      const upBtn = document.createElement('button');
+      upBtn.type = 'button';
+      upBtn.className = 'btn-outline';
+      upBtn.style.cssText = 'padding:3px 7px;font-size:11px';
+      upBtn.textContent = '↑';
+      upBtn.addEventListener('click', () => {
+        window.LMS_DB.moveHallOfFameItem(item.id, -1);
+        renderAdminHallOfFame();
+      });
+      acts.appendChild(upBtn);
+    }
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn-outline';
+    delBtn.style.cssText = 'padding:3px 8px;font-size:11px;color:#8A2A12;border-color:#F0B6A8';
+    delBtn.textContent = 'Hapus';
+    delBtn.addEventListener('click', () => {
+      window.LMS_DB.deleteHallOfFameItem(item.id);
+      renderAdminHallOfFame();
+      window.showToast('Karya dihapus dari daftar.');
+    });
+    acts.appendChild(delBtn);
+
+    info.appendChild(acts);
+    card.appendChild(info);
+    container.appendChild(card);
+  });
+}
+
+function renderAdminDraftInbox() {
+  renderAdminPrompts();
+}
+
 // Init
 document.addEventListener('DOMContentLoaded', () => {
   checkAdminAuth();
@@ -3473,7 +3872,9 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAdminActivationCode();
   refreshCategorySelect();
   loadInfoData();
+  renderAdminHallOfFame();
   renderAdminPrompts();
+  renderAdminDraftInbox();
   const cfg = window.LMS_DB.getSupabaseConfig();
   if (cfg.url) document.getElementById('sbUrlInput').value = cfg.url;
   if (cfg.anonKey) document.getElementById('sbKeyInput').value = cfg.anonKey;
