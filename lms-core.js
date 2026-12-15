@@ -88,6 +88,18 @@ window.saveLmsDayProgress = function(dayNumber, stepsArray) {
   }
 
   recordLastDayActivity(dayNumber);
+
+  if (window.LMS_DB && window.LMS_DB.getCurrentStudent && window.LMS_DB.saveStudentProgress) {
+    try {
+      const stu = window.LMS_DB.getCurrentStudent();
+      if (stu && stu.email) {
+        window.LMS_DB.saveStudentProgress(stu.email, 'core_7day_summary', {
+          days: state,
+          updatedAt: new Date().toISOString()
+        });
+      }
+    } catch(e) {}
+  }
 };
 
 window.isDayCompleted = function(dayNumber) {

@@ -2332,6 +2332,100 @@
     }
   }
 
+  async function fetchAllStudentProgressFromSupabase(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cfg = getSupabaseConfig();
+    if (!cleanEmail || !cfg || !cfg.url || !cfg.anonKey) return { synced: false, count: 0 };
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(
+        `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&select=course_id,progress_state,last_active`,
+        {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        }
+      );
+      if (!resp.ok) return { synced: false, count: 0 };
+      const rows = await resp.json();
+      if (!Array.isArray(rows) || rows.length === 0) return { synced: true, count: 0 };
+
+      let latestModActivity = null;
+      try {
+        const rawLast = localStorage.getItem('asdos_lms_last_activity_v1');
+        if (rawLast) latestModActivity = JSON.parse(rawLast);
+      } catch(e) {}
+
+      rows.forEach(row => {
+        if (!row || !row.course_id || !row.progress_state) return;
+        const cid = String(row.course_id);
+        const remote = row.progress_state;
+
+        if (cid === 'core_7day_summary' && remote.days && typeof remote.days === 'object') {
+          try {
+            const rawLocal = localStorage.getItem('asdos_lms_progress_v32');
+            const localDays = rawLocal ? JSON.parse(rawLocal) : {};
+            let changed = false;
+            Object.keys(remote.days).forEach(dayKey => {
+              const rArr = remote.days[dayKey];
+              if (!Array.isArray(rArr)) return;
+              const lArr = Array.isArray(localDays[dayKey]) ? localDays[dayKey] : [];
+              const merged = rArr.map((val, idx) => Boolean(val) || Boolean(lArr[idx]));
+              if (merged.filter(Boolean).length > lArr.filter(Boolean).length) {
+                localDays[dayKey] = merged;
+                changed = true;
+              }
+            });
+            if (changed) {
+              localStorage.setItem('asdos_lms_progress_v32', JSON.stringify(localDays));
+            }
+          } catch(e) {}
+          return;
+        }
+
+        try {
+          let localState = null;
+          const rawLocal = localStorage.getItem('asdos_module_progress_' + cid);
+          if (rawLocal) localState = JSON.parse(rawLocal);
+
+          const remoteTs = Date.parse(remote.updatedAt || row.last_active || '') || 0;
+          const localTs = Date.parse((localState && localState.updatedAt) || '') || 0;
+          const shouldAdopt = !localState
+            || (remote.completed && !localState.completed)
+            || (remoteTs > localTs && !(localState.completed && !remote.completed));
+
+          if (shouldAdopt) {
+            localStorage.setItem('asdos_module_progress_' + cid, JSON.stringify(remote));
+          }
+          if (remote.completed || (localState && localState.completed)) {
+            localStorage.setItem('asdos_module_completed_' + cid, 'true');
+          }
+
+          if (remoteTs > (Date.parse((latestModActivity && latestModActivity.updatedAt) || '') || 0)) {
+            latestModActivity = {
+              kind: 'module',
+              cardId: cid,
+              cardIndex: remote.cardIndex || 0,
+              totalCards: remote.totalCards || 1,
+              completed: Boolean(remote.completed),
+              updatedAt: remote.updatedAt || row.last_active
+            };
+          }
+        } catch(e) {}
+      });
+
+      if (latestModActivity) {
+        try {
+          localStorage.setItem('asdos_lms_last_activity_v1', JSON.stringify(latestModActivity));
+        } catch(e) {}
+      }
+      return { synced: true, count: rows.length };
+    } catch(e) {
+      return { synced: false, count: 0 };
+    }
+  }
+
   function getStudentProgress(email, cardId) {
     if (!cardId) return null;
     try {
@@ -2423,6 +2517,100 @@
       return null;
     } catch(e) {
       return null;
+    }
+  }
+
+  async function fetchAllStudentProgressFromSupabase(email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cfg = getSupabaseConfig();
+    if (!cleanEmail || !cfg || !cfg.url || !cfg.anonKey) return { synced: false, count: 0 };
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(
+        `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&select=course_id,progress_state,last_active`,
+        {
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${cfg.anonKey}`
+          }
+        }
+      );
+      if (!resp.ok) return { synced: false, count: 0 };
+      const rows = await resp.json();
+      if (!Array.isArray(rows) || rows.length === 0) return { synced: true, count: 0 };
+
+      let latestModActivity = null;
+      try {
+        const rawLast = localStorage.getItem('asdos_lms_last_activity_v1');
+        if (rawLast) latestModActivity = JSON.parse(rawLast);
+      } catch(e) {}
+
+      rows.forEach(row => {
+        if (!row || !row.course_id || !row.progress_state) return;
+        const cid = String(row.course_id);
+        const remote = row.progress_state;
+
+        if (cid === 'core_7day_summary' && remote.days && typeof remote.days === 'object') {
+          try {
+            const rawLocal = localStorage.getItem('asdos_lms_progress_v32');
+            const localDays = rawLocal ? JSON.parse(rawLocal) : {};
+            let changed = false;
+            Object.keys(remote.days).forEach(dayKey => {
+              const rArr = remote.days[dayKey];
+              if (!Array.isArray(rArr)) return;
+              const lArr = Array.isArray(localDays[dayKey]) ? localDays[dayKey] : [];
+              const merged = rArr.map((val, idx) => Boolean(val) || Boolean(lArr[idx]));
+              if (merged.filter(Boolean).length > lArr.filter(Boolean).length) {
+                localDays[dayKey] = merged;
+                changed = true;
+              }
+            });
+            if (changed) {
+              localStorage.setItem('asdos_lms_progress_v32', JSON.stringify(localDays));
+            }
+          } catch(e) {}
+          return;
+        }
+
+        try {
+          let localState = null;
+          const rawLocal = localStorage.getItem('asdos_module_progress_' + cid);
+          if (rawLocal) localState = JSON.parse(rawLocal);
+
+          const remoteTs = Date.parse(remote.updatedAt || row.last_active || '') || 0;
+          const localTs = Date.parse((localState && localState.updatedAt) || '') || 0;
+          const shouldAdopt = !localState
+            || (remote.completed && !localState.completed)
+            || (remoteTs > localTs && !(localState.completed && !remote.completed));
+
+          if (shouldAdopt) {
+            localStorage.setItem('asdos_module_progress_' + cid, JSON.stringify(remote));
+          }
+          if (remote.completed || (localState && localState.completed)) {
+            localStorage.setItem('asdos_module_completed_' + cid, 'true');
+          }
+
+          if (remoteTs > (Date.parse((latestModActivity && latestModActivity.updatedAt) || '') || 0)) {
+            latestModActivity = {
+              kind: 'module',
+              cardId: cid,
+              cardIndex: remote.cardIndex || 0,
+              totalCards: remote.totalCards || 1,
+              completed: Boolean(remote.completed),
+              updatedAt: remote.updatedAt || row.last_active
+            };
+          }
+        } catch(e) {}
+      });
+
+      if (latestModActivity) {
+        try {
+          localStorage.setItem('asdos_lms_last_activity_v1', JSON.stringify(latestModActivity));
+        } catch(e) {}
+      }
+      return { synced: true, count: rows.length };
+    } catch(e) {
+      return { synced: false, count: 0 };
     }
   }
 
@@ -3361,6 +3549,7 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     saveStudentProgress,
     getStudentProgress,
     fetchStudentProgressFromSupabase,
+    fetchAllStudentProgressFromSupabase,
     hasStudentSubmittedReview,
     verifyWhitelistEmailInCloud,
     submitStudentReview,

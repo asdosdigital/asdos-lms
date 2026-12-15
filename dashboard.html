@@ -2193,8 +2193,8 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261213-st2"></script>
-<script src="lms-core.js?v=20261202-f2"></script>
+<script src="lms-db.js?v=20261215-prog1"></script>
+<script src="lms-core.js?v=20261215-prog1"></script>
 <script src="lms-nav.js?v=20261213-pwa1"></script>
 <script>
 // ==========================================================================
@@ -2560,8 +2560,10 @@ function renderDashboard() {
   setHeaderAuthenticatedMode(true);
 
   const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
-  const levelInfo = window.LMS_DB.getStudentLevel(overall.completedDays);
   const categories = window.LMS_DB.getModuleCategories();
+  const combined = getCombinedDashboardProgress(categories, overall);
+  const levelDays = Math.max(overall.completedDays, Math.round((combined.percent / 100) * 7));
+  const levelInfo = window.LMS_DB.getStudentLevel(levelDays);
 
   const continueTarget = getSmartContinueTarget(categories, overall);
   const badgeSrc = levelInfo.badgeSvg || ('assets/badges/level-' + levelInfo.levelNumber + '.svg');
@@ -2649,10 +2651,10 @@ function renderDashboard() {
       </div>
 
       <div class="profile-stats-box">
-        <div class="stat-val">${overall.percent}%</div>
-        <div class="stat-lbl">TUNTAS (${overall.completedDays} DARI 7 HARI)</div>
+        <div class="stat-val">${combined.percent}%</div>
+        <div class="stat-lbl">TUNTAS (${combined.completedItems} DARI ${combined.totalItems} MATERI)</div>
         <div class="bar" style="height:8px;background:#EADFCF;border-radius:99px;overflow:hidden;margin-top:10px">
-          <div style="height:100%;width:${overall.percent}%;background:var(--go);border-radius:99px;transition:width .4s ease"></div>
+          <div style="height:100%;width:${combined.percent}%;background:var(--go);border-radius:99px;transition:width .4s ease"></div>
         </div>
         <div style="font-size:12px;color:var(--muted);margin-top:8px">${escapeHtml(student.email)}</div>
       </div>
@@ -2694,6 +2696,7 @@ function renderDashboard() {
   recordDashboardVisit();
   scheduleOnboardingTourCheck(student, overall);
   scheduleStudentReviewCheck(student, overall);
+  syncCloudProgressForActiveStudent(student);
 }
 
 // ==========================================================================
@@ -2729,6 +2732,56 @@ function parseModuleProgress(cardId) {
   } catch(e) {
     return null;
   }
+}
+
+let syncedCloudProgressEmail = '';
+
+async function syncCloudProgressForActiveStudent(student) {
+  if (!student || !student.email) return;
+  const cleanEmail = String(student.email).trim().toLowerCase();
+  if (!cleanEmail || syncedCloudProgressEmail === cleanEmail) return;
+  if (!window.LMS_DB || !window.LMS_DB.fetchAllStudentProgressFromSupabase) return;
+
+  syncedCloudProgressEmail = cleanEmail;
+  try {
+    const res = await window.LMS_DB.fetchAllStudentProgressFromSupabase(cleanEmail);
+    if (res && res.synced && res.count > 0 && typeof renderDashboard === 'function') {
+      renderDashboard();
+    }
+  } catch (e) {}
+}
+
+function getCombinedDashboardProgress(categories, overall7Day) {
+  const totalDays = (overall7Day && Number.isFinite(overall7Day.totalDays)) ? overall7Day.totalDays : 7;
+  const completedDays = (overall7Day && Number.isFinite(overall7Day.completedDays)) ? overall7Day.completedDays : 0;
+  const seenIds = new Set();
+  let totalModules = 0;
+  let completedModules = 0;
+
+  (categories || []).forEach(cat => {
+    if (!cat || cat.isHidden) return;
+    (cat.cards || []).forEach(card => {
+      if (!card || card.isHidden || card.type === 'core_7day' || !card.id) return;
+      if (seenIds.has(card.id)) return;
+      seenIds.add(card.id);
+      totalModules++;
+      if (isModuleCardCompleted(card.id)) completedModules++;
+    });
+  });
+
+  const totalItems = totalDays + totalModules;
+  const completedItems = completedDays + completedModules;
+  const percent = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+
+  return {
+    totalItems,
+    completedItems,
+    totalModules,
+    completedModules,
+    completedDays,
+    totalDays,
+    percent
+  };
 }
 
 function isModuleCardCompleted(cardId) {
@@ -3499,6 +3552,16 @@ function toggleCurrentVideoComplete() {
     localStorage.setItem('asdos_module_completed_' + currentPlayingVideoCardId, 'true');
     playSuccessTone();
     window.showToast('Hebat! Modul ini telah ditandai Selesai.');
+  }
+
+  const curStu = window.LMS_DB && window.LMS_DB.getCurrentStudent ? window.LMS_DB.getCurrentStudent() : null;
+  if (curStu && curStu.email && window.LMS_DB && window.LMS_DB.saveStudentProgress) {
+    window.LMS_DB.saveStudentProgress(curStu.email, currentPlayingVideoCardId, {
+      cardIndex: isComplete ? 0 : 1,
+      totalCards: 1,
+      completed: !isComplete,
+      updatedAt: new Date().toISOString()
+    });
   }
 
   updateVideoModalBtnState(currentPlayingVideoCardId);
