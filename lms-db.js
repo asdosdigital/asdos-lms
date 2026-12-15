@@ -3109,6 +3109,74 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     return true;
   }
 
+  const KEY_ADMIN_TRUST = 'asdos_admin_trusted_device_v1';
+  const ADMIN_TRUST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+  function saveAdminBiometricTrust(adminObj, credentialIdB64) {
+    if (!adminObj || !adminObj.email || !isAdminEmail(adminObj.email) || !credentialIdB64) {
+      return false;
+    }
+    const clean = adminObj.email.trim().toLowerCase();
+    const payload = {
+      email: clean,
+      name: (adminObj.name && adminObj.name.trim()) ? adminObj.name.trim() : clean.split('@')[0],
+      credentialIdB64: String(credentialIdB64),
+      createdAt: new Date().toISOString(),
+      expiresAt: Date.now() + ADMIN_TRUST_TTL_MS
+    };
+    try {
+      localStorage.setItem(KEY_ADMIN_TRUST, JSON.stringify(payload));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getAdminBiometricTrust() {
+    try {
+      const raw = localStorage.getItem(KEY_ADMIN_TRUST);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.email || !parsed.credentialIdB64 || !isAdminEmail(parsed.email)) {
+        return null;
+      }
+      if (parsed.expiresAt && Date.now() > Number(parsed.expiresAt)) {
+        localStorage.removeItem(KEY_ADMIN_TRUST);
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function restoreAdminSessionFromBiometric() {
+    const trust = getAdminBiometricTrust();
+    if (!trust) {
+      return { success: false, message: 'Kunci Face ID / Biometrik tidak ditemukan atau sudah kedaluwarsa.' };
+    }
+    const sessionData = {
+      email: trust.email,
+      name: trust.name || trust.email.split('@')[0],
+      role: 'admin',
+      via: 'biometric',
+      loginAt: new Date().toISOString()
+    };
+    try {
+      sessionStorage.setItem(KEY_ADMIN_SESSION, JSON.stringify(sessionData));
+      return { success: true, admin: sessionData };
+    } catch (e) {
+      return { success: false, message: 'Gagal menyimpan sesi browser.' };
+    }
+  }
+
+  function clearAdminBiometricTrust() {
+    try {
+      localStorage.removeItem(KEY_ADMIN_TRUST);
+    } catch (e) {}
+    return true;
+  }
+
   // ==========================================================================
   // STUDENT REVIEWS (PUBLIC STARS/REVIEW) & PRIVATE SUGGESTIONS
   // ==========================================================================
@@ -3567,6 +3635,10 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     sendAdminPasswordReset,
     getCurrentAdmin,
     logoutAdmin,
+    saveAdminBiometricTrust,
+    getAdminBiometricTrust,
+    restoreAdminSessionFromBiometric,
+    clearAdminBiometricTrust,
     exportAllData,
     importAllData
   };

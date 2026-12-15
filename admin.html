@@ -1626,17 +1626,36 @@
   <div class="pin-box" style="max-width:440px;text-align:center">
     <div style="font-size:12px;font-weight:850;color:var(--brand);letter-spacing:.8px;margin-bottom:6px">[ KEAMANAN ADMIN ASDOS ]</div>
     <h2>Area Pengajar Asdos</h2>
-    <p style="margin-bottom:20px;font-size:14px;color:var(--muted)">Khusus untuk Administrator resmi terdaftar (<strong style="color:var(--brand-dark)">Haniyo & Hami</strong>).</p>
-    
+    <p style="margin-bottom:16px;font-size:14px;color:var(--muted)">Khusus untuk Administrator resmi terdaftar (<strong style="color:var(--brand-dark)">Haniyo &amp; Hami</strong>).</p>
+
+    <div id="adminBiometricCard" style="display:none;background:#EEF8F1;border:1.5px solid #A7F3D0;border-radius:16px;padding:14px;margin-bottom:16px;text-align:left">
+      <div style="font-size:12px;font-weight:850;color:var(--go-dark);margin-bottom:4px">LOGIN CEPAT PERANGKAT INI</div>
+      <div id="bioSavedAdminEmail" style="font-size:13px;font-weight:750;color:var(--ink);margin-bottom:10px;word-break:break-word"></div>
+      <button type="button" id="btnAdminBiometricLogin" class="btn-save" onclick="doAdminBiometricLogin()" style="width:100%;justify-content:center;padding:12px;font-size:14.5px;background:var(--go);min-height:46px">
+        <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M7 3H5a2 2 0 0 0-2 2v2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v2"/><path d="M15 9v2"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
+        <span>Masuk dengan Face ID / Biometrik</span>
+      </button>
+      <div style="margin-top:8px;text-align:right">
+        <button type="button" onclick="resetAdminBiometricFromGate()" style="background:none;border:0;padding:2px 0;font-size:11.5px;font-weight:750;color:var(--muted);text-decoration:underline;cursor:pointer">Hapus kunci perangkat ini</button>
+      </div>
+    </div>
+
     <form onsubmit="event.preventDefault(); doAdminLogin();">
       <div style="text-align:left;margin-bottom:12px">
         <label for="adminEmailInput" style="font-size:12px;font-weight:750;color:var(--muted);display:block;margin-bottom:4px">Email Admin:</label>
-        <input type="email" id="adminEmailInput" class="pin-input" style="text-align:left;font-size:15px;letter-spacing:normal;margin-bottom:0" placeholder="nama@gmail.com" required autofocus>
+        <input type="email" id="adminEmailInput" name="username" autocomplete="username" class="pin-input" style="text-align:left;font-size:15px;letter-spacing:normal;margin-bottom:0" placeholder="nama@gmail.com" required autofocus>
       </div>
 
-      <div style="text-align:left;margin-bottom:16px">
+      <div style="text-align:left;margin-bottom:12px">
         <label for="adminPassInput" style="font-size:12px;font-weight:750;color:var(--muted);display:block;margin-bottom:4px">Password Akun:</label>
-        <input type="password" id="adminPassInput" class="pin-input" style="text-align:left;font-size:15px;letter-spacing:normal;margin-bottom:0" placeholder="••••••••" required>
+        <input type="password" id="adminPassInput" name="password" autocomplete="current-password" class="pin-input" style="text-align:left;font-size:15px;letter-spacing:normal;margin-bottom:0" placeholder="••••••••" required>
+      </div>
+
+      <div id="adminBiometricOptInRow" style="display:none;text-align:left;margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:750;color:var(--brand-dark);cursor:pointer;margin:0">
+          <input type="checkbox" id="chkEnableAdminBiometric" checked style="width:17px;height:17px;accent-color:var(--brand);cursor:pointer">
+          <span>Aktifkan masuk pakai Face ID / Biometrik di HP ini</span>
+        </label>
       </div>
 
       <button type="submit" id="btnAdminLogin" class="btn-save" style="width:100%;justify-content:center;padding:12px;font-size:15px">
@@ -1684,6 +1703,10 @@
           <span id="tamAdminEmail">Belum masuk</span>
         </div>
         <span id="currentAdminBadge" style="display:none"></span>
+        <button type="button" id="tamBtnManageBiometric" class="tam-item" onclick="closeAdminAvatarMenu(); toggleAdminBiometricSetup();" style="display:none">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M7 3H5a2 2 0 0 0-2 2v2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v2"/><path d="M15 9v2"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
+          <span id="tamBiometricLabel">Aktifkan Face ID / Biometrik</span>
+        </button>
         <button type="button" class="tam-item" onclick="closeAdminAvatarMenu(); openAdminPwaModal();">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           <span>Pasang di HP (Shortcut)</span>
@@ -2867,7 +2890,7 @@
 <div id="modKebabBackdrop" onclick="closeAllModuleKebabMenus()"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261213-st2"></script>
+<script src="lms-db.js?v=20261215-bio1"></script>
 <script src="lms-core.js?v=20261030-v7"></script>
 <script src="studio-prompt-catalog.js?v=20261213-st2"></script>
 <script>
@@ -2905,6 +2928,7 @@ function checkAdminAuth() {
     if (sbName) sbName.textContent = displayName;
     if (tamEmail) tamEmail.textContent = current.email;
     if (sbEmail) sbEmail.textContent = current.email;
+    refreshAdminBiometricUi();
     return true;
   } else {
     if (gate) gate.style.display = 'flex';
@@ -2917,8 +2941,191 @@ function checkAdminAuth() {
     if (sbName) sbName.textContent = 'Area Pengajar';
     if (tamEmail) tamEmail.textContent = 'Belum masuk';
     if (sbEmail) sbEmail.textContent = 'Menunggu verifikasi...';
+    refreshAdminBiometricUi();
     return false;
   }
+}
+
+function bioBufToB64u(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function bioB64uToBuf(b64u) {
+  const pad = b64u.length % 4 === 0 ? '' : '='.repeat(4 - (b64u.length % 4));
+  const bin = atob(b64u.replace(/-/g, '+').replace(/_/g, '/') + pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function isBiometricPlatformAvailable() {
+  try {
+    if (!window.PublicKeyCredential || !navigator.credentials) return false;
+    if (typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+      return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function refreshAdminBiometricUi() {
+  const supported = await isBiometricPlatformAvailable();
+  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
+
+  const card = document.getElementById('adminBiometricCard');
+  const savedEmailEl = document.getElementById('bioSavedAdminEmail');
+  const optRow = document.getElementById('adminBiometricOptInRow');
+  const tamBtn = document.getElementById('tamBtnManageBiometric');
+  const tamLbl = document.getElementById('tamBiometricLabel');
+
+  if (card && savedEmailEl) {
+    if (supported && trust) {
+      savedEmailEl.textContent = trust.email;
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  }
+  if (optRow) {
+    optRow.style.display = supported ? 'block' : 'none';
+  }
+  if (tamBtn && tamLbl) {
+    tamBtn.style.display = supported ? 'flex' : 'none';
+    tamLbl.textContent = trust ? 'Hapus Kunci Face ID' : 'Aktifkan Face ID / Biometrik';
+  }
+}
+
+async function registerAdminBiometricPasskey(adminObj) {
+  if (!adminObj || !adminObj.email) return false;
+  const available = await isBiometricPlatformAvailable();
+  if (!available) return false;
+
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userIdBytes = new TextEncoder().encode(adminObj.email.trim().toLowerCase());
+    const rpId = (location.hostname && location.hostname !== '127.0.0.1') ? location.hostname : undefined;
+
+    const publicKey = {
+      challenge,
+      rp: rpId ? { name: 'Asdos Digital Admin', id: rpId } : { name: 'Asdos Digital Admin' },
+      user: {
+        id: userIdBytes,
+        name: adminObj.email.trim().toLowerCase(),
+        displayName: adminObj.name || adminObj.email
+      },
+      pubKeyCredParams: [
+        { type: 'public-key', alg: -7 },
+        { type: 'public-key', alg: -257 }
+      ],
+      authenticatorSelection: {
+        authenticatorAttachment: 'platform',
+        userVerification: 'required',
+        residentKey: 'preferred'
+      },
+      timeout: 60000
+    };
+
+    const cred = await navigator.credentials.create({ publicKey });
+    if (cred && cred.rawId && window.LMS_DB && window.LMS_DB.saveAdminBiometricTrust) {
+      const credIdB64 = bioBufToB64u(cred.rawId);
+      window.LMS_DB.saveAdminBiometricTrust(adminObj, credIdB64);
+      refreshAdminBiometricUi();
+      return true;
+    }
+  } catch (err) {
+    console.warn('[admin] WebAuthn registration skipped:', err && err.name ? err.name : err);
+  }
+  return false;
+}
+
+async function doAdminBiometricLogin() {
+  const errBox = document.getElementById('adminAuthErr');
+  const btn = document.getElementById('btnAdminBiometricLogin');
+  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
+  if (!trust) {
+    refreshAdminBiometricUi();
+    return;
+  }
+
+  if (errBox) errBox.style.display = 'none';
+  if (btn) btn.disabled = true;
+
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const rpId = (location.hostname && location.hostname !== '127.0.0.1') ? location.hostname : undefined;
+
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge,
+        ...(rpId ? { rpId } : {}),
+        allowCredentials: [{
+          type: 'public-key',
+          id: bioB64uToBuf(trust.credentialIdB64),
+          transports: ['internal']
+        }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+
+    if (assertion) {
+      const res = window.LMS_DB.restoreAdminSessionFromBiometric();
+      if (res && res.success) {
+        window.showToast('Face ID terverifikasi! Selamat datang, ' + res.admin.name + '.');
+        checkAdminAuth();
+        loadAdminReviews(false);
+        return;
+      }
+    }
+    if (errBox) {
+      errBox.textContent = 'Sesi biometrik tidak valid. Silakan masuk dengan password.';
+      errBox.style.display = 'block';
+    }
+  } catch (err) {
+    if (errBox) {
+      errBox.textContent = (err && err.name === 'NotAllowedError')
+        ? 'Verifikasi Face ID / biometrik dibatalkan.'
+        : 'Gagal memverifikasi biometrik perangkat. Silakan masuk dengan password.';
+      errBox.style.display = 'block';
+    }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function toggleAdminBiometricSetup() {
+  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
+  if (trust) {
+    if (confirm('Hapus kunci Face ID / Biometrik dari perangkat ini?')) {
+      window.LMS_DB.clearAdminBiometricTrust();
+      refreshAdminBiometricUi();
+      window.showToast('Kunci Face ID perangkat ini telah dihapus.');
+    }
+    return;
+  }
+  const cur = window.LMS_DB && window.LMS_DB.getCurrentAdmin ? window.LMS_DB.getCurrentAdmin() : null;
+  if (!cur) return;
+  const ok = await registerAdminBiometricPasskey(cur);
+  if (ok) {
+    window.showToast('Face ID / Biometrik berhasil diaktifkan untuk perangkat ini!');
+  } else {
+    window.showToast('Aktivasi Face ID dibatalkan atau belum didukung browser ini.');
+  }
+}
+
+function resetAdminBiometricFromGate() {
+  if (window.LMS_DB && window.LMS_DB.clearAdminBiometricTrust) {
+    window.LMS_DB.clearAdminBiometricTrust();
+  }
+  refreshAdminBiometricUi();
+  window.showToast('Kunci perangkat dihapus. Silakan masuk dengan email & password.');
 }
 
 async function doAdminLogin() {
@@ -2947,7 +3154,17 @@ async function doAdminLogin() {
   }
 
   if (res.success) {
-    window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
+    const chkBio = document.getElementById('chkEnableAdminBiometric');
+    if (chkBio && chkBio.checked) {
+      const bioOk = await registerAdminBiometricPasskey(res.admin);
+      if (bioOk) {
+        window.showToast('Selamat datang, Admin ' + res.admin.name + '! Face ID telah diaktifkan.');
+      } else {
+        window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
+      }
+    } else {
+      window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
+    }
     checkAdminAuth();
     loadAdminReviews(false);
   } else {
