@@ -518,9 +518,12 @@ window.checkDayAccess = function(currentDayNumber) {
   // Tampilkan Gate Modal jika terkunci
   let gateModal = document.getElementById('lmsGateModal');
   if (!gateModal) {
-    const isInV3 = location.pathname.toLowerCase().includes('v3');
-    const day1Url = isInV3 ? 'day1-v3.1.html' : 'v3.1/day1-v3.1.html';
+    const lowerPath = location.pathname.toLowerCase();
+    const isInV32 = lowerPath.includes('v3.2');
+    const isInV3 = lowerPath.includes('v3');
+    const day1Url = isInV32 ? 'day1-v3.2.html' : (isInV3 ? 'day1-v3.1.html' : 'v3.2/day1-v3.2.html');
     const dashUrl = isInV3 ? '../dashboard.html' : 'dashboard.html';
+    const loginUrl = isInV3 ? '../login.html' : 'login.html';
 
     gateModal = document.createElement('div');
     gateModal.id = 'lmsGateModal';
@@ -530,29 +533,19 @@ window.checkDayAccess = function(currentDayNumber) {
         <div class="lms-gate-icon">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
-        <h2>Modul Khusus Peserta Terdaftar</h2>
-        <p>Materi <strong>Day ${currentDayNumber}</strong> merupakan bagian dari kelas penuh. Khusus untuk peserta yang sudah mendaftar via Lynk.id.</p>
-        
-        <div class="lms-gate-form">
-          <label for="lmsGateEmail">Sudah beli di Lynk.id? Masukkan email pembelian:</label>
-          <div class="lms-gate-input-row">
-            <input type="email" id="lmsGateEmail" class="lms-gate-input" placeholder="contoh: nama@gmail.com" autofocus>
-            <button type="button" id="lmsGateSubmit" class="lms-gate-btn">Verifikasi</button>
-          </div>
-          <div id="lmsGateError" class="lms-gate-error">Email belum terdaftar di whitelist. Pastikan email sama dengan saat checkout Lynk.id.</div>
-        </div>
+        <h2>Modul Khusus Member Kelas</h2>
+        <p>Materi <strong>Day ${currentDayNumber}</strong> terbuka penuh untuk peserta yang sudah terdaftar. Kamu tetap bisa mencoba <strong>Day 1 Gratis</strong> tanpa akun.</p>
 
-        <div class="lms-gate-actions">
+        <div class="lms-gate-actions" style="margin-top:18px">
           <a href="https://lynk.id/asdos.digital/k1k66ww0zg4p" target="_blank" rel="noopener noreferrer" class="lms-gate-buy-btn">
-            Beli Akses di Lynk.id &rarr;
+            Ambil Akses Full di Lynk.id &rarr;
           </a>
-          <a href="https://wa.me/6281289795589?text=Halo%20Tim%20Asdos%2C%20saya%20butuh%20bantuan%20terkait%20pembelian%20modul%20Kelas%20Animasi%20AI%207%20Hari" target="_blank" rel="noopener noreferrer" class="lms-gate-wa-btn">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="#128C7E"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-            <span>Hubungi Mentor via WhatsApp</span>
+          <a href="${loginUrl}" class="lms-gate-wa-btn" style="background:#E9F4F6;color:#12444F;border-color:#9CCCD6;font-weight:800">
+            <span>Sudah Beli? Login Member (OTP) &rarr;</span>
           </a>
-          <div style="display:flex;justify-content:center;gap:16px;margin-top:12px">
-            <a href="${day1Url}" class="lms-gate-back-link">&larr; Kembali ke Day 1 (Gratis)</a>
-            <a href="${dashUrl}" class="lms-gate-back-link">Ruang Belajar &rarr;</a>
+          <div style="display:flex;justify-content:center;gap:16px;margin-top:12px;flex-wrap:wrap">
+            <a href="${day1Url}" class="lms-gate-back-link">&larr; Coba Day 1 Gratis</a>
+            <a href="${dashUrl}" class="lms-gate-back-link">Kembali ke Ruang Belajar &rarr;</a>
           </div>
         </div>
       </div>
@@ -561,40 +554,6 @@ window.checkDayAccess = function(currentDayNumber) {
 
     // Kunci scroll halaman belakang
     document.body.style.overflow = 'hidden';
-
-    const emailInput = document.getElementById('lmsGateEmail');
-    const submitBtn = document.getElementById('lmsGateSubmit');
-    const errBox = document.getElementById('lmsGateError');
-
-    const handleVerify = () => {
-      const email = (emailInput.value || '').trim();
-      if (!email) {
-        errBox.textContent = 'Harap isi alamat email pembelian.';
-        errBox.style.display = 'block';
-        return;
-      }
-
-      const res = window.LMS_DB.loginStudent(email);
-      if (res.success) {
-        errBox.style.display = 'none';
-        if (window.showToast) {
-          window.showToast('Verifikasi berhasil! Selamat datang, ' + res.student.name + '. Akses Day ' + currentDayNumber + ' terbuka.');
-        }
-        gateModal.remove();
-        document.body.style.overflow = '';
-      } else {
-        errBox.textContent = res.message || 'Email belum terdaftar di whitelist Lynk.id.';
-        errBox.style.display = 'block';
-      }
-    };
-
-    submitBtn.addEventListener('click', handleVerify);
-    emailInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleVerify();
-      }
-    });
   }
 
   return false;

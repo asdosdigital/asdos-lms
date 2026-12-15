@@ -55,7 +55,7 @@
     }
     a { color: inherit; text-decoration: none; }
     button { font: inherit; cursor: pointer; }
-    .wrap { max-width: 1060px; margin: auto; padding: 0 20px; }
+    .wrap { max-width: 1100px; margin: auto; padding: 0 18px; }
 
     /* Top Nav */
     .top-nav {
@@ -1991,6 +1991,236 @@
       .btn-top-ai span { display: none; }
       .btn-top-ai { padding: 6px 9px; }
     }
+
+    /* GUEST PREVIEW MODE (LIVE TIKTOK SHOWCASE) */
+    .guest-topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .btn-guest-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .btn-guest-login:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+    .btn-guest-join {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      border: none;
+      font-size: 13px;
+      font-weight: 850;
+      text-decoration: none;
+      box-shadow: 0 3px 0 #A54316;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn-guest-join:hover { filter: brightness(1.05); }
+    .btn-guest-join:active { transform: translateY(1px); }
+
+    .guest-preview-banner {
+      background: linear-gradient(135deg, #103A43 0%, #195663 62%, #1D6876 100%);
+      color: #FFFFFF;
+      border-radius: 22px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: 0 12px 30px rgba(16, 58, 67, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .gpb-left { flex: 1 1 320px; min-width: 0; }
+    .gpb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(246, 211, 101, 0.2);
+      border: 1px solid rgba(246, 211, 101, 0.45);
+      color: #FDE68A;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .gpb-left h2 {
+      margin: 0 0 6px;
+      font-size: clamp(18px, 2.8vw, 23px);
+      line-height: 1.25;
+      letter-spacing: -0.35px;
+      color: #FFFFFF;
+    }
+    .gpb-left p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.88);
+    }
+    .gpb-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gpb-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.11);
+      color: #ECFDF5;
+      font-size: 11.5px;
+      font-weight: 750;
+    }
+    .gpb-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 0 0 auto;
+      min-width: 215px;
+    }
+    .gpb-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 850;
+      text-decoration: none;
+      box-shadow: 0 4px 0 #9D3D13;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .gpb-btn-primary:hover { filter: brightness(1.06); }
+    .gpb-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .gpb-btn-secondary:hover { background: rgba(255,255,255,0.2); }
+
+    .gallery-card-thumb-wrap {
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .gallery-card-thumb-wrap .gallery-card-thumb {
+      display: block;
+      width: 100%;
+    }
+    .guest-lock-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(16, 42, 49, 0.88);
+      color: #FDE68A;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .guest-free-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #1B7A4A;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 12px rgba(27,122,74,0.28);
+    }
+    .gallery-card.is-guest-locked {
+      border-color: #E7DCCB;
+    }
+    .gallery-card.is-guest-locked:hover {
+      border-color: #D95F28;
+    }
+    .gallery-card.is-guest-free {
+      border-color: #9DD2B5;
+      box-shadow: 0 8px 22px rgba(27, 122, 74, 0.1);
+    }
+    .card-status-badge.status-guest-locked {
+      background: #FEF3C7;
+      color: #92400E;
+      border-color: #FDE68A;
+    }
+
+    #modalStudentAuth .auth-box-wrap {
+      margin: 0;
+      max-width: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      background: transparent;
+    }
+
+    @media (max-width: 600px) {
+      .guest-preview-banner {
+        padding: 16px;
+        border-radius: 18px;
+      }
+      .gpb-actions {
+        width: 100%;
+        min-width: 0;
+      }
+      .btn-guest-login { padding: 0 10px; font-size: 12.5px; }
+      .btn-guest-join { padding: 0 11px; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
@@ -2169,6 +2399,24 @@
   </div>
 </div>
 
+<!-- MODAL: LOGIN & AKTIVASI MEMBER (MODE PRATINJAU TAMU) -->
+<div id="modalStudentAuth" class="modal-backdrop" onclick="if(event.target===this) closeStudentAuthModal()">
+  <div class="modal-box" style="max-width:480px">
+    <div class="modal-head">
+      <div style="min-width:0">
+        <div style="font-size:11px;font-weight:850;letter-spacing:0.6px;color:var(--brand);margin-bottom:2px">AKSES MEMBER ASDOS</div>
+        <h3 id="modalStudentAuthTitle" style="margin:0;line-height:1.3">Masuk ke Ruang Belajar</h3>
+      </div>
+      <button type="button" class="modal-close" onclick="closeStudentAuthModal()" aria-label="Tutup">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="studentAuthModalBody" style="padding:18px 20px 22px;max-height:82vh;overflow-y:auto">
+      <!-- Dinamis via JS -->
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- ONBOARDING SPOTLIGHT TOUR OVERLAY -->
@@ -2194,8 +2442,8 @@
 </div>
 
 <script src="lms-db.js?v=20261215-prog1"></script>
-<script src="lms-core.js?v=20261215-prog1"></script>
-<script src="lms-nav.js?v=20261213-pwa1"></script>
+<script src="lms-core.js?v=20261215-gp1"></script>
+<script src="lms-nav.js?v=20261215-gp1"></script>
 <script>
 // ==========================================================================
 // STATE HALAMAN BELAJAR
@@ -2383,129 +2631,270 @@ function renderAsdosCompactCard(item) {
   `;
 }
 
+function buildAuthFormHtml() {
+  if (authState.step === 'otp') {
+    return `
+      <div class="auth-box-wrap">
+        <h2 style="font-size:21px;margin-top:0">Verifikasi Kode OTP</h2>
+        <p>Kode 6 digit telah dikirim ke: <br><strong style="color:var(--brand);font-size:15.5px">${escapeHtml(authState.email)}</strong></p>
+
+        <form onsubmit="event.preventDefault(); submitVerifyOtp();">
+          <input type="text" id="inputOtpCode" class="auth-input auth-otp-input" placeholder="······" maxlength="8" autocomplete="one-time-code" inputmode="numeric" required autofocus>
+
+          <label class="trust-device-label">
+            <input type="checkbox" id="checkTrustDevice" checked>
+            <span>Ingat saya di perangkat ini (Aktif 60 hari)</span>
+          </label>
+
+          <button type="submit" id="btnVerifyOtp" class="btn-auth-submit">
+            <span>Verifikasi &amp; Buka Kelas &rarr;</span>
+          </button>
+          <div id="authNoticeOtp" class="auth-notice info" style="display:none"></div>
+          <div id="authErrorMsgOtp" class="auth-notice danger" style="display:none"></div>
+        </form>
+
+        <div class="auth-links-row">
+          <button type="button" class="btn-text-link" id="btnResendOtp" onclick="resendOtp()" disabled>
+            Kirim ulang kode (<span id="resendCountdown">60</span>s)
+          </button>
+          <span style="color:var(--line)">|</span>
+          <button type="button" class="btn-text-link" onclick="switchBackToEmail()">
+            Ganti Email
+          </button>
+        </div>
+
+        <div class="auth-device-alert">
+          Demi keamanan akun, sistem membatasi maksimal 2 perangkat aktif (1 Laptop/PC + 1 HP).
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="auth-box-wrap">
+      <div class="auth-nav-tabs">
+        <button type="button" class="auth-nav-tab ${authState.authMode !== 'activate' ? 'active' : ''}" onclick="switchAuthMode('email')">
+          Login Member
+        </button>
+        <button type="button" class="auth-nav-tab ${authState.authMode === 'activate' ? 'active' : ''}" onclick="switchAuthMode('activate')">
+          Aktivasi Member Baru
+        </button>
+      </div>
+
+      ${authState.authMode === 'activate' ? `
+        <h2 style="font-size:20px;margin-top:0">Aktivasi Akun Member</h2>
+        <p>Sudah melakukan pembelian akses dari admin? Masukkan email dan kode Anda untuk aktivasi akun dan menerima kode OTP masuk.</p>
+
+        <form onsubmit="event.preventDefault(); submitActivateWithCode();">
+          <div style="text-align:left;margin-bottom:4px">
+            <label for="inputStudentEmail" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Alamat Email Anda:</label>
+          </div>
+          <input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="${escapeHtml(authState.email || '')}">
+
+          <div style="text-align:left;margin-bottom:4px">
+            <label for="inputActivationCode" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Kode Akses / Voucher Member:</label>
+          </div>
+          <input type="text" id="inputActivationCode" class="auth-input" placeholder="contoh: MEMBER2026" style="text-transform:uppercase;font-weight:850;letter-spacing:1.5px;font-family:monospace" required>
+
+          <button type="submit" id="btnActivateCode" class="btn-auth-submit" style="background:var(--go);box-shadow:0 4px 0 var(--go-dark)">
+            <span>Aktivasi Akun &amp; Dapatkan OTP &rarr;</span>
+          </button>
+          <div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>
+        </form>
+
+        <div class="auth-hint-box">
+          <strong>Catatan Aktivasi:</strong> Setelah aktivasi berhasil, email Anda akan otomatis tercatat resmi sebagai member di database LMS. Untuk login selanjutnya, cukup masuk dengan email saja.
+        </div>
+
+        <div style="margin-top:16px;font-size:13px">
+          <button type="button" class="btn-text-link" onclick="switchAuthMode('email')">
+            &larr; Sudah terdaftar di whitelist? Kembali ke Login Member
+          </button>
+        </div>
+      ` : `
+        <p style="margin-top:0">Gunakan email pembelian kelas di Lynk.id. Kode OTP verifikasi akan dikirim ke email Anda.</p>
+
+        <form onsubmit="event.preventDefault(); submitRequestOtp();">
+          <input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="${escapeHtml(authState.email || '')}">
+          <button type="submit" id="btnRequestOtp" class="btn-auth-submit">
+            <span>Kirim Kode OTP Masuk &rarr;</span>
+          </button>
+          <div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>
+        </form>
+
+        <div class="auth-badge-row">
+          <span class="auth-pill">Bebas Password</span>
+          <span class="auth-pill">Maksimal 2 Perangkat</span>
+          <span class="auth-pill">Sesi Aktif 60 Hari</span>
+        </div>
+
+        <div class="auth-footer-help">
+          <p style="margin-bottom:6px"><strong>Sudah beli di luar Lynk.id?</strong> <button type="button" class="btn-text-link" onclick="switchAuthMode('activate')">Aktivasi dengan Kode Member &rarr;</button></p>
+          <p style="margin-bottom:6px"><strong>Belum punya akses full?</strong> <a href="https://lynk.id/asdos.digital/k1k66ww0zg4p" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800">Ambil Akses di Lynk.id &rarr;</a></p>
+          <p style="margin:0"><strong>Ingin coba dulu?</strong> <a href="v3.2/day1-v3.2.html" style="color:var(--go);font-weight:750">Buka Day 1 Gratis (Tanpa Akun) &rarr;</a></p>
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function renderAuthModalContent() {
+  const body = document.getElementById('studentAuthModalBody');
+  const titleEl = document.getElementById('modalStudentAuthTitle');
+  if (titleEl) {
+    if (authState.step === 'otp') {
+      titleEl.textContent = 'Verifikasi Kode OTP';
+    } else if (authState.authMode === 'activate') {
+      titleEl.textContent = 'Aktivasi Akun Member';
+    } else {
+      titleEl.textContent = 'Masuk ke Ruang Belajar';
+    }
+  }
+  if (body) {
+    body.innerHTML = buildAuthFormHtml();
+  }
+}
+
+function openStudentAuthModal(mode) {
+  if (mode === 'activate') {
+    authState.authMode = 'activate';
+    authState.step = 'email';
+  } else if (mode === 'email' || mode === 'login') {
+    authState.authMode = 'email';
+    if (authState.step !== 'otp') authState.step = 'email';
+  }
+  if (window.ASDOS_NAV && window.ASDOS_NAV.closeMemberUpgradeModal) {
+    window.ASDOS_NAV.closeMemberUpgradeModal();
+  }
+  renderAuthModalContent();
+  const modal = document.getElementById('modalStudentAuth');
+  if (modal) {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => {
+      const targetInput = document.getElementById(authState.step === 'otp' ? 'inputOtpCode' : 'inputStudentEmail');
+      if (targetInput) targetInput.focus();
+    }, 80);
+  }
+}
+
+function closeStudentAuthModal() {
+  const modal = document.getElementById('modalStudentAuth');
+  if (modal) modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function openGuestLockedModule(ev, moduleTitle) {
+  if (ev) ev.preventDefault();
+  if (window.ASDOS_NAV && window.ASDOS_NAV.openMemberUpgradeModal) {
+    window.ASDOS_NAV.openMemberUpgradeModal({
+      featureName: moduleTitle || 'Materi Kelas Member',
+      title: 'Materi Khusus Member Kelas',
+      description: 'Modul "' + (moduleTitle || 'ini') + '" terbuka penuh untuk member. Kamu tetap bisa coba Day 1 gratis dulu, atau langsung ambil akses full di Lynk.id.'
+    });
+  } else {
+    openStudentAuthModal('email');
+  }
+}
+
+let autoOpenAuthModalMode = '';
+
 function renderDashboard() {
   if (isDashboardBootstrapping) return;
   const main = document.getElementById('dashboardMainArea');
   const userNav = document.getElementById('topUserNav');
+  const subEl = document.getElementById('headerPageSub');
   const student = window.LMS_DB.getCurrentStudent();
 
-  // KONDISI 1: BELUM MASUK AKUN
+  // KONDISI 1: BELUM MASUK AKUN -> MODE PRATINJAU TAMU (GUEST PREVIEW)
   if (!student) {
-    setHeaderAuthenticatedMode(false);
-    closeStudentSidebar();
-    if (window.ASDOS_NAV) window.ASDOS_NAV.setDockVisible(false);
+    setHeaderAuthenticatedMode(true);
+    if (subEl) subEl.textContent = 'Mode Pratinjau • Belum Login';
+
+    const overall = { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
+    const categories = window.LMS_DB.getModuleCategories();
+    const checkoutUrl = (window.ASDOS_NAV && window.ASDOS_NAV.CHECKOUT_URL) ? window.ASDOS_NAV.CHECKOUT_URL : 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
 
     userNav.innerHTML = `
-      <a href="index.html" style="font-size:14px;font-weight:750;color:var(--brand);display:inline-flex;align-items:center;gap:4px">
-        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="15 18 9 12 15 6"/></svg>
-        <span>Halaman Depan</span>
-      </a>
+      <div class="guest-topbar-actions">
+        <button type="button" class="btn-guest-login" id="btnGuestTopLogin" onclick="openStudentAuthModal('email')">Masuk</button>
+        <a href="${checkoutUrl}" target="_blank" rel="noopener" class="btn-guest-join">Join Full</a>
+      </div>
     `;
 
-    if (authState.step === 'otp') {
-      main.innerHTML = `
-        <div class="auth-box-wrap">
-          <h2>Verifikasi Kode OTP</h2>
-          <p>Kode 6 digit telah dikirim ke: <br><strong style="color:var(--brand);font-size:16px">${escapeHtml(authState.email)}</strong></p>
-          
-          <form onsubmit="event.preventDefault(); submitVerifyOtp();">
-            <input type="text" id="inputOtpCode" class="auth-input auth-otp-input" placeholder="······" maxlength="8" autocomplete="one-time-code" inputmode="numeric" required autofocus>
-            
-            <label class="trust-device-label">
-              <input type="checkbox" id="checkTrustDevice" checked>
-              <span>Ingat saya di perangkat ini (Aktif 60 hari)</span>
-            </label>
+    if (window.ASDOS_NAV) {
+      window.ASDOS_NAV.init({
+        activeTab: 'belajar',
+        dockVisible: true,
+        desktopMountId: 'asdosDesktopTabsMount',
+        onOpenLogin: openStudentAuthModal,
+        onOpenReview: openStudentReviewModal,
+        onReplayTour: startOnboardingTour,
+        onEditUsername: openEditUsernameModal,
+        onLogout: doLogout
+      });
+      window.ASDOS_NAV.renderSidebar(null, null, overall);
+    }
 
-            <button type="submit" id="btnVerifyOtp" class="btn-auth-submit">
-              <span>Verifikasi & Buka Kelas &rarr;</span>
-            </button>
-            <div id="authNoticeOtp" class="auth-notice info" style="display:none"></div>
-            <div id="authErrorMsgOtp" class="auth-notice danger" style="display:none"></div>
-          </form>
-
-          <div class="auth-links-row">
-            <button type="button" class="btn-text-link" id="btnResendOtp" onclick="resendOtp()" disabled>
-              Kirim ulang kode (<span id="resendCountdown">60</span>s)
-            </button>
-            <span style="color:var(--line)">|</span>
-            <button type="button" class="btn-text-link" onclick="switchBackToEmail()">
-              Ganti Email
-            </button>
+    main.innerHTML = `
+      <!-- BANNER MODE PRATINJAU TAMU (LIVE TIKTOK SHOWCASE) -->
+      <section class="guest-preview-banner" id="guestPreviewBanner">
+        <div class="gpb-left">
+          <div class="gpb-pill">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <span>Mode Pratinjau &bull; Belum Login</span>
           </div>
-
-          <div class="auth-device-alert">
-            Demi keamanan akun, sistem membatasi maksimal 2 perangkat aktif (1 Laptop/PC + 1 HP).
+          <h2>Intip Isi Kelas Animasi AI 7 Hari</h2>
+          <p>Kamu sedang melihat ruang belajar Asdos sebagai tamu. Coba <strong>Day 1 Gratis</strong>, intip <strong>Asdos Prompt</strong>, dan tonton <strong>Karya Member</strong> sebelum gabung.</p>
+          <div class="gpb-checks">
+            <span class="gpb-check">&check; Day 1 Gratis</span>
+            <span class="gpb-check">&check; Karya Member Terbuka</span>
+            <span class="gpb-check">&check; Pratinjau Asdos Prompt</span>
           </div>
         </div>
-      `;
-    } else {
-      main.innerHTML = `
-        <div class="auth-box-wrap">
-          <div class="auth-nav-tabs">
-            <button type="button" class="auth-nav-tab ${authState.authMode !== 'activate' ? 'active' : ''}" onclick="switchAuthMode('email')">
-              Login Member
-            </button>
-            <button type="button" class="auth-nav-tab ${authState.authMode === 'activate' ? 'active' : ''}" onclick="switchAuthMode('activate')">
-              Aktivasi Member Baru
-            </button>
-          </div>
-
-          ${authState.authMode === 'activate' ? `
-            <h2>Aktivasi Akun Member</h2>
-            <p>Sudah melakukan pembelian akses dari admin? Masukkan email dan kode Anda untuk aktivasi akun dan menerima kode OTP masuk.</p>
-            
-            <form onsubmit="event.preventDefault(); submitActivateWithCode();">
-              <div style="text-align:left;margin-bottom:4px">
-                <label for="inputStudentEmail" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Alamat Email Anda:</label>
-              </div>
-              <input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="${escapeHtml(authState.email || '')}">
-              
-              <div style="text-align:left;margin-bottom:4px">
-                <label for="inputActivationCode" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Kode Akses / Voucher Member:</label>
-              </div>
-              <input type="text" id="inputActivationCode" class="auth-input" placeholder="contoh: MEMBER2026" style="text-transform:uppercase;font-weight:850;letter-spacing:1.5px;font-family:monospace" required>
-              
-              <button type="submit" id="btnActivateCode" class="btn-auth-submit" style="background:var(--go);box-shadow:0 4px 0 var(--go-dark)">
-                <span>Aktivasi Akun & Dapatkan OTP &rarr;</span>
-              </button>
-              <div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>
-            </form>
-
-            <div class="auth-hint-box">
-              <strong>Catatan Aktivasi:</strong> Setelah aktivasi berhasil, email Anda akan otomatis tercatat resmi sebagai member di database LMS. Untuk login selanjutnya, Anda cukup masuk dengan email saja tanpa perlu memasukkan kode ini lagi.
-            </div>
-
-            <div style="margin-top:18px;font-size:13px">
-              <button type="button" class="btn-text-link" onclick="switchAuthMode('email')">
-                &larr; Sudah terdaftar di whitelist? Kembali ke Login Member
-              </button>
-            </div>
-          ` : `
-            <h2>Masuk ke Ruang Belajar</h2>
-            <p>Gunakan email pembelian kelas di Lynk.id. Kode OTP verifikasi akan dikirim ke email Anda.</p>
-            
-            <form onsubmit="event.preventDefault(); submitRequestOtp();">
-              <input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="${escapeHtml(authState.email || '')}">
-              <button type="submit" id="btnRequestOtp" class="btn-auth-submit">
-                <span>Kirim Kode OTP Masuk &rarr;</span>
-              </button>
-              <div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>
-            </form>
-
-            <div class="auth-badge-row">
-              <span class="auth-pill">Bebas Password</span>
-              <span class="auth-pill">Maksimal 2 Perangkat</span>
-              <span class="auth-pill">Sesi Aktif 60 Hari</span>
-            </div>
-
-            <div class="auth-footer-help">
-              <p style="margin-bottom:6px"><strong>Sudah beli di luar Lynk.id?</strong> <button type="button" class="btn-text-link" onclick="switchAuthMode('activate')">Aktivasi dengan Kode Member &rarr;</button></p>
-              <p><strong>Belum terdaftar?</strong> <a href="https://wa.me/6281289795589?text=Halo%20Tim%20Asdos%2C%20saya%20tertarik%20ikut%20Kelas%20Animasi%20AI%207%20Hari" target="_blank" rel="noopener">Hubungi Tim Asdos di WhatsApp</a></p>
-              <p style="margin:0"><strong>Ingin coba dulu?</strong> <a href="v3.2/day1-v3.2.html" style="color:var(--go);font-weight:750">Buka Day 1 Gratis (Tanpa Akun) &rarr;</a></p>
-            </div>
-          `}
+        <div class="gpb-actions">
+          <a href="${checkoutUrl}" target="_blank" rel="noopener" class="gpb-btn-primary">
+            <span>Ambil Akses Full &rarr;</span>
+          </a>
+          <button type="button" class="gpb-btn-secondary" onclick="openStudentAuthModal('email')">
+            Sudah Beli? Login Member
+          </button>
         </div>
-      `;
+      </section>
+
+      <!-- NAVIGASI TAB DESKTOP (> 768px) DIREKTORI BERSAMA -->
+      <div id="asdosDesktopTabsMount"></div>
+
+      <!-- KONTEN UTAMA: BELAJAR (PRATINJAU) -->
+      <div id="slide-belajar">
+        <div class="continue-highlight-card" id="continueHighlightCard">
+          <div class="ch-info">
+            <strong style="text-transform:uppercase;letter-spacing:1px;font-size:12px;opacity:0.92">Uji Coba Gratis &bull; Tanpa Login</strong>
+            <h3 style="margin:4px 0 6px;font-size:22px;letter-spacing:-.3px">Day 1 &mdash; Fondasi &amp; Karakter Animasi Pertamamu</h3>
+            <p style="margin:0;font-size:15px;opacity:0.92">Langsung praktik bikin karakter AI konsisten lewat HP. Modul Day 2&ndash;7 &amp; semua bonus terbuka setelah join member.</p>
+            <div class="ch-step-pill">Terbuka Gratis untuk Semua Pengunjung</div>
+          </div>
+          <a href="v3.2/day1-v3.2.html" class="ch-btn">
+            <span>Coba Day 1 Gratis &rarr;</span>
+          </a>
+        </div>
+
+        ${renderLearnGalleryControls(categories, overall, true)}
+
+        <div id="learnCategoriesContainer">
+          ${renderCategoriesHtml(categories, overall, true)}
+        </div>
+      </div>
+    `;
+
+    if (window.ASDOS_NAV) {
+      window.ASDOS_NAV.renderDesktopTabs('asdosDesktopTabsMount');
+    }
+
+    if (autoOpenAuthModalMode) {
+      const targetMode = autoOpenAuthModalMode;
+      autoOpenAuthModalMode = '';
+      openStudentAuthModal(targetMode);
     }
     return;
   }
@@ -2514,6 +2903,7 @@ function renderDashboard() {
   if (!student.hasSetUsername || authState.step === 'setup_username') {
     setHeaderAuthenticatedMode(false);
     closeStudentSidebar();
+    closeStudentAuthModal();
     if (window.ASDOS_NAV) window.ASDOS_NAV.setDockVisible(false);
 
     userNav.innerHTML = `
@@ -2558,6 +2948,7 @@ function renderDashboard() {
 
   // KONDISI 2: SUDAH MASUK AKUN & SUDAH ATUR USERNAME
   setHeaderAuthenticatedMode(true);
+  if (subEl) subEl.textContent = 'Langkah praktik animasi AI harian';
 
   const overall = window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, totalDays: 7, percent: 0, nextDayToLearn: 1, nextDayUrl: 'v3.2/day1-v3.2.html' };
   const categories = window.LMS_DB.getModuleCategories();
@@ -2606,6 +2997,7 @@ function renderDashboard() {
       activeTab: 'belajar',
       dockVisible: true,
       desktopMountId: 'asdosDesktopTabsMount',
+      onOpenLogin: openStudentAuthModal,
       onOpenReview: openStudentReviewModal,
       onReplayTour: startOnboardingTour,
       onEditUsername: openEditUsernameModal,
@@ -2957,7 +3349,7 @@ function getLearnSummaryCounts(categories, overall) {
   return { totalVisible, matchingVisible };
 }
 
-function renderLearnGalleryControls(categories, overall) {
+function renderLearnGalleryControls(categories, overall, isGuest) {
   const counts = getLearnSummaryCounts(categories, overall);
   const filters = [
     { key: 'all', label: 'Semua' },
@@ -2975,6 +3367,7 @@ function renderLearnGalleryControls(categories, overall) {
         </div>
         <span class="pg-count-pill" id="learnGalleryCount">${counts.matchingVisible} dari ${counts.totalVisible} materi</span>
       </div>
+      ${isGuest ? '' : `
       <div class="prompt-cat-bar learn-filter-bar" id="learnStatusBar">
         ${filters.map(f => `
           <button type="button" class="pg-cat-chip ${learnGalleryState.status === f.key ? 'active' : ''}" data-status="${f.key}" onclick="setLearnFilterStatus('${f.key}')">
@@ -2982,6 +3375,7 @@ function renderLearnGalleryControls(categories, overall) {
           </button>
         `).join('')}
       </div>
+      `}
     </div>
   `;
 }
@@ -3032,9 +3426,12 @@ function refreshLearnCategories() {
   syncSwipeViewportHeight();
 }
 
-function renderCategoriesHtml(categories, overall) {
+function renderCategoriesHtml(categories, overall, isGuestParam) {
+  const isGuest = typeof isGuestParam === 'boolean'
+    ? isGuestParam
+    : !(window.LMS_DB && window.LMS_DB.getCurrentStudent && window.LMS_DB.getCurrentStudent());
   const q = (learnGalleryState.query || '').trim().toLowerCase();
-  const statusFilter = learnGalleryState.status || 'all';
+  const statusFilter = isGuest ? 'all' : (learnGalleryState.status || 'all');
   const hasActiveFilter = Boolean(q) || statusFilter !== 'all';
 
   const sectionsHtml = categories.map((cat, idx) => {
@@ -3060,25 +3457,45 @@ function renderCategoriesHtml(categories, overall) {
 
     const catKey = getLearnCategoryKey(cat, idx);
     const isCollapsed = !hasActiveFilter && Boolean(learnGalleryState.collapsedCats[catKey]);
-    const isCatDone = doneInCategory === visibleCards.length && visibleCards.length > 0;
+    const isCatDone = !isGuest && doneInCategory === visibleCards.length && visibleCards.length > 0;
 
     const cardsHtml = filteredCards.map(({ card, statusInfo }) => {
       let targetHref = '#';
       let clickAttr = '';
       let badgeLabel = card.badge || 'Modul';
       let footStatus = '';
+      let cardExtraClass = '';
+      let thumbOverlayPill = '';
+      let statusBadgeHtml = `<span class="card-status-badge ${statusInfo.cssClass}">${statusInfo.label}</span>`;
 
       if (card.type === 'core_7day') {
         targetHref = '#';
         clickAttr = `onclick="openModal7Day(); return false;"`;
-        badgeLabel = `Program 7 Hari &bull; ${overall.completedDays}/7 Selesai`;
-        if (statusInfo.status === 'completed') {
-          footStatus = `<span>${overall.percent}% Tuntas</span> <span style="color:var(--go);font-weight:850">Lihat Bab &rarr;</span>`;
-        } else if (statusInfo.status === 'progress') {
-          footStatus = `<span>${overall.percent}% Selesai</span> <span style="color:var(--brand);font-weight:850">Lanjutkan &rarr;</span>`;
+        if (isGuest) {
+          cardExtraClass = ' is-guest-free';
+          badgeLabel = 'Program Inti 7 Hari';
+          thumbOverlayPill = `<span class="guest-free-pill"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg><span>DAY 1 GRATIS</span></span>`;
+          statusBadgeHtml = `<span class="card-status-badge status-completed">Day 1 Terbuka</span>`;
+          footStatus = `<span>Day 2&ndash;7 Khusus Member</span> <span style="color:var(--go);font-weight:850">Coba Day 1 Gratis &rarr;</span>`;
         } else {
-          footStatus = `<span>${overall.percent}% Tuntas</span> <span style="color:var(--brand);font-weight:850">Mulai Belajar &rarr;</span>`;
+          badgeLabel = `Program 7 Hari &bull; ${overall.completedDays}/7 Selesai`;
+          if (statusInfo.status === 'completed') {
+            footStatus = `<span>${overall.percent}% Tuntas</span> <span style="color:var(--go);font-weight:850">Lihat Bab &rarr;</span>`;
+          } else if (statusInfo.status === 'progress') {
+            footStatus = `<span>${overall.percent}% Selesai</span> <span style="color:var(--brand);font-weight:850">Lanjutkan &rarr;</span>`;
+          } else {
+            footStatus = `<span>${overall.percent}% Tuntas</span> <span style="color:var(--brand);font-weight:850">Mulai Belajar &rarr;</span>`;
+          }
         }
+      } else if (isGuest) {
+        const safeJsTitle = escapeHtml(card.title || 'Modul Kelas').replace(/'/g, '&#39;');
+        targetHref = '#';
+        clickAttr = `onclick="openGuestLockedModule(event, '${safeJsTitle}'); return false;"`;
+        cardExtraClass = ' is-guest-locked';
+        badgeLabel = card.badge || 'Modul Interaktif';
+        thumbOverlayPill = `<span class="guest-lock-pill"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Khusus Member</span></span>`;
+        statusBadgeHtml = `<span class="card-status-badge status-guest-locked">Terkunci</span>`;
+        footStatus = `<span style="color:var(--muted)">Pratinjau Modul</span> <span style="color:var(--accent);font-weight:850">Buka Akses &rarr;</span>`;
       } else {
         targetHref = getModuleCardUrl(card);
         clickAttr = '';
@@ -3094,13 +3511,16 @@ function renderCategoriesHtml(categories, overall) {
       }
 
       return `
-        <a href="${targetHref}" class="gallery-card" ${clickAttr}>
-          <img src="${card.thumbnail || 'banner-2.jpg'}" alt="${escapeHtml(card.title)}" class="gallery-card-thumb">
+        <a href="${targetHref}" class="gallery-card${cardExtraClass}" ${clickAttr}>
+          <div class="gallery-card-thumb-wrap">
+            <img src="${card.thumbnail || 'banner-2.jpg'}" alt="${escapeHtml(card.title)}" class="gallery-card-thumb">
+            ${thumbOverlayPill}
+          </div>
           <div class="gallery-card-body">
             <div>
               <div class="card-badge-row">
                 <span class="gallery-badge">${badgeLabel}</span>
-                <span class="card-status-badge ${statusInfo.cssClass}">${statusInfo.label}</span>
+                ${statusBadgeHtml}
               </div>
               <h4>${card.title}</h4>
               <p>${card.desc || ''}</p>
@@ -3122,7 +3542,7 @@ function renderCategoriesHtml(categories, overall) {
               ${cat.categorySubtitle ? `<p>${cat.categorySubtitle}</p>` : ''}
             </div>
             <div class="gallery-sec-meta">
-              <span class="cat-progress-pill${isCatDone ? ' is-done' : ''}">${doneInCategory}/${visibleCards.length} Tuntas</span>
+              <span class="cat-progress-pill${isCatDone ? ' is-done' : ''}">${isGuest ? `${visibleCards.length} Materi` : `${doneInCategory}/${visibleCards.length} Tuntas`}</span>
               <span class="cat-chevron" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
               </span>
@@ -3618,7 +4038,7 @@ let authState = {
 
 function switchAuthMode(mode) {
   authState.authMode = mode;
-  renderDashboard();
+  renderAuthModalContent();
 }
 
 async function submitRequestOtp() {
@@ -3644,7 +4064,7 @@ async function submitRequestOtp() {
   if (res.success) {
     authState.email = res.email;
     authState.step = 'otp';
-    renderDashboard();
+    renderAuthModalContent();
     startOtpCountdown();
 
     if (res.isDemo && res.demoOtp) {
@@ -3695,7 +4115,7 @@ async function submitActivateWithCode() {
   if (res.success) {
     authState.email = res.email;
     authState.step = 'otp';
-    renderDashboard();
+    renderAuthModalContent();
     startOtpCountdown();
     playSuccessTone();
     window.showToast(res.message);
@@ -3740,6 +4160,7 @@ async function submitVerifyOtp() {
 
   if (res.success) {
     clearInterval(authState.timerInterval);
+    closeStudentAuthModal();
     playSuccessTone();
 
     // Jika member belum pernah atur nama/username publik, arahkan ke onboarding setup username
@@ -3925,7 +4346,7 @@ async function resendOtp() {
 function switchBackToEmail() {
   clearInterval(authState.timerInterval);
   authState.step = 'email';
-  renderDashboard();
+  renderAuthModalContent();
 }
 
 async function doLogout() {
@@ -4548,6 +4969,7 @@ window.addEventListener('keydown', (e) => {
     }
     closeStudentSidebar();
     closeTopAvatarMenu();
+    closeStudentAuthModal();
   }
 });
 
@@ -4580,6 +5002,10 @@ try {
   }
   if (earlyQp.get('mode') === 'activate' || earlyQp.has('activate')) {
     authState.authMode = 'activate';
+    autoOpenAuthModalMode = 'activate';
+  } else if (earlyQp.get('mode') === 'login' || earlyQp.has('login')) {
+    authState.authMode = 'email';
+    autoOpenAuthModalMode = 'email';
   }
   if (earlyQp.get('ulasan') === '1' || earlyQp.has('ulasan')) {
     forceReviewModalFromUrl = true;
@@ -4611,6 +5037,7 @@ if (hasInstantCachedSession) {
       activeTab: 'belajar',
       dockVisible: true,
       desktopMountId: 'asdosDesktopTabsMount',
+      onOpenLogin: openStudentAuthModal,
       onOpenReview: openStudentReviewModal,
       onReplayTour: startOnboardingTour,
       onEditUsername: openEditUsernameModal,
@@ -4660,6 +5087,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     window.ASDOS_NAV.init({
       activeTab: 'belajar',
       dockVisible: false,
+      onOpenLogin: openStudentAuthModal,
       onOpenReview: openStudentReviewModal,
       onReplayTour: startOnboardingTour,
       onEditUsername: openEditUsernameModal,

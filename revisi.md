@@ -1,3 +1,3 @@
 # Papan Draf Revisi Sementara (revisi.md)
 
-_Status: Kosong / Standby — Seluruh revisi yang disetujui telah diselesaikan, diuji di localhost, dan disinkronkan ke `prd.md` (Zona Bawah)._
+_Status: Kosong / Standby. Gunakan file ini untuk menampung draf arsitektur dan rencana revisi sebelum dieksekusi ke kode._

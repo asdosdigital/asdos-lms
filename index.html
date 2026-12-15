@@ -791,11 +791,11 @@
       <a href="dashboard.html">Ruang Belajar</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-secondary" href="dashboard.html" id="navStudentBtn">
+      <a class="btn btn-secondary" href="login.html" id="navStudentBtn">
         <span class="btn-text-full">Masuk Kelas</span>
         <span class="btn-text-short">Masuk</span>
       </a>
-      <a class="btn btn-primary" href="v3.2/day1-v3.2.html" id="navTryBtn">
+      <a class="btn btn-primary" href="dashboard.html" id="navTryBtn">
         <span class="btn-text-full">Coba Day 1 Gratis</span>
         <span class="btn-text-short">Coba Day 1</span>
       </a>
@@ -816,7 +816,7 @@
         Belajar bertahap dari membuat karakter konsisten 3 sudut pandang, klip adegan gerak, narasi suara manusia alami, hingga video utuh siap posting di media sosial. Bahasa mudah dipahami dan bisa dipraktikkan langsung lewat ponsel.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-trial" href="v3.2/day1-v3.2.html">
+        <a class="btn btn-trial" href="dashboard.html">
           <span>Coba Day 1 Gratis</span>
           <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
@@ -1056,7 +1056,7 @@
         <h2>Coba Day 1 Sekarang &amp; Buktikan Sendiri</h2>
         <p>Lihat bagaimana satu ide sederhanamu berubah menjadi visual animasi AI dalam hitungan menit.</p>
         <div class="final-cta-actions">
-          <a class="btn btn-trial" href="v3.2/day1-v3.2.html">
+          <a class="btn btn-trial" href="dashboard.html">
             <span>Mulai Praktik Day 1 Gratis</span>
             <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
@@ -1098,6 +1098,7 @@ function renderCurriculum() {
   const navBtn = document.getElementById('navStudentBtn');
   const navTryBtn = document.getElementById('navTryBtn');
   if (navBtn && currentStudent) {
+    navBtn.href = 'dashboard.html';
     navBtn.textContent = 'Kelas Saya \u2192';
     navBtn.title = 'Buka Dashboard Kelas Saya (' + currentStudent.email + ')';
     navBtn.classList.remove('btn-secondary');

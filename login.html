@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#FFF9F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Asdos Academy">
+  <link rel="manifest" href="manifest.json">
+  <title>Login Member - Asdos Digital Academy</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+  <link rel="shortcut icon" href="favicon.ico?v=2">
+  <link rel="icon" type="image/png" href="asdos-square.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --card: #FFFFFF;
+      --ink: #2A2420;
+      --muted: #6E6259;
+      --line: #E8DCCB;
+      --brand: #1F6B7A;
+      --brand-dark: #164F5B;
+      --brand-soft: #E9F4F6;
+      --go: #2E7D4F;
+      --go-dark: #226139;
+      --accent: #D95F28;
+      --leaf: #E6F4E4;
+      --leaf-line: #7DBB8A;
+      --danger-bg: #FFF0EC;
+      --danger-ink: #8A2A12;
+      --radius: 20px;
+      --shadow: 0 8px 26px rgba(80, 55, 30, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 249, 240, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .top-nav-in {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 850;
+      font-size: 16px;
+      color: var(--brand-dark);
+      min-width: 0;
+    }
+
+    .brand-link img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .top-preview-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .top-preview-link:hover {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .login-main {
+      padding: 28px 0 48px;
+    }
+
+    .auth-box-wrap {
+      max-width: 460px;
+      margin: 20px auto;
+      background: var(--card);
+      border: 2px solid var(--line);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .auth-box-wrap h1,
+    .auth-box-wrap h2 {
+      margin: 0 0 8px;
+      font-size: 23px;
+      font-weight: 850;
+      letter-spacing: -0.4px;
+      color: var(--brand-dark);
+    }
+
+    .auth-box-wrap p {
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.5;
+      margin: 0 0 20px;
+    }
+
+    .auth-nav-tabs {
+      display: flex;
+      background: #F0E8DC;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .auth-nav-tab {
+      flex: 1;
+      min-height: 40px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-weight: 850;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .auth-nav-tab.active {
+      background: #FFFFFF;
+      color: var(--brand-dark);
+      box-shadow: 0 2px 8px rgba(42, 36, 32, 0.08);
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+      margin-bottom: 14px;
+      background: #FBF6EC;
+      color: var(--ink);
+    }
+
+    .auth-input:focus {
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+
+    .auth-otp-input {
+      letter-spacing: 8px;
+      font-size: 26px;
+      text-align: center;
+      font-weight: 850;
+      max-width: 260px;
+      margin: 0 auto 16px;
+      display: block;
+    }
+
+    .btn-auth-submit {
+      width: 100%;
+      min-height: 48px;
+      background: var(--brand);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 15.5px;
+      font-weight: 850;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--brand-dark);
+      transition: 0.15s;
+    }
+
+    .btn-auth-submit:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--brand-dark);
+    }
+
+    .btn-auth-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .trust-device-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 650;
+      margin-bottom: 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .trust-device-label input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .auth-badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .auth-pill {
+      font-size: 11px;
+      font-weight: 750;
+      color: var(--brand-dark);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .auth-links-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+      font-size: 13px;
+    }
+
+    .btn-text-link {
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      color: var(--brand);
+      font-weight: 750;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: underline;
+    }
+
+    .btn-text-link:disabled {
+      color: var(--muted);
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    .auth-notice {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 14px;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .auth-notice.danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border: 1px solid rgba(138, 42, 18, 0.2);
+    }
+
+    .auth-notice.info {
+      background: var(--leaf);
+      color: var(--go-dark);
+      border: 1px solid var(--leaf-line);
+    }
+
+    .auth-device-alert {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 9px 12px;
+      border-radius: 10px;
+      line-height: 1.45;
+    }
+
+    .auth-hint-box {
+      background: #EBF7EE;
+      border: 1px solid #B8E4C3;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      font-size: 12.5px;
+      color: #1F6B38;
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .auth-footer-help {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1.5px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .auth-footer-help p {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .auth-footer-help a {
+      color: var(--brand);
+      font-weight: 750;
+      text-decoration: underline;
+    }
+
+    .onboarding-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      background: #FAF3E8;
+      color: var(--brand-dark);
+      border: 1px solid #E8DCCB;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .onboarding-privacy-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 13px;
+      background: #F4F9F5;
+      border: 1.2px solid #D5E7DA;
+      border-radius: 12px;
+      font-size: 12px;
+      color: #2D5A42;
+      line-height: 1.45;
+      text-align: left;
+      margin-top: 14px;
+    }
+
+    .onboarding-privacy-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #25D366;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--brand-dark);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 750;
+      box-shadow: 0 8px 24px rgba(22, 79, 91, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 768px) {
+      .wrap { padding: 0 14px; }
+      .top-nav-in { height: 60px; }
+      .login-main { padding: 16px 0 36px; }
+      .auth-box-wrap {
+        margin: 8px auto;
+        padding: 24px 18px;
+      }
+      .brand-link span { font-size: 14.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="top-nav">
+  <div class="wrap top-nav-in">
+    <a class="brand-link" href="index.html">
+      <img src="asdos-square.png" alt="Asdos Digital">
+      <span>asdos digital academy</span>
+    </a>
+    <a class="top-preview-link" href="dashboard.html">
+      <span>Pratinjau Kelas</span>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="wrap login-main">
+  <div id="loginContainer">
+    <div class="auth-box-wrap">
+      <h2>Menyiapkan Login Member...</h2>
+      <p style="margin-bottom:0">Memeriksa sesi perangkat kamu terlebih dahulu.</p>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="lms-db.js?v=20261215-prog1"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CHECKOUT_URL = 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
+
+  function sanitizeNextUrl(raw) {
+    var val = String(raw || '').trim();
+    if (!val) return 'dashboard.html';
+    if (/^(https?:|\/\/|javascript:|data:)/i.test(val)) return 'dashboard.html';
+    if (!/^[a-zA-Z0-9_.\-\/?=&]+$/.test(val)) return 'dashboard.html';
+    return val;
+  }
+
+  var qp = new URLSearchParams(window.location.search);
+  var nextUrl = sanitizeNextUrl(qp.get('next'));
+  var authState = {
+    step: 'email', // 'email' | 'otp' | 'setup_username'
+    authMode: (qp.get('mode') === 'activate' || qp.has('activate')) ? 'activate' : 'email',
+    email: '',
+    timerInterval: null,
+    countdownSeconds: 60
+  };
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window._loginToastTimer);
+    window._loginToastTimer = setTimeout(function () {
+      el.classList.remove('show');
+    }, 2800);
+  }
+
+  function renderAuthView() {
+    var root = document.getElementById('loginContainer');
+    if (!root) return;
+
+    var student = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
+    if (student && student.email && student.hasSetUsername) {
+      window.location.replace(nextUrl);
+      return;
+    }
+
+    if ((student && !student.hasSetUsername) || authState.step === 'setup_username') {
+      var curEmail = student ? student.email : authState.email;
+      var curName = student ? (student.username || '') : '';
+      root.innerHTML =
+        '<div class="auth-box-wrap">' +
+          '<span class="onboarding-pill">LANGKAH PERDANA SISWA</span>' +
+          '<h1>Atur Nama Publik Kamu</h1>' +
+          '<p>Nama atau username ini akan tampil di ruang kelas dan papan karya <strong>Hall of Fame Akademi Asdos</strong>.</p>' +
+          '<form id="formSaveUsername">' +
+            '<label for="inputOnboardingUsername" style="display:block;text-align:left;font-size:13px;font-weight:750;color:var(--brand-dark);margin-bottom:6px">Nama Publik / Username</label>' +
+            '<input type="text" id="inputOnboardingUsername" class="auth-input" placeholder="contoh: Budi Pratama atau budi_animator" required autofocus maxlength="40" value="' + escapeHtml(curName) + '">' +
+            '<button type="submit" id="btnSaveUsername" class="btn-auth-submit" style="margin-top:6px"><span>Simpan &amp; Masuk ke Kelas &rarr;</span></button>' +
+            '<div id="onboardingUsernameError" class="auth-notice danger" style="display:none"></div>' +
+          '</form>' +
+          '<div class="onboarding-privacy-box">' +
+            '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>' +
+            '<div><strong>Email Anda Tetap Privat &amp; Aman</strong><br>Email Anda (<code style="background:none;color:inherit;font-weight:700">' + escapeHtml(curEmail) + '</code>) hanya dipakai untuk login.</div>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('formSaveUsername').addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitSaveUsername();
+      });
+      return;
+    }
+
+    if (authState.step === 'otp') {
+      root.innerHTML =
+        '<div class="auth-box-wrap">' +
+          '<h1>Verifikasi Kode OTP</h1>' +
+          '<p>Kode 6 digit telah dikirim ke:<br><strong style="color:var(--brand);font-size:15.5px">' + escapeHtml(authState.email) + '</strong></p>' +
+          '<form id="formVerifyOtp">' +
+            '<input type="text" id="inputOtpCode" class="auth-input auth-otp-input" placeholder="······" maxlength="8" autocomplete="one-time-code" inputmode="numeric" required autofocus>' +
+            '<label class="trust-device-label">' +
+              '<input type="checkbox" id="checkTrustDevice" checked>' +
+              '<span>Ingat saya di perangkat ini (Aktif 60 hari)</span>' +
+            '</label>' +
+            '<button type="submit" id="btnVerifyOtp" class="btn-auth-submit"><span>Verifikasi &amp; Buka Kelas &rarr;</span></button>' +
+            '<div id="authNoticeOtp" class="auth-notice info" style="display:none"></div>' +
+            '<div id="authErrorMsgOtp" class="auth-notice danger" style="display:none"></div>' +
+          '</form>' +
+          '<div class="auth-links-row">' +
+            '<button type="button" class="btn-text-link" id="btnResendOtp" disabled>Kirim ulang kode (<span id="resendCountdown">60</span>s)</button>' +
+            '<span style="color:var(--line)">|</span>' +
+            '<button type="button" class="btn-text-link" id="btnSwitchEmail">Ganti Email</button>' +
+          '</div>' +
+          '<div class="auth-device-alert">Demi keamanan akun, sistem membatasi maksimal 2 perangkat aktif (1 Laptop/PC + 1 HP).</div>' +
+        '</div>';
+
+      document.getElementById('formVerifyOtp').addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitVerifyOtp();
+      });
+      document.getElementById('btnResendOtp').addEventListener('click', resendOtp);
+      document.getElementById('btnSwitchEmail').addEventListener('click', switchBackToEmail);
+      return;
+    }
+
+    var isAct = authState.authMode === 'activate';
+    root.innerHTML =
+      '<div class="auth-box-wrap">' +
+        '<div class="auth-nav-tabs">' +
+          '<button type="button" class="auth-nav-tab ' + (!isAct ? 'active' : '') + '" id="tabModeLogin">Login Member</button>' +
+          '<button type="button" class="auth-nav-tab ' + (isAct ? 'active' : '') + '" id="tabModeActivate">Aktivasi Member Baru</button>' +
+        '</div>' +
+        (isAct ? (
+          '<h1>Aktivasi Akun Member</h1>' +
+          '<p>Sudah membeli akses lewat admin? Masukkan email dan kode member Anda untuk aktivasi akun &amp; menerima OTP masuk.</p>' +
+          '<form id="formActivateCode">' +
+            '<div style="text-align:left;margin-bottom:4px"><label for="inputStudentEmail" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Alamat Email Anda:</label></div>' +
+            '<input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="' + escapeHtml(authState.email) + '">' +
+            '<div style="text-align:left;margin-bottom:4px"><label for="inputActivationCode" style="font-size:12px;font-weight:750;color:var(--brand-dark)">Kode Akses / Voucher Member:</label></div>' +
+            '<input type="text" id="inputActivationCode" class="auth-input" placeholder="contoh: MEMBER2026" style="text-transform:uppercase;font-weight:850;letter-spacing:1.5px;font-family:monospace" required>' +
+            '<button type="submit" id="btnActivateCode" class="btn-auth-submit" style="background:var(--go);box-shadow:0 4px 0 var(--go-dark)"><span>Aktivasi Akun &amp; Dapatkan OTP &rarr;</span></button>' +
+            '<div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>' +
+          '</form>' +
+          '<div class="auth-hint-box"><strong>Catatan Aktivasi:</strong> Setelah berhasil, email Anda tercatat resmi sebagai member. Login berikutnya cukup pakai email saja tanpa kode.</div>'
+        ) : (
+          '<h1>Masuk ke Ruang Belajar</h1>' +
+          '<p>Gunakan email pembelian kelas di Lynk.id. Kode OTP verifikasi akan dikirim ke email Anda.</p>' +
+          '<form id="formRequestOtp">' +
+            '<input type="email" id="inputStudentEmail" class="auth-input" placeholder="contoh: nama@gmail.com" required autofocus value="' + escapeHtml(authState.email) + '">' +
+            '<button type="submit" id="btnRequestOtp" class="btn-auth-submit"><span>Kirim Kode OTP Masuk &rarr;</span></button>' +
+            '<div id="authErrorMsgEmail" class="auth-notice danger" style="display:none"></div>' +
+          '</form>' +
+          '<div class="auth-badge-row">' +
+            '<span class="auth-pill">Bebas Password</span>' +
+            '<span class="auth-pill">Maks. 2 Perangkat</span>' +
+            '<span class="auth-pill">Sesi Aktif 60 Hari</span>' +
+          '</div>' +
+          '<div class="auth-footer-help">' +
+            '<p><strong>Belum punya akses full?</strong> <a href="' + CHECKOUT_URL + '" target="_blank" rel="noopener" style="color:var(--accent);font-weight:800">Ambil Akses di Lynk.id &rarr;</a></p>' +
+            '<p><strong>Ingin intip isi kelas dulu?</strong> <a href="dashboard.html">Buka Pratinjau Kelas &amp; Day 1 Gratis &rarr;</a></p>' +
+            '<p style="margin:0"><strong>Kendala email tidak ditemukan?</strong> <a href="https://wa.me/6281289795589?text=Halo%20Tim%20Asdos%2C%20saya%20sudah%20daftar%20dan%20butuh%20bantuan%20login%20member" target="_blank" rel="noopener">Hubungi Tim Asdos di WhatsApp</a></p>' +
+          '</div>'
+        )) +
+      '</div>';
+
+    document.getElementById('tabModeLogin').addEventListener('click', function () {
+      authState.authMode = 'email';
+      renderAuthView();
+    });
+    document.getElementById('tabModeActivate').addEventListener('click', function () {
+      authState.authMode = 'activate';
+      renderAuthView();
+    });
+
+    if (isAct) {
+      document.getElementById('formActivateCode').addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitActivateWithCode();
+      });
+    } else {
+      document.getElementById('formRequestOtp').addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitRequestOtp();
+      });
+    }
+  }
+
+  function startOtpCountdown() {
+    clearInterval(authState.timerInterval);
+    authState.countdownSeconds = 60;
+    var btn = document.getElementById('btnResendOtp');
+    var cd = document.getElementById('resendCountdown');
+    if (btn) btn.disabled = true;
+
+    authState.timerInterval = setInterval(function () {
+      authState.countdownSeconds -= 1;
+      if (cd) cd.textContent = String(authState.countdownSeconds);
+      if (authState.countdownSeconds <= 0) {
+        clearInterval(authState.timerInterval);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = 'Kirim Ulang Kode';
+        }
+      }
+    }, 1000);
+  }
+
+  async function submitRequestOtp() {
+    var input = document.getElementById('inputStudentEmail');
+    var btn = document.getElementById('btnRequestOtp');
+    var err = document.getElementById('authErrorMsgEmail');
+    var email = (input ? input.value : '').trim();
+    if (!email) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>Mengirim kode OTP...</span>';
+    }
+    if (err) err.style.display = 'none';
+
+    var res = await window.LMS_DB.requestStudentOtp(email);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Kirim Kode OTP Masuk &rarr;</span>';
+    }
+
+    if (res.success) {
+      authState.email = res.email;
+      authState.step = 'otp';
+      renderAuthView();
+      startOtpCountdown();
+      if (res.isDemo && res.demoOtp) {
+        showToast('Kode OTP Percobaan: ' + res.demoOtp);
+        var notice = document.getElementById('authNoticeOtp');
+        if (notice) {
+          notice.style.display = 'block';
+          notice.textContent = res.message;
+        }
+      } else {
+        showToast('Kode OTP 6-digit terkirim ke email Anda.');
+      }
+    } else if (err) {
+      if (res.reason === 'not_whitelisted') {
+        err.innerHTML = 'Email ini belum terdaftar di whitelist Lynk.id.<br>Sudah punya kode aktivasi? <button type="button" id="btnErrSwitchAct" class="btn-text-link" style="margin-top:4px;font-size:12.5px">Aktivasi dengan Kode Member &rarr;</button>';
+        err.style.display = 'block';
+        var swBtn = document.getElementById('btnErrSwitchAct');
+        if (swBtn) {
+          swBtn.addEventListener('click', function () {
+            authState.authMode = 'activate';
+            renderAuthView();
+          });
+        }
+      } else {
+        err.textContent = res.message || 'Email belum terdaftar di whitelist Lynk.id.';
+        err.style.display = 'block';
+      }
+    }
+  }
+
+  async function submitActivateWithCode() {
+    var emailInput = document.getElementById('inputStudentEmail');
+    var codeInput = document.getElementById('inputActivationCode');
+    var btn = document.getElementById('btnActivateCode');
+    var err = document.getElementById('authErrorMsgEmail');
+    var email = (emailInput ? emailInput.value : '').trim();
+    var code = (codeInput ? codeInput.value : '').trim();
+    if (!email || !code) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memverifikasi kode...</span>';
+    }
+    if (err) err.style.display = 'none';
+
+    var res = await window.LMS_DB.registerStudentWithActivationCode(email, code);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Aktivasi Akun &amp; Dapatkan OTP &rarr;</span>';
+    }
+
+    if (res.success) {
+      authState.email = res.email;
+      authState.step = 'otp';
+      renderAuthView();
+      startOtpCountdown();
+      showToast(res.message);
+      if (res.isDemo && res.demoOtp) {
+        var notice = document.getElementById('authNoticeOtp');
+        if (notice) {
+          notice.style.display = 'block';
+          notice.textContent = res.message;
+        }
+      }
+    } else if (err) {
+      err.textContent = res.message || 'Gagal aktivasi kode akses.';
+      err.style.display = 'block';
+    }
+  }
+
+  async function submitVerifyOtp() {
+    var input = document.getElementById('inputOtpCode');
+    var btn = document.getElementById('btnVerifyOtp');
+    var err = document.getElementById('authErrorMsgOtp');
+    var checkTrust = document.getElementById('checkTrustDevice');
+    var token = (input ? input.value : '').trim();
+    if (!token) return;
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>Memverifikasi kode...</span>';
+    }
+    if (err) err.style.display = 'none';
+
+    var trustDevice = checkTrust ? checkTrust.checked : true;
+    var res = await window.LMS_DB.verifyStudentOtp(authState.email, token, trustDevice);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Verifikasi &amp; Buka Kelas &rarr;</span>';
+    }
+
+    if (res.success) {
+      clearInterval(authState.timerInterval);
+      if (!res.student.hasSetUsername) {
+        authState.step = 'setup_username';
+        renderAuthView();
+        return;
+      }
+      showToast('Berhasil masuk! Membuka kelas...');
+      window.location.replace(nextUrl);
+    } else if (err) {
+      err.textContent = res.message || 'Kode OTP salah atau telah kadaluarsa.';
+      err.style.display = 'block';
+    }
+  }
+
+  async function submitSaveUsername() {
+    var input = document.getElementById('inputOnboardingUsername');
+    var btn = document.getElementById('btnSaveUsername');
+    var err = document.getElementById('onboardingUsernameError');
+    var val = (input ? input.value : '').trim();
+    if (!val || val.length < 2) {
+      if (err) {
+        err.textContent = val ? 'Nama minimal 2 karakter.' : 'Silakan masukkan nama atau username Anda.';
+        err.style.display = 'block';
+      }
+      return;
+    }
+
+    var student = window.LMS_DB.getCurrentStudent();
+    var email = student ? student.email : authState.email;
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span>Menyimpan nama...</span>';
+    }
+    if (err) err.style.display = 'none';
+
+    var res = await window.LMS_DB.saveStudentUsername(email, val);
+    if (res.success) {
+      window.location.replace(nextUrl);
+    } else {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Simpan &amp; Masuk ke Kelas &rarr;</span>';
+      }
+      if (err) {
+        err.textContent = res.message || 'Gagal menyimpan nama. Coba lagi.';
+        err.style.display = 'block';
+      }
+    }
+  }
+
+  async function resendOtp() {
+    if (!authState.email) return;
+    var btn = document.getElementById('btnResendOtp');
+    if (btn) btn.disabled = true;
+    showToast('Mengirim ulang kode OTP...');
+
+    var res = await window.LMS_DB.requestStudentOtp(authState.email);
+    if (res.success) {
+      startOtpCountdown();
+      showToast('Kode OTP baru telah dikirim.');
+      if (res.isDemo && res.demoOtp) {
+        var notice = document.getElementById('authNoticeOtp');
+        if (notice) {
+          notice.style.display = 'block';
+          notice.textContent = res.message;
+        }
+      }
+    } else {
+      showToast(res.message || 'Gagal mengirim ulang kode.');
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function switchBackToEmail() {
+    clearInterval(authState.timerInterval);
+    authState.step = 'email';
+    renderAuthView();
+  }
+
+  // Fast-path: jika sudah login penuh di cache, langsung arahkan ke dashboard/tujuan
+  var cached = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
+  if (cached && cached.email && cached.hasSetUsername) {
+    window.location.replace(nextUrl);
+    return;
+  }
+
+  document.addEventListener('DOMContentLoaded', async function () {
+    renderAuthView();
+    try {
+      if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
+        await Promise.race([
+          window.LMS_DB.checkTrustedDeviceSession().catch(function () { return null; }),
+          new Promise(function (r) { setTimeout(r, 3500); })
+        ]);
+      }
+    } catch (e) {}
+    renderAuthView();
+  });
+})();
+</script>
+</body>
+</html>

@@ -250,9 +250,10 @@
 
     /* MAIN CONTAINER (tidak butuh ruang bawah berlebihan karena Prompt Siap Tempel menyatu di halaman) */
     .studio-shell {
-      max-width: 720px;
+      width: 100%;
+      max-width: 1100px;
       margin: 0 auto;
-      padding: 16px 14px 86px;
+      padding: 18px 18px 86px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -404,6 +405,12 @@
 
     .link-subtle:hover { color: var(--brand-dark); }
 
+    .h-scroll-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     .h-scroll-row {
       display: flex;
       gap: 10px;
@@ -411,6 +418,58 @@
       padding-bottom: 5px;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
+      cursor: grab;
+      width: 100%;
+    }
+
+    .h-scroll-row.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .h-scroll-row img,
+    .poster-card-item {
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+
+    .h-scroll-arrow {
+      position: absolute;
+      top: 44%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--brand-dark);
+      box-shadow: 0 4px 14px rgba(42, 36, 32, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.16s ease, transform 0.14s ease, background 0.15s ease;
+    }
+
+    .h-scroll-arrow:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .h-scroll-arrow.is-prev { left: 4px; }
+    .h-scroll-arrow.is-next { right: 4px; }
+
+    .h-scroll-arrow.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .h-scroll-arrow { display: none; }
     }
 
     .h-scroll-row::-webkit-scrollbar { height: 5px; }
@@ -2112,7 +2171,7 @@
       .top-nav-in { height: 60px; }
       .btn-top-ai span { display: none; }
       .btn-top-ai { padding: 6px 9px; }
-      .studio-shell { padding-bottom: calc(134px + env(safe-area-inset-bottom, 0px)); }
+      .studio-shell { padding: 14px 14px calc(134px + env(safe-area-inset-bottom, 0px)); }
       .floating-mini-bar { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
     }
 
@@ -2137,6 +2196,235 @@
       .btn-adv-ai-hint {
         display: inline;
       }
+    }
+
+    /* GUEST PREVIEW MODE — ASDOS PROMPT */
+    .studio-guest-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-studio-guest-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      color: var(--brand-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-studio-guest-join {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 850;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #A54316;
+    }
+    .studio-guest-banner {
+      background: linear-gradient(135deg, #103A43 0%, #195663 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 22px rgba(16, 58, 67, 0.14);
+    }
+    .sgb-text { flex: 1 1 240px; min-width: 0; }
+    .sgb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(246, 211, 101, 0.2);
+      border: 1px solid rgba(246, 211, 101, 0.45);
+      color: #FDE68A;
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .sgb-text strong {
+      display: block;
+      font-size: 14.5px;
+      line-height: 1.3;
+      margin-bottom: 2px;
+    }
+    .sgb-text p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.88);
+    }
+    .sgb-cta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sgb-btn-join {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 850;
+      text-decoration: none;
+      box-shadow: 0 3px 0 #9D3D13;
+      white-space: nowrap;
+    }
+    .sgb-btn-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .prompt-paper-box.is-guest-preview {
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow: hidden;
+      min-height: 220px;
+      max-height: none !important;
+      padding-bottom: 18px;
+    }
+    .guest-prompt-teaser {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #2E2722;
+      margin-bottom: 8px;
+    }
+    .guest-prompt-blur-dummy {
+      filter: blur(5px);
+      opacity: 0.58;
+      user-select: none;
+      -webkit-user-select: none;
+      pointer-events: none;
+      white-space: pre-wrap;
+      line-height: 1.65;
+      color: #5C5248;
+    }
+    .guest-prompt-lock-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 16px 16px;
+      background: linear-gradient(180deg, rgba(255, 253, 249, 0) 0%, rgba(255, 253, 249, 0.94) 34%, #FFFDF9 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+    .gplo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      color: #92400E;
+      font-size: 11.5px;
+      font-weight: 850;
+    }
+    .gplo-title {
+      font-size: 14.5px;
+      font-weight: 850;
+      color: var(--brand-dark);
+      margin: 0;
+    }
+    .gplo-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0;
+      max-width: 380px;
+      line-height: 1.45;
+    }
+    .gplo-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .gplo-btn-unlock {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      border: none;
+      font-size: 13px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #9D3D13;
+    }
+    .gplo-btn-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 13px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--line);
+      color: var(--brand-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .catalog-guest-locked-box {
+      background: #FAF6EE;
+      border: 1px dashed #DFCFAF;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #7C5C24;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
     }
   </style>
 </head>
@@ -2164,6 +2452,7 @@
 
 <main class="studio-shell">
   <div id="asdosDesktopTabsMount"></div>
+  <div id="studioGuestBannerMount"></div>
 
   <div class="studio-notice">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -2225,7 +2514,15 @@
           <button type="button" class="filter-tab is-new" data-video-filter="community">Komunitas</button>
         </div>
       </div>
-      <div class="h-scroll-row" id="videoTypeRow"></div>
+      <div class="h-scroll-wrap">
+        <button type="button" class="h-scroll-arrow is-prev is-hidden" id="btnVideoPrev" aria-label="Geser jenis video ke kiri">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="h-scroll-row" id="videoTypeRow"></div>
+        <button type="button" class="h-scroll-arrow is-next is-hidden" id="btnVideoNext" aria-label="Geser jenis video ke kanan">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
       <div class="selected-info-strip" id="selectedVideoInfo"></div>
     </div>
 
@@ -2258,7 +2555,15 @@
           <button type="button" class="filter-tab is-new" data-style-filter="community">Komunitas</button>
         </div>
       </div>
-      <div class="h-scroll-row" id="styleGalleryRow"></div>
+      <div class="h-scroll-wrap">
+        <button type="button" class="h-scroll-arrow is-prev is-hidden" id="btnStylePrev" aria-label="Geser gaya visual ke kiri">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="h-scroll-row" id="styleGalleryRow"></div>
+        <button type="button" class="h-scroll-arrow is-next is-hidden" id="btnStyleNext" aria-label="Geser gaya visual ke kanan">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
     </div>
 
     <!-- LANGKAH 4: FORMAT, DURASI, SUARA -->
@@ -2533,9 +2838,9 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261213-st2"></script>
-<script src="lms-core.js?v=20261202-f2"></script>
-<script src="lms-nav.js?v=20261213-pwa1"></script>
+<script src="lms-db.js?v=20261215-prog1"></script>
+<script src="lms-core.js?v=20261215-gp1"></script>
+<script src="lms-nav.js?v=20261215-gp1"></script>
 <script src="studio-prompt-catalog.js?v=20261213-st2"></script>
 <script src="studio-prompts-adapted.js?v=20261213-ap2"></script>
 <script>
@@ -2548,6 +2853,27 @@
     var STORAGE_STUDIO_TOUR_DONE = 'asdos_studio_tour_done_v1:';
     var STORAGE_AI_SESSION = 'asdos_studio_ai_session_v1';
     var STUDIO_AI_ENDPOINT = 'https://jxfvwrhwidtidasctiif.supabase.co/functions/v1/studio-suggest-details';
+    var GUEST_CHECKOUT_URL = (window.ASDOS_NAV && window.ASDOS_NAV.CHECKOUT_URL) ? window.ASDOS_NAV.CHECKOUT_URL : 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
+
+    function isGuestUser() {
+      if (window.ASDOS_NAV && typeof window.ASDOS_NAV.isMemberAuthenticated === 'function') {
+        return !window.ASDOS_NAV.isMemberAuthenticated();
+      }
+      var st = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
+      return !(st && st.email);
+    }
+
+    function promptGuestUpgrade(featureName, description) {
+      if (window.ASDOS_NAV && typeof window.ASDOS_NAV.openMemberUpgradeModal === 'function') {
+        window.ASDOS_NAV.openMemberUpgradeModal({
+          featureName: featureName || 'Asdos Prompt Lengkap',
+          title: 'Khusus Member Kelas Asdos',
+          description: description || 'Kamu sedang melihat pratinjau Asdos Prompt. Gabung member atau login dengan email pembelianmu untuk membuka teks penuh dan menyalin prompt 1 klik.'
+        });
+      } else {
+        window.location.href = 'dashboard.html?mode=login';
+      }
+    }
 
     var catalog = window.ASDOS_STUDIO_CATALOG || {
       OFFICIAL_916_THUMBS: {},
@@ -2800,10 +3126,58 @@
 
     function updatePromptCard() {
       var assembled = buildAssembledPrompt();
-      promptPreviewBox.textContent = assembled;
       var words = assembled.trim() ? assembled.trim().split(/\s+/).length : 0;
       dockWordCount.textContent = words + ' kata';
-      miniBarLabel.textContent = 'Prompt siap · ' + words + ' kata';
+
+      if (isGuestUser()) {
+        // Anti-DOM-leak: JANGAN masukkan teks penuh ke DOM tamu. Hanya 180 karakter awal + teks blur dummy.
+        var snippet = assembled.trim().slice(0, 180).trim();
+        if (assembled.trim().length > 180) snippet += '...';
+        var dummyLines = [
+          'SCENE 02 [MEDIUM SHOT — LIGHTING CINEMATIC] : [Konten racikan prompt lengkap terkunci untuk member kelas Asdos Digital Academy]',
+          'CAMERA MOVEMENT & MOTION DIRECTION : [Instruksi gerakan kamera, komposisi sudut 9:16, dan detail ekspresi karakter konsisten]',
+          'AUDIO / VOICEOVER & TRANSITION : [Arahan narasi bahasa Indonesia natural, tempo dialog, dan aturan optimasi hasil video AI]'
+        ].join('\n');
+
+        promptPreviewBox.classList.add('is-guest-preview');
+        promptPreviewBox.innerHTML = '';
+
+        var teaserDiv = document.createElement('div');
+        teaserDiv.className = 'guest-prompt-teaser';
+        teaserDiv.textContent = snippet || 'Pilih jenis video & topik di atas untuk melihat pratinjau racikan prompt.';
+        promptPreviewBox.appendChild(teaserDiv);
+
+        var blurDiv = document.createElement('div');
+        blurDiv.className = 'guest-prompt-blur-dummy';
+        blurDiv.setAttribute('aria-hidden', 'true');
+        blurDiv.textContent = dummyLines;
+        promptPreviewBox.appendChild(blurDiv);
+
+        var overlay = document.createElement('div');
+        overlay.className = 'guest-prompt-lock-overlay';
+        overlay.innerHTML =
+          '<span class="gplo-badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>PRATINJAU TAMU &bull; ' + words + ' KATA TERSEDIA</span></span>' +
+          '<p class="gplo-title">Teks Prompt Lengkap Khusus Member</p>' +
+          '<p class="gplo-desc">Racikan prompt sesuai pilihanmu sudah jadi. Ambil akses kelas atau login member untuk melihat penuh &amp; menyalin 1 klik.</p>' +
+          '<div class="gplo-actions">' +
+            '<button type="button" class="gplo-btn-unlock" data-guest-unlock-prompt="1">Buka &amp; Salin Prompt &rarr;</button>' +
+            '<a href="login.html?next=asdos-prompt.html" class="gplo-btn-login">Login Member</a>' +
+          '</div>';
+        promptPreviewBox.appendChild(overlay);
+
+        miniBarLabel.textContent = 'Pratinjau · ' + words + ' kata (Khusus Member)';
+        var btnCopyEl = document.getElementById('btnCopyPrompt');
+        if (btnCopyEl) {
+          var spC = btnCopyEl.querySelector('span');
+          if (spC) spC.textContent = 'Buka Akses & Salin';
+        }
+        var btnMiniCopyEl = document.getElementById('btnMiniCopy');
+        if (btnMiniCopyEl) btnMiniCopyEl.textContent = 'Buka Akses';
+      } else {
+        promptPreviewBox.classList.remove('is-guest-preview');
+        promptPreviewBox.textContent = assembled;
+        miniBarLabel.textContent = 'Prompt siap · ' + words + ' kata';
+      }
 
       var vid = findVideoById(state.selectedVideoId);
       var sty = findStyleById(state.selectedStyleId);
@@ -2904,12 +3278,13 @@
         catalogCatChips.appendChild(cBtn);
       }
 
+      var guestMode = isGuestUser();
       var q = String(state.catalogQuery || '').trim().toLowerCase();
       var filtered = allItems.filter(function (it) {
         if (state.catalogCategory === 'Favorit' && favIds.indexOf(it.id) === -1) return false;
         if (state.catalogCategory !== 'Semua' && state.catalogCategory !== 'Favorit' && it.category !== state.catalogCategory) return false;
         if (q) {
-          var hay = (it.title + ' ' + it.category + ' ' + it.summary + ' ' + it.promptText).toLowerCase();
+          var hay = (it.title + ' ' + it.category + ' ' + it.summary + (guestMode ? '' : (' ' + it.promptText))).toLowerCase();
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -2986,16 +3361,23 @@
 
         card.appendChild(top);
 
-        var det = document.createElement('details');
-        det.className = 'catalog-raw-details';
-        var sum = document.createElement('summary');
-        sum.textContent = 'Lihat teks prompt mentah';
-        det.appendChild(sum);
-        var pre = document.createElement('pre');
-        pre.className = 'catalog-raw-pre';
-        pre.textContent = item.promptText;
-        det.appendChild(pre);
-        card.appendChild(det);
+        if (guestMode) {
+          var lockedBox = document.createElement('div');
+          lockedBox.className = 'catalog-guest-locked-box';
+          lockedBox.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" style="flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Teks prompt mentah khusus member. Klik "Pakai di Studio" untuk lihat pratinjau.</span>';
+          card.appendChild(lockedBox);
+        } else {
+          var det = document.createElement('details');
+          det.className = 'catalog-raw-details';
+          var sum = document.createElement('summary');
+          sum.textContent = 'Lihat teks prompt mentah';
+          det.appendChild(sum);
+          var pre = document.createElement('pre');
+          pre.className = 'catalog-raw-pre';
+          pre.textContent = item.promptText;
+          det.appendChild(pre);
+          card.appendChild(det);
+        }
 
         var acts = document.createElement('div');
         acts.className = 'catalog-item-actions';
@@ -3004,7 +3386,7 @@
         btnCopy.type = 'button';
         btnCopy.className = 'btn-pill';
         btnCopy.setAttribute('data-cat-copy', item.id);
-        btnCopy.textContent = 'Salin Prompt Mentah';
+        btnCopy.textContent = guestMode ? 'Buka & Salin (Member)' : 'Salin Prompt Mentah';
         acts.appendChild(btnCopy);
 
         var btnUse = document.createElement('button');
@@ -3074,6 +3456,7 @@
           img.src = item.imageUrl;
           img.alt = item.title;
           img.loading = 'lazy';
+          img.draggable = false;
           frame.appendChild(img);
         }
 
@@ -3110,6 +3493,7 @@
           selectedVideoInfo.appendChild(refSpan);
         }
       }
+      if (videoTypeRow._syncArrows) requestAnimationFrame(videoTypeRow._syncArrows);
     }
 
     function renderStyleGalleryRow() {
@@ -3137,6 +3521,7 @@
           img.src = s.imageUrl;
           img.alt = s.title;
           img.loading = 'lazy';
+          img.draggable = false;
           frame.appendChild(img);
         } else {
           var defArt = document.createElement('div');
@@ -3161,6 +3546,7 @@
 
         styleGalleryRow.appendChild(btn);
       }
+      if (styleGalleryRow._syncArrows) requestAnimationFrame(styleGalleryRow._syncArrows);
     }
 
     function renderIdeaBank() {
@@ -3507,6 +3893,13 @@
     }
 
     function doCopyPrompt() {
+      if (isGuestUser()) {
+        promptGuestUpgrade(
+          'Salin Prompt Lengkap',
+          'Prompt hasil racikanmu sudah siap! Ambil akses penuh di Lynk.id atau login dengan email member untuk membuka teks lengkap dan menyalinnya 1 klik.'
+        );
+        return;
+      }
       var text = buildAssembledPrompt();
       copyTextSafe(text).then(function () {
         pushRecentRecipe();
@@ -3619,6 +4012,105 @@
       }, { threshold: 0.15 });
       observer.observe(promptResultCard);
     }
+
+    // Drag-to-scroll (mouse) + Wheel-to-horizontal + Tombol geser kanan/kiri
+    function syncHorizontalArrows(rowEl, prevBtn, nextBtn) {
+      if (!rowEl) return;
+      var maxScroll = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
+      if (prevBtn) prevBtn.classList.toggle('is-hidden', maxScroll <= 4 || rowEl.scrollLeft <= 4);
+      if (nextBtn) nextBtn.classList.toggle('is-hidden', maxScroll <= 4 || rowEl.scrollLeft >= maxScroll - 4);
+    }
+
+    function enableHorizontalSlide(rowEl, prevBtn, nextBtn) {
+      if (!rowEl || rowEl.dataset.slideBound === '1') return;
+      rowEl.dataset.slideBound = '1';
+
+      var isDown = false;
+      var startX = 0;
+      var startScrollLeft = 0;
+      var hasDragged = false;
+      var suppressClickUntil = 0;
+
+      var updateArrows = function () {
+        syncHorizontalArrows(rowEl, prevBtn, nextBtn);
+      };
+
+      rowEl.addEventListener('dragstart', function (e) {
+        e.preventDefault();
+      });
+
+      rowEl.addEventListener('mousedown', function (e) {
+        if (e.button !== 0) return;
+        isDown = true;
+        hasDragged = false;
+        startX = e.clientX;
+        startScrollLeft = rowEl.scrollLeft;
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (!isDown) return;
+        var dx = e.clientX - startX;
+        if (!hasDragged && Math.abs(dx) > 5) {
+          hasDragged = true;
+          rowEl.classList.add('is-dragging');
+        }
+        if (hasDragged) {
+          rowEl.scrollLeft = startScrollLeft - dx;
+        }
+      });
+
+      window.addEventListener('mouseup', function () {
+        if (!isDown) return;
+        isDown = false;
+        rowEl.classList.remove('is-dragging');
+        if (hasDragged) {
+          suppressClickUntil = Date.now() + 140;
+          hasDragged = false;
+        }
+      });
+
+      rowEl.addEventListener('click', function (e) {
+        if (Date.now() < suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      rowEl.addEventListener('wheel', function (e) {
+        if (e.ctrlKey) return;
+        var maxScroll = rowEl.scrollWidth - rowEl.clientWidth;
+        if (maxScroll <= 2) return;
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && e.deltaY !== 0) {
+          var canLeft = e.deltaY < 0 && rowEl.scrollLeft > 0;
+          var canRight = e.deltaY > 0 && rowEl.scrollLeft < maxScroll - 1;
+          if (canLeft || canRight) {
+            e.preventDefault();
+            rowEl.scrollLeft += e.deltaY;
+          }
+        }
+      }, { passive: false });
+
+      rowEl.addEventListener('scroll', updateArrows, { passive: true });
+      window.addEventListener('resize', updateArrows);
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', function () {
+          rowEl.scrollBy({ left: -Math.max(220, Math.round(rowEl.clientWidth * 0.65)), behavior: 'smooth' });
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', function () {
+          rowEl.scrollBy({ left: Math.max(220, Math.round(rowEl.clientWidth * 0.65)), behavior: 'smooth' });
+        });
+      }
+
+      rowEl._syncArrows = updateArrows;
+      requestAnimationFrame(updateArrows);
+    }
+
+    enableHorizontalSlide(videoTypeRow, document.getElementById('btnVideoPrev'), document.getElementById('btnVideoNext'));
+    enableHorizontalSlide(styleGalleryRow, document.getElementById('btnStylePrev'), document.getElementById('btnStyleNext'));
+    enableHorizontalSlide(recentRow);
 
     // Event bindings
     document.getElementById('videoFilterBar').addEventListener('click', function (e) {
@@ -3739,6 +4231,13 @@
     }
 
     async function requestAiDetails(target) {
+      if (isGuestUser()) {
+        promptGuestUpgrade(
+          'Mode AI Pelengkap Karakter & Latar',
+          'Fitur otomatis peracik karakter & latar berbasis AI ini khusus untuk member kelas agar kuota AI tetap cepat dan lancar.'
+        );
+        return false;
+      }
       if (!validateTopSelectionForAiMode()) return false;
       if (state.aiBusy) {
         showToast('Mode AI sedang meracik saran...');
@@ -3957,7 +4456,34 @@
       floatingMiniBar.classList.remove('is-visible');
     });
 
-    document.getElementById('btnSaveCollection').addEventListener('click', saveToCollection);
+    document.getElementById('btnSaveCollection').addEventListener('click', function () {
+      if (isGuestUser()) {
+        promptGuestUpgrade(
+          'Simpan Koleksi Prompt',
+          'Simpan racikan prompt favoritmu ke koleksi pribadi setelah bergabung atau login sebagai member.'
+        );
+        return;
+      }
+      saveToCollection();
+    });
+
+    promptPreviewBox.addEventListener('click', function (e) {
+      if (e.target.closest('[data-guest-unlock-prompt]')) {
+        promptGuestUpgrade(
+          'Buka & Salin Prompt Lengkap',
+          'Gabung member kelas Asdos atau login dengan email pembelianmu untuk membuka teks penuh dan menyalin prompt ini ke ChatGPT / Gemini / Flow.'
+        );
+      }
+    });
+    promptPreviewBox.addEventListener('copy', function (e) {
+      if (isGuestUser()) {
+        e.preventDefault();
+        promptGuestUpgrade('Salin Prompt Lengkap');
+      }
+    });
+    promptPreviewBox.addEventListener('contextmenu', function (e) {
+      if (isGuestUser()) e.preventDefault();
+    });
     document.getElementById('btnResetTop').addEventListener('click', resetStudio);
     document.getElementById('btnOpenSaved').addEventListener('click', function () { openSavedModal('saved'); });
     document.getElementById('btnAllHistory').addEventListener('click', function () { openSavedModal('history'); });
@@ -3990,6 +4516,13 @@
       }
       var copyBtn = e.target.closest('[data-cat-copy]');
       if (copyBtn) {
+        if (isGuestUser()) {
+          promptGuestUpgrade(
+            'Salin Prompt Mentah',
+            'Katalog lengkap prompt mentah Asdos dapat disalin 1 klik oleh member kelas.'
+          );
+          return;
+        }
         var cid = copyBtn.getAttribute('data-cat-copy');
         var allItems = getAllCatalogItems();
         for (var i = 0; i < allItems.length; i++) {
@@ -4311,10 +4844,42 @@
       }
     }
 
+    function renderGuestBannerIfNeeded() {
+      var mount = document.getElementById('studioGuestBannerMount');
+      if (!mount) return;
+      if (!isGuestUser()) {
+        mount.innerHTML = '';
+        return;
+      }
+      mount.innerHTML =
+        '<section class="studio-guest-banner" id="studioGuestBanner">' +
+          '<div class="sgb-text">' +
+            '<span class="sgb-badge">Mode Pratinjau &bull; Belum Login</span>' +
+            '<strong>Coba Rakit Prompt di Sini!</strong>' +
+            '<p>Bebas pilih jenis video, gaya animasi, dan topik untuk melihat cara kerja Asdos Prompt. Teks lengkap &amp; tombol salin terbuka otomatis setelah login member.</p>' +
+          '</div>' +
+          '<div class="sgb-cta-row">' +
+            '<a href="' + GUEST_CHECKOUT_URL + '" target="_blank" rel="noopener" class="sgb-btn-join">Ambil Akses Full &rarr;</a>' +
+            '<a href="login.html?next=asdos-prompt.html" class="sgb-btn-login">Login Member</a>' +
+          '</div>' +
+        '</section>';
+    }
+
     function renderTopAvatarBadge() {
       var right = document.getElementById('studioTopRight');
       var student = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
-      if (!right || !student || right.querySelector('.top-avatar-btn')) return;
+      if (!right) return;
+      if (!student) {
+        if (right.querySelector('.studio-guest-actions')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'studio-guest-actions';
+        wrap.innerHTML =
+          '<a href="login.html?next=asdos-prompt.html" class="btn-studio-guest-login">Masuk</a>' +
+          '<a href="' + GUEST_CHECKOUT_URL + '" target="_blank" rel="noopener" class="btn-studio-guest-join">Join</a>';
+        right.appendChild(wrap);
+        return;
+      }
+      if (right.querySelector('.top-avatar-btn')) return;
       var name = student.username || student.name || 'Peserta';
       var initial = name.trim().charAt(0).toUpperCase() || 'A';
       var btn = document.createElement('button');
@@ -4338,6 +4903,7 @@
         });
       }
       renderTopAvatarBadge();
+      renderGuestBannerIfNeeded();
       topicInput.value = state.topic;
       setDurationSeconds(state.durationSeconds, false);
       updateSavedCount();
@@ -4352,10 +4918,10 @@
       renderStyleGalleryRow();
       updatePromptCard();
 
-      // Auto-jalankan panduan interaktif 1x untuk user baru yang pertama masuk Studio (atau via ?tour=1)
+      // Auto-jalankan panduan interaktif 1x untuk member baru (bukan tamu pratinjau, kecuali ?tour=1)
       var urlP = new URLSearchParams(window.location.search);
       var forceTour = urlP.get('tour') === '1';
-      if ((forceTour || !isStudioTourDone()) && !urlP.get('view')) {
+      if ((forceTour || (!isGuestUser() && !isStudioTourDone())) && !urlP.get('view')) {
         setTimeout(function () {
           if (!modalAllPrompts.classList.contains('open') && !modalSaved.classList.contains('open')) {
             startStudioTour();

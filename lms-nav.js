@@ -9,15 +9,27 @@
 (function () {
   'use strict';
 
+  var ASDOS_CHECKOUT_URL = 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
+
   var navState = {
     activeTab: 'belajar',
     initialized: false,
     dockVisible: true,
+    onOpenLogin: null,
     onOpenReview: null,
     onReplayTour: null,
     onEditUsername: null,
     onLogout: null
   };
+
+  function isMemberAuthenticated() {
+    if (!window.LMS_DB || !window.LMS_DB.getCurrentStudent) return false;
+    var st = window.LMS_DB.getCurrentStudent();
+    if (!st || !st.email) return false;
+    if (st.isWhitelisted === true) return true;
+    if (window.LMS_DB.isEmailWhitelisted) return Boolean(window.LMS_DB.isEmailWhitelisted(st.email));
+    return true;
+  }
 
   var deferredPwaPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
@@ -202,6 +214,46 @@
         '</div>';
       document.body.appendChild(mp);
     }
+
+    if (!document.getElementById('modalMemberUpgrade')) {
+      var mu = document.createElement('div');
+      mu.id = 'modalMemberUpgrade';
+      mu.className = 'asdos-shared-backdrop';
+      mu.innerHTML =
+        '<div class="asdos-shared-modal" style="max-width:460px">' +
+          '<div class="asdos-shared-modal-head" style="align-items:flex-start">' +
+            '<div>' +
+              '<span id="upgradeModalEyebrow" style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:850;letter-spacing:.5px;text-transform:uppercase;background:#FFF3BF;color:#7A4B00;border:1px solid #E8CF6A;padding:3px 9px;border-radius:999px;margin-bottom:6px">KHUSUS MEMBER KELAS</span>' +
+              '<h3 id="upgradeModalTitle" style="margin:0;font-size:20px;line-height:1.25">Buka Akses Penuh Kelas Asdos</h3>' +
+            '</div>' +
+            '<button type="button" class="asdos-shared-close" data-close-shared="modalMemberUpgrade" aria-label="Tutup">' +
+              '<svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+            '</button>' +
+          '</div>' +
+          '<p id="upgradeModalDesc" style="margin:0 0 14px;font-size:13.5px;color:var(--asdos-nav-muted);line-height:1.55">Aktifkan akun member Anda untuk membuka seluruh materi belajar, salin semua prompt siap pakai, dan bertanya langsung ke Asdos AI.</p>' +
+          '<div style="background:#FAF6EE;border:1.5px solid #E8DCCB;border-radius:14px;padding:12px 14px;margin-bottom:16px">' +
+            '<div style="font-size:12px;font-weight:850;color:#164F5B;margin-bottom:8px">Yang Anda dapatkan di Akses Full (Bayar 1x Selamanya):</div>' +
+            '<ul style="margin:0;padding-left:18px;font-size:13px;color:#2A2420;line-height:1.6">' +
+              '<li><strong>Kurikulum Lengkap Day 1–7</strong> + seluruh modul praktik tambahan</li>' +
+              '<li><strong>Asdos Prompt Unlimited</strong> — rakit &amp; salin prompt tinggal tempel</li>' +
+              '<li><strong>Tanya Asdos AI 24 Jam</strong> — asisten belajar khusus animasi AI</li>' +
+              '<li><strong>Grup WA &amp; Update Materi</strong> gratis tanpa biaya bulanan</li>' +
+            '</ul>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:9px">' +
+            '<a href="' + ASDOS_CHECKOUT_URL + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px 16px;border-radius:13px;background:#2E7D4F;color:#FFFFFF;font-size:14.5px;font-weight:850;text-decoration:none;box-shadow:0 4px 12px rgba(46,125,79,0.24)">' +
+              '<span>Ambil Promo &amp; Akses Full (Lynk.id) &rarr;</span>' +
+            '</a>' +
+            '<button type="button" data-upgrade-login="1" style="width:100%;padding:11px 16px;border-radius:13px;border:1.5px solid #1F6B7A;background:#FFFFFF;color:#164F5B;font-size:13.5px;font-weight:850;cursor:pointer">' +
+              'Sudah Beli? Login Member di Sini' +
+            '</button>' +
+            '<a href="v3.2/day1-v3.2.html" style="display:block;text-align:center;padding:6px;font-size:12.5px;font-weight:800;color:#5E544C;text-decoration:underline">' +
+              'Atau Coba Materi Day 1 Gratis Dulu &rarr;' +
+            '</a>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(mu);
+    }
   }
 
   function buildBottomDockHtml() {
@@ -255,11 +307,11 @@
     var overall = overallOverride || (window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, percent: 0 });
     var levelInfo = levelOverride || (window.LMS_DB && window.LMS_DB.getStudentLevel ? window.LMS_DB.getStudentLevel(overall.completedDays || 0) : { levelNumber: 1 });
 
-    var displayName = student ? (student.username || student.name || 'Peserta Asdos') : 'Peserta Asdos';
-    var initial = displayName.trim().charAt(0).toUpperCase() || 'A';
+    var displayName = student ? (student.username || student.name || 'Peserta Asdos') : 'Mode Pratinjau (Tamu)';
+    var initial = student ? (displayName.trim().charAt(0).toUpperCase() || 'A') : 'P';
     var subText = student
       ? ('Level ' + (levelInfo ? levelInfo.levelNumber : 1) + ' &bull; ' + (overall ? overall.percent : 0) + '% Tuntas')
-      : 'Akses Cepat &amp; Bantuan Kelas';
+      : 'Belum login &bull; Day 1 &amp; Karya terbuka';
 
     var t = navState.activeTab;
     var hasReview = typeof navState.onOpenReview === 'function';
@@ -330,7 +382,8 @@
         ) +
         (student
           ? '<button type="button" class="sb-nav-item danger" data-sb-action="logout"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Keluar Akun</span></button>'
-          : '<a class="sb-nav-item" href="dashboard.html"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Masuk Akun Member</span></a>'
+          : '<button type="button" class="sb-nav-item active" data-sb-action="login"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg><span>Masuk Akun Member</span></button>' +
+            '<a class="sb-nav-item" href="' + ASDOS_CHECKOUT_URL + '" target="_blank" rel="noopener" style="color:#226139;font-weight:850"><svg viewBox="0 0 24 24" style="stroke:#226139"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Beli Akses Full &rarr;</span></a>'
         ) +
       '</div>';
   }
@@ -388,18 +441,35 @@
       { day: 7, title: 'Panggung Karya & Kelulusan', desc: 'Kartu prestasi IG & langkah baru', url: 'v3.2/day7-v3.2.html', steps: 4 }
     ];
     var progress = window.getLmsProgress ? window.getLmsProgress() : {};
+    var isAuthedMember = isMemberAuthenticated();
 
     container.innerHTML = cur.map(function (item) {
       var isDone = window.isDayCompleted ? window.isDayCompleted(item.day) : false;
       var arr = progress['day' + item.day] || [];
       var count = Array.isArray(arr) ? arr.filter(Boolean).length : 0;
+      var isLocked = item.day > 1 && !isAuthedMember;
       var statusPill = '';
-      if (isDone) {
+      if (isLocked) {
+        statusPill = '<span style="font-size:12px;font-weight:800;color:#7A4B00;background:#FFF3BF;border:1px solid #E8CF6A;padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.4" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Member</span></span>';
+      } else if (isDone) {
         statusPill = '<span style="font-size:13px;font-weight:800;color:var(--asdos-nav-go);display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="3" fill="none"><polyline points="20 6 9 17 4 12"/></svg><span>Selesai</span></span>';
       } else if (count > 0) {
         statusPill = '<span style="font-size:13px;font-weight:800;color:var(--asdos-nav-brand)">' + count + '/' + item.steps + '</span>';
+      } else if (item.day === 1 && !isAuthedMember) {
+        statusPill = '<span style="font-size:12px;font-weight:850;color:#226139;background:#E6F4E4;border:1px solid #A7F3D0;padding:3px 9px;border-radius:999px;white-space:nowrap">Coba Gratis &rarr;</span>';
       } else {
         statusPill = '<span style="font-size:13px;font-weight:800;color:var(--asdos-nav-muted)">Mulai &rarr;</span>';
+      }
+      if (isLocked) {
+        return (
+          '<button type="button" class="asdos-lesson-row" data-locked-day="' + item.day + '" data-locked-title="Day ' + item.day + ' - ' + escapeHtml(item.title) + '" style="width:100%;text-align:left;cursor:pointer;opacity:0.9">' +
+            '<div>' +
+              '<strong style="display:block;font-size:14.5px;color:var(--asdos-nav-ink)">Day ' + item.day + ' - ' + escapeHtml(item.title) + '</strong>' +
+              '<small style="color:var(--asdos-nav-muted);font-size:12.5px">' + escapeHtml(item.desc) + '</small>' +
+            '</div>' +
+            statusPill +
+          '</button>'
+        );
       }
       return (
         '<a href="' + escapeHtml(item.url) + '" class="asdos-lesson-row' + (isDone ? ' done' : '') + '">' +
@@ -479,6 +549,31 @@
     }
   }
 
+  function openMemberUpgradeModal(opts) {
+    opts = opts || {};
+    ensureShellContainers();
+    var modal = document.getElementById('modalMemberUpgrade');
+    if (!modal) return;
+    var eyebrowEl = document.getElementById('upgradeModalEyebrow');
+    var titleEl = document.getElementById('upgradeModalTitle');
+    var descEl = document.getElementById('upgradeModalDesc');
+    if (eyebrowEl) eyebrowEl.textContent = opts.eyebrow || 'KHUSUS MEMBER KELAS';
+    if (titleEl) titleEl.textContent = opts.title || 'Buka Akses Penuh Kelas Asdos';
+    if (descEl) {
+      descEl.textContent = opts.desc || 'Aktifkan akun member Anda untuk membuka seluruh materi belajar, salin semua prompt siap pakai, dan bertanya langsung ke Asdos AI.';
+    }
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMemberUpgradeModal() {
+    var modal = document.getElementById('modalMemberUpgrade');
+    if (modal) modal.classList.remove('open');
+    if (!document.querySelector('.modal-backdrop.open, .asdos-shared-backdrop.open')) {
+      document.body.style.overflow = '';
+    }
+  }
+
   function openMemberPwaModal() {
     var modal = document.getElementById('modalMemberPwa');
     if (modal) {
@@ -550,6 +645,7 @@
         if (targetId === 'modal7Day') closeModal7Day();
         if (targetId === 'modalMentorHelp') closeMentorHelpModal();
         if (targetId === 'modalMemberPwa') closeMemberPwaModal();
+        if (targetId === 'modalMemberUpgrade') closeMemberUpgradeModal();
         return;
       }
 
@@ -557,6 +653,32 @@
         if (e.target.id === 'modal7Day') closeModal7Day();
         if (e.target.id === 'modalMentorHelp') closeMentorHelpModal();
         if (e.target.id === 'modalMemberPwa') closeMemberPwaModal();
+        if (e.target.id === 'modalMemberUpgrade') closeMemberUpgradeModal();
+        return;
+      }
+
+      var lockedDayBtn = e.target.closest('[data-locked-day]');
+      if (lockedDayBtn) {
+        closeModal7Day();
+        var lTitle = lockedDayBtn.getAttribute('data-locked-title') || 'Materi Program 7 Hari';
+        openMemberUpgradeModal({
+          title: 'Buka ' + lTitle,
+          desc: 'Materi Day 1 terbuka gratis untuk Anda coba! Untuk membuka Day 2 sampai Day 7 beserta seluruh modul tambahan, silakan login atau ambil akses full.'
+        });
+        return;
+      }
+
+      var upgradeLoginBtn = e.target.closest('[data-upgrade-login]');
+      if (upgradeLoginBtn) {
+        closeMemberUpgradeModal();
+        if (typeof navState.onOpenLogin === 'function') {
+          navState.onOpenLogin('email');
+        } else {
+          var pageFile = (window.location.pathname.split('/').pop() || 'dashboard.html');
+          window.location.href = (pageFile && pageFile !== 'dashboard.html' && pageFile !== 'login.html')
+            ? ('login.html?next=' + encodeURIComponent(pageFile))
+            : 'login.html';
+        }
         return;
       }
 
@@ -567,6 +689,16 @@
         if (act === '7day') openModal7Day();
         else if (act === 'mentor') openMentorHelpModal();
         else if (act === 'install-pwa') triggerMemberPwaInstall();
+        else if (act === 'login') {
+          if (typeof navState.onOpenLogin === 'function') {
+            navState.onOpenLogin('email');
+          } else {
+            var sbPageFile = (window.location.pathname.split('/').pop() || 'dashboard.html');
+            window.location.href = (sbPageFile && sbPageFile !== 'dashboard.html' && sbPageFile !== 'login.html')
+              ? ('login.html?next=' + encodeURIComponent(sbPageFile))
+              : 'login.html';
+          }
+        }
         else if (act === 'review' && typeof navState.onOpenReview === 'function') navState.onOpenReview('sidebar');
         else if (act === 'tour' && typeof navState.onReplayTour === 'function') navState.onReplayTour(true);
         else if (act === 'editname' && typeof navState.onEditUsername === 'function') navState.onEditUsername();
@@ -590,6 +722,7 @@
         closeModal7Day();
         closeMentorHelpModal();
         closeMemberPwaModal();
+        closeMemberUpgradeModal();
       }
     });
   }
@@ -628,6 +761,7 @@
     opts = opts || {};
     navState.activeTab = opts.activeTab || 'belajar';
     if (typeof opts.dockVisible === 'boolean') navState.dockVisible = opts.dockVisible;
+    if (opts.onOpenLogin) navState.onOpenLogin = opts.onOpenLogin;
     if (opts.onOpenReview) navState.onOpenReview = opts.onOpenReview;
     if (opts.onReplayTour) navState.onReplayTour = opts.onReplayTour;
     if (opts.onEditUsername) navState.onEditUsername = opts.onEditUsername;
@@ -654,7 +788,11 @@
     openModal7Day: openModal7Day,
     closeModal7Day: closeModal7Day,
     openMentorHelpModal: openMentorHelpModal,
-    closeMentorHelpModal: closeMentorHelpModal
+    closeMentorHelpModal: closeMentorHelpModal,
+    openMemberUpgradeModal: openMemberUpgradeModal,
+    closeMemberUpgradeModal: closeMemberUpgradeModal,
+    isMemberAuthenticated: isMemberAuthenticated,
+    CHECKOUT_URL: ASDOS_CHECKOUT_URL
   };
 
   // Global aliases agar kompatibel dengan event handler lama

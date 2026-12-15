@@ -52,7 +52,7 @@
       display: flex;
       flex-direction: column;
       height: 100dvh;
-      max-width: 840px;
+      max-width: 1100px;
       margin: 0 auto;
       background: var(--bg);
     }
@@ -64,7 +64,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 11px 16px;
+      padding: 11px 18px;
       background: rgba(255, 249, 240, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -178,7 +178,7 @@
     .chat-feed {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px 24px;
+      padding: 18px 18px 24px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -671,7 +671,7 @@
     /* COMPOSER */
     .composer-wrap {
       flex-shrink: 0;
-      padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+      padding: 10px 18px calc(12px + env(safe-area-inset-bottom));
       background: rgba(255, 249, 240, 0.96);
       border-top: 1px solid var(--line);
     }
@@ -1007,8 +1007,14 @@
 
     .toast-pill.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    @media (max-width: 768px) {
+      .topbar { padding: 10px 14px; }
+      .chat-feed { padding: 14px 14px 18px; }
+      .composer-wrap { padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); }
+    }
+
     @media (max-width: 600px) {
-      .topbar { padding: 10px 12px; }
+      .topbar { padding: 10px 14px; }
       .brand-logo { display: none; }
       .brand-sub { display: none; }
       .status-badge { font-size: 10.5px; padding: 2px 7px; }
@@ -1018,8 +1024,86 @@
       .inline-video-card { flex-direction: column; gap: 9px; }
       .video-thumb-btn { width: 100%; height: 152px; }
       .type-grid { grid-template-columns: 1fr; }
-      .chat-feed { padding: 14px 12px 18px; }
-      .composer-wrap { padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
+      .chat-feed { padding: 14px 14px 18px; }
+      .composer-wrap { padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); }
+    }
+
+    /* GUEST PREVIEW BANNER — ASDOS AI */
+    .ai-guest-banner {
+      background: linear-gradient(135deg, #103A43 0%, #195663 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 22px rgba(16, 58, 67, 0.14);
+    }
+    .agb-info { flex: 1 1 240px; min-width: 0; }
+    .agb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(246, 211, 101, 0.2);
+      border: 1px solid rgba(246, 211, 101, 0.45);
+      color: #FDE68A;
+      font-size: 10.5px;
+      font-weight: 850;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .agb-info strong {
+      display: block;
+      font-size: 14.5px;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+    .agb-info p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: rgba(255,255,255,0.88);
+    }
+    .agb-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .agb-btn-join {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #D95F28 0%, #EA7A36 100%);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 850;
+      text-decoration: none;
+      box-shadow: 0 3px 0 #9D3D13;
+      white-space: nowrap;
+    }
+    .agb-btn-login {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.28);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -1062,6 +1146,7 @@
   </header>
 
   <main class="chat-feed" id="chatFeed" aria-live="polite">
+    <div id="aiGuestBannerMount" class="d-none"></div>
     <section class="welcome-card" id="welcomeCard">
       <div class="welcome-head">
         <div class="welcome-ico" aria-hidden="true">
@@ -1228,9 +1313,9 @@
 
 <div class="toast-pill" id="toastPill" role="status"></div>
 
-<script src="lms-db.js?v=20261213-st2"></script>
-<script src="lms-core.js?v=20261202-f2"></script>
-<script src="lms-nav.js?v=20261213-pwa1"></script>
+<script src="lms-db.js?v=20261215-prog1"></script>
+<script src="lms-core.js?v=20261215-gp1"></script>
+<script src="lms-nav.js?v=20261215-gp1"></script>
 <script>
   (function () {
     'use strict';
@@ -1280,6 +1365,58 @@
     var pendingReplyIdAfterPin = null;
     var replyStore = Object.create(null);
     var replyCounter = 0;
+    var GUEST_CHECKOUT_URL = (window.ASDOS_NAV && window.ASDOS_NAV.CHECKOUT_URL) ? window.ASDOS_NAV.CHECKOUT_URL : 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
+
+    function isGuestAiBlocked() {
+      if (mentorUnlocked) return false;
+      if (window.ASDOS_NAV && typeof window.ASDOS_NAV.isMemberAuthenticated === 'function') {
+        return !window.ASDOS_NAV.isMemberAuthenticated();
+      }
+      var st = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
+      return !(st && st.email);
+    }
+
+    function openAiGuestUpgradeModal() {
+      if (window.ASDOS_NAV && typeof window.ASDOS_NAV.openMemberUpgradeModal === 'function') {
+        window.ASDOS_NAV.openMemberUpgradeModal({
+          featureName: 'Tanya Asdos AI 24/7',
+          title: 'Asdos AI Khusus Member Kelas',
+          description: 'Asisten AI 24/7 yang paham materi Day 1–7, solusi error Google Flow, dan racikan prompt terbuka penuh setelah bergabung atau login sebagai member.'
+        });
+      } else {
+        window.location.href = 'dashboard.html?mode=login';
+      }
+    }
+
+    function syncAiGuestPreviewUi() {
+      var mount = document.getElementById('aiGuestBannerMount');
+      var blocked = isGuestAiBlocked();
+      if (mount) {
+        if (blocked) {
+          mount.classList.remove('d-none');
+          mount.innerHTML =
+            '<section class="ai-guest-banner" id="aiGuestBanner">' +
+              '<div class="agb-info">' +
+                '<span class="agb-pill">Mode Pratinjau &bull; Khusus Member</span>' +
+                '<strong>Tanya Asdos AI 24/7 Siap Bantu Belajarmu</strong>' +
+                '<p>Pengunjung bisa melihat contoh topik pertanyaan di bawah. Fitur kirim chat aktif otomatis setelah login member atau ambil akses kelas.</p>' +
+              '</div>' +
+              '<div class="agb-actions">' +
+                '<a href="' + GUEST_CHECKOUT_URL + '" target="_blank" rel="noopener" class="agb-btn-join">Ambil Akses Full &rarr;</a>' +
+                '<a href="login.html?next=asdos-ai.html" class="agb-btn-login">Login Member</a>' +
+              '</div>' +
+            '</section>';
+        } else {
+          mount.classList.add('d-none');
+          mount.innerHTML = '';
+        }
+      }
+      if (questionInput) {
+        questionInput.placeholder = blocked
+          ? 'Mode pratinjau — login member atau gabung kelas untuk mulai chat Asdos AI...'
+          : 'Tanya materi LMS, solusi error, atau contoh prompt (maks. 3 adegan)...';
+      }
+    }
 
     function getSessionId() {
       try {
@@ -1807,6 +1944,10 @@
     }
 
     async function sendQuestion(rawText) {
+      if (isGuestAiBlocked()) {
+        openAiGuestUpgradeModal();
+        return;
+      }
       var q = String(rawText || '').trim();
       if (!q || isBusy) return;
 
@@ -1913,6 +2054,7 @@
         setCachedPin(pin);
         mentorUnlocked = true;
         updateMentorUi();
+        syncAiGuestPreviewUi();
         pinInput.value = '';
         closeModal('modalPin');
         showToast('Mode Mentor aktif & tersimpan di browser');
@@ -2142,6 +2284,7 @@
       setCachedPin('');
       mentorUnlocked = false;
       updateMentorUi();
+      syncAiGuestPreviewUi();
       closeModal('modalMemory');
       showToast('Mode Mentor dikunci');
     });
@@ -2212,6 +2355,7 @@
       if (window.ASDOS_NAV) {
         window.ASDOS_NAV.init({ activeTab: 'ai', dockVisible: false });
       }
+      syncAiGuestPreviewUi();
       var savedPin = getCachedPin();
       if (!savedPin) return;
       try {
@@ -2219,6 +2363,7 @@
         if (valid) {
           mentorUnlocked = true;
           updateMentorUi();
+          syncAiGuestPreviewUi();
         } else {
           setCachedPin('');
         }
