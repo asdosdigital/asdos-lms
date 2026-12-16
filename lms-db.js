@@ -29,6 +29,42 @@
     'Lainnya'
   ];
   const KEY_DEVICE_TOKEN = 'asdos_lms_device_token_v1';
+  const KEY_SESSION_FALLBACK = 'asdos_lms_student_session_fallback_v1';
+
+  function evictHeavyCachesFromLocalStorage() {
+    try {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('asdos_builder_card_') || k === KEY_HALL_OF_FAME || k === 'asdos_lms_local_reviews_v1')) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+    } catch(e){}
+  }
+
+  function safeSetLocalStorage(key, value, isCritical) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch(e) {
+      if (isCritical) {
+        evictHeavyCachesFromLocalStorage();
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch(e2) {
+          try { localStorage.removeItem(KEY_PROMPTS); } catch(e3){}
+          try {
+            localStorage.setItem(key, value);
+            return true;
+          } catch(e4) {}
+        }
+      }
+      return false;
+    }
+  }
 
   // Default Seed Whitelist (Contoh pembeli Lynk.id untuk testing)
   const DEFAULT_WHITELIST = [
@@ -748,11 +784,13 @@
   function getCurrentStudent() {
     try {
       const session = localStorage.getItem(KEY_SESSION);
-      if (!session) return null;
-      return JSON.parse(session);
-    } catch(e) {
-      return null;
-    }
+      if (session) return JSON.parse(session);
+    } catch(e) {}
+    try {
+      const fallback = sessionStorage.getItem(KEY_SESSION_FALLBACK);
+      if (fallback) return JSON.parse(fallback);
+    } catch(e) {}
+    return null;
   }
 
   function loginStudent(email, name = '') {
@@ -785,9 +823,9 @@
       loggedInAt: new Date().toISOString()
     };
 
-    try {
-      localStorage.setItem(KEY_SESSION, JSON.stringify(studentSession));
-    } catch(e){}
+    const serializedSession = JSON.stringify(studentSession);
+    safeSetLocalStorage(KEY_SESSION, serializedSession, true);
+    try { sessionStorage.setItem(KEY_SESSION_FALLBACK, serializedSession); } catch(e){}
 
     return { success: true, student: studentSession, hasSetUsername: hasSetUsername };
   }
@@ -836,26 +874,29 @@
         hasSetUsername: true,
         loggedInAt: currentSession ? currentSession.loggedInAt : new Date().toISOString()
       };
-      try {
-        localStorage.setItem(KEY_SESSION, JSON.stringify(currentSession));
-      } catch(e){}
+      const serialized = JSON.stringify(currentSession);
+      safeSetLocalStorage(KEY_SESSION, serialized, true);
+      try { sessionStorage.setItem(KEY_SESSION_FALLBACK, serialized); } catch(e){}
     }
 
-    // 3. Sinkronkan ke Supabase jika terhubung (Background sync)
+    // 3. Sinkronkan ke Supabase jika terhubung
     const cfg = getSupabaseConfig();
     if (cfg && cfg.url && cfg.anonKey) {
       try {
         const cleanUrl = cleanSupabaseUrl(cfg.url);
-        fetch(`${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=minimal'
-          },
-          body: JSON.stringify({ username: cleanUsername })
-        }).catch(() => {});
+        await Promise.race([
+          fetch(`${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}`, {
+            method: 'PATCH',
+            headers: {
+              'apikey': cfg.anonKey,
+              'Authorization': `Bearer ${cfg.anonKey}`,
+              'Content-Type': 'application/json',
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({ username: cleanUsername })
+          }).catch(() => {}),
+          new Promise(r => setTimeout(r, 1500))
+        ]);
       } catch(e){}
     }
 
@@ -863,7 +904,8 @@
   }
 
   async function logoutStudent() {
-    const deviceToken = localStorage.getItem(KEY_DEVICE_TOKEN);
+    let deviceToken = '';
+    try { deviceToken = localStorage.getItem(KEY_DEVICE_TOKEN) || ''; } catch(e){}
     if (deviceToken) {
       const cfg = getSupabaseConfig();
       if (cfg && cfg.url && cfg.anonKey) {
@@ -878,10 +920,13 @@
           });
         } catch(e) {}
       }
-      localStorage.removeItem(KEY_DEVICE_TOKEN);
+      try { localStorage.removeItem(KEY_DEVICE_TOKEN); } catch(e){}
     }
     try {
       localStorage.removeItem(KEY_SESSION);
+    } catch(e){}
+    try {
+      sessionStorage.removeItem(KEY_SESSION_FALLBACK);
     } catch(e){}
     return true;
   }
@@ -1054,6 +1099,9 @@
       return loginResult;
     }
 
+    // Bersihkan device token lama agar tidak bentrok dengan sesi baru
+    try { localStorage.removeItem(KEY_DEVICE_TOKEN); } catch(e){}
+
     // 4. Pengelolaan Trusted Device (Maksimal 2 Perangkat & 60 Hari)
     let deviceNotice = '';
     if (trustDevice && cfg.url && cfg.anonKey) {
@@ -1094,7 +1142,7 @@
         }
 
         // Simpan perangkat baru ke Supabase
-        await fetch(`${cleanUrl}/rest/v1/trusted_devices`, {
+        const postResp = await fetch(`${cleanUrl}/rest/v1/trusted_devices`, {
           method: 'POST',
           headers: {
             'apikey': cfg.anonKey,
@@ -1111,8 +1159,10 @@
           })
         });
 
-        // Simpan token perangkat ke localStorage browser ini
-        localStorage.setItem(KEY_DEVICE_TOKEN, deviceToken);
+        // Hanya simpan token perangkat lokal jika server benar-benar menerima POST-nya
+        if (postResp && postResp.ok) {
+          safeSetLocalStorage(KEY_DEVICE_TOKEN, deviceToken, true);
+        }
       } catch(e) {
         console.warn('Gagal menyimpan trusted device:', e);
       }
@@ -2178,24 +2228,24 @@
     let infoChanged = false;
 
     if (row.key === 'courses' && Array.isArray(row.value) && row.value.length > 0) {
-      localStorage.setItem(KEY_COURSES, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_COURSES, JSON.stringify(row.value), false);
       coursesChanged = true;
     } else if (row.key === 'info_settings' && row.value && typeof row.value === 'object') {
-      localStorage.setItem(KEY_INFO, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_INFO, JSON.stringify(row.value), false);
       infoChanged = true;
     } else if (row.key === 'prompts' && Array.isArray(row.value)) {
-      localStorage.setItem(KEY_PROMPTS, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_PROMPTS, JSON.stringify(row.value), false);
       infoChanged = true;
     } else if (row.key === 'prompt_categories' && Array.isArray(row.value)) {
-      localStorage.setItem(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_PROMPT_CATEGORIES, JSON.stringify(row.value), false);
       infoChanged = true;
     } else if (row.key === 'hall_of_fame' && Array.isArray(row.value)) {
-      localStorage.setItem(KEY_HALL_OF_FAME, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_HALL_OF_FAME, JSON.stringify(row.value), false);
       infoChanged = true;
     } else if (row.key === 'activation_code_config' && row.value && typeof row.value === 'object') {
-      localStorage.setItem(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value));
+      safeSetLocalStorage(KEY_ACTIVATION_CONFIG, JSON.stringify(row.value), false);
     } else if (row.key.startsWith('builder_card_') && row.value) {
-      localStorage.setItem('asdos_' + row.key, JSON.stringify(row.value));
+      safeSetLocalStorage('asdos_' + row.key, JSON.stringify(row.value), false);
     }
 
     return { coursesChanged, infoChanged };

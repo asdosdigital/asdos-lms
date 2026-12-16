@@ -307,7 +307,7 @@
     var overall = overallOverride || (window.getOverallLmsProgress ? window.getOverallLmsProgress() : { completedDays: 0, percent: 0 });
     var levelInfo = levelOverride || (window.LMS_DB && window.LMS_DB.getStudentLevel ? window.LMS_DB.getStudentLevel(overall.completedDays || 0) : { levelNumber: 1 });
 
-    var displayName = student ? (student.username || student.name || 'Peserta Asdos') : 'Mode Pratinjau (Tamu)';
+    var displayName = String(student ? (student.username || student.name || 'Peserta Asdos') : 'Mode Pratinjau (Tamu)');
     var initial = student ? (displayName.trim().charAt(0).toUpperCase() || 'A') : 'P';
     var subText = student
       ? ('Level ' + (levelInfo ? levelInfo.levelNumber : 1) + ' &bull; ' + (overall ? overall.percent : 0) + '% Tuntas')

@@ -2441,9 +2441,9 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261215-prog1"></script>
-<script src="lms-core.js?v=20261215-gp1"></script>
-<script src="lms-nav.js?v=20261215-gp1"></script>
+<script src="lms-db.js?v=20261217-saf1"></script>
+<script src="lms-core.js?v=20261217-saf1"></script>
+<script src="lms-nav.js?v=20261217-saf1"></script>
 <script>
 // ==========================================================================
 // STATE HALAMAN BELAJAR
@@ -2958,8 +2958,8 @@ function renderDashboard() {
 
   const continueTarget = getSmartContinueTarget(categories, overall);
   const badgeSrc = levelInfo.badgeSvg || ('assets/badges/level-' + levelInfo.levelNumber + '.svg');
-  const displayStudentName = student.username || student.name;
-  const avatarInitial = (displayStudentName || 'A').trim().charAt(0).toUpperCase() || 'A';
+  const displayStudentName = String(student.username || student.name || 'Peserta');
+  const avatarInitial = (displayStudentName.trim().charAt(0).toUpperCase()) || 'A';
 
   userNav.innerHTML = `
     <a href="asdos-ai.html" class="btn-top-ai" title="Tanya Asdos AI kapan saja">
@@ -3179,11 +3179,15 @@ function getCombinedDashboardProgress(categories, overall7Day) {
 function isModuleCardCompleted(cardId) {
   if (!cardId) return false;
   const prog = parseModuleProgress(cardId);
-  return (prog && prog.completed === true)
-    || localStorage.getItem('asdos_module_completed_' + cardId) === 'true'
-    || (cardId === 'card-flow-generate' && localStorage.getItem('asdos_module_flow_completed') === '1')
-    || (cardId === 'card-affiliate-ugc' && localStorage.getItem('asdos_module_affiliate_completed') === '1')
-    || localStorage.getItem('asdos_video_' + cardId + '_watched') === '1';
+  try {
+    return (prog && prog.completed === true)
+      || localStorage.getItem('asdos_module_completed_' + cardId) === 'true'
+      || (cardId === 'card-flow-generate' && localStorage.getItem('asdos_module_flow_completed') === '1')
+      || (cardId === 'card-affiliate-ugc' && localStorage.getItem('asdos_module_affiliate_completed') === '1')
+      || localStorage.getItem('asdos_video_' + cardId + '_watched') === '1';
+  } catch(e) {
+    return Boolean(prog && prog.completed === true);
+  }
 }
 
 function buildModuleContinueTarget(card, prog) {
@@ -4022,7 +4026,7 @@ function copyPromptText(elementId) {
 }
 
 function escapeHtml(str) {
-  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 // ==========================================================================
@@ -5025,6 +5029,25 @@ function getCachedModulesVersionStamp() {
   return '';
 }
 
+function resetDashboardNonSessionCaches() {
+  try {
+    const removeKeys = [
+      'asdos_lms_courses_v3',
+      'asdos_lms_prompts_v1',
+      'asdos_lms_hall_of_fame_v1',
+      'asdos_lms_local_reviews_v1',
+      'asdos_learn_collapsed_cats_v1',
+      'asdos_lms_last_activity_v1'
+    ];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('asdos_builder_card_')) removeKeys.push(k);
+    }
+    removeKeys.forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+  } catch(e){}
+  window.location.reload();
+}
+
 // Fast-path: jika user sudah login di localStorage, render Ruang Belajar & dock 0ms tanpa loading screen
 const initialCachedStudent = (window.LMS_DB && window.LMS_DB.getCurrentStudent) ? window.LMS_DB.getCurrentStudent() : null;
 const hasInstantCachedSession = Boolean(initialCachedStudent && initialCachedStudent.email && initialCachedStudent.hasSetUsername);
@@ -5139,7 +5162,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       console.error('[dashboard] Render error:', renderErr);
       const mainEl = document.getElementById('dashboardMainArea');
       if (mainEl) {
-        mainEl.innerHTML = '<div class="auth-box-wrap"><h2>Gagal Memuat Halaman</h2><p>Terjadi kendala saat menyiapkan ruang belajar. Silakan muat ulang halaman.</p><button type="button" class="btn-auth-submit" onclick="window.location.reload()">Muat Ulang Halaman</button></div>';
+        const errMsg = escapeHtml((renderErr && renderErr.message) ? renderErr.message : 'Kesalahan tidak diketahui');
+        mainEl.innerHTML = '<div class="auth-box-wrap"><h2>Gagal Memuat Halaman</h2><p>Terjadi kendala saat menyiapkan ruang belajar di browser ini. Silakan muat ulang atau bersihkan cache modul.</p><div style="font-size:11.5px;color:#8A2A12;background:#FFF0EC;border-radius:10px;padding:8px 10px;margin:0 0 14px;word-break:break-word">Detail: ' + errMsg + '</div><div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn-auth-submit" onclick="window.location.reload()">Muat Ulang Halaman</button><button type="button" class="btn-guest-login" style="width:100%;min-height:44px" onclick="resetDashboardNonSessionCaches()">Bersihkan Cache &amp; Muat Ulang</button></div></div>';
       }
     }
   }

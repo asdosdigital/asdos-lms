@@ -906,9 +906,9 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261215-prog1"></script>
-<script src="lms-core.js?v=20261215-gp1"></script>
-<script src="lms-nav.js?v=20261215-gp1"></script>
+<script src="lms-db.js?v=20261217-saf1"></script>
+<script src="lms-core.js?v=20261217-saf1"></script>
+<script src="lms-nav.js?v=20261217-saf1"></script>
 <script>
 (function () {
   'use strict';
@@ -947,12 +947,14 @@
     var u = String((item && (item.canonicalUrl || item.originalUrl || item.tiktokUrl)) || '').toLowerCase();
     if (u.indexOf('youtube.com') !== -1 || u.indexOf('youtu.be') !== -1) return 'youtube';
     if (u.indexOf('instagram.com') !== -1 || u.indexOf('instagr.am') !== -1) return 'instagram';
+    if (u.indexOf('facebook.com') !== -1 || u.indexOf('fb.watch') !== -1 || u.indexOf('fb.com') !== -1) return 'facebook';
     return 'tiktok';
   }
 
   function getPlatformLabel(platform) {
     if (platform === 'youtube') return 'YouTube';
     if (platform === 'instagram') return 'Instagram';
+    if (platform === 'facebook') return 'Facebook';
     return 'TikTok';
   }
 
@@ -964,13 +966,20 @@
     var p = getKaryaPlatform(item);
     if (p === 'youtube') return 'https://www.youtube.com/watch?v=' + encodeURIComponent(item.videoId || '');
     if (p === 'instagram') return 'https://www.instagram.com/reel/' + encodeURIComponent(item.videoId || '') + '/';
+    if (p === 'facebook') return 'https://www.facebook.com/watch/?v=' + encodeURIComponent(item.videoId || '');
     return 'https://www.tiktok.com/video/' + encodeURIComponent(item.videoId || '');
   }
 
-  function buildVideoEmbedSrc(platform, videoId, muted) {
+  function buildVideoEmbedSrc(platform, videoId, openUrl, muted) {
     if (platform === 'youtube') {
       var ytId = String(videoId || '').replace(/[^a-zA-Z0-9_-]/g, '');
       return ytId ? ('https://www.youtube.com/embed/' + ytId + '?autoplay=1&rel=0' + (muted ? '&mute=1' : '')) : '';
+    }
+    if (platform === 'facebook') {
+      var fbUrl = String(openUrl || '').trim();
+      return fbUrl
+        ? ('https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(fbUrl) + '&show_text=false&autoplay=1' + (muted ? '&mute=1' : ''))
+        : '';
     }
     if (platform === 'instagram') {
       return '';
@@ -994,9 +1003,10 @@
       var slot = slides[i].querySelector('.karya-fyp-iframe-slot');
       var vid = slides[i].getAttribute('data-fyp-vid');
       var platform = slides[i].getAttribute('data-fyp-platform') || 'tiktok';
+      var openUrl = slides[i].getAttribute('data-fyp-url') || '';
       if (!slot || !vid) continue;
       if (i === clamped) {
-        var embedSrc = buildVideoEmbedSrc(platform, vid, true);
+        var embedSrc = buildVideoEmbedSrc(platform, vid, openUrl, true);
         if (embedSrc && !slot.querySelector('iframe')) {
           var iframe = document.createElement('iframe');
           iframe.src = embedSrc;
@@ -1196,7 +1206,7 @@
               '</div>' +
             '</div>';
 
-        return '<article class="karya-fyp-slide" data-fyp-idx="' + idx + '" data-fyp-platform="' + escapeHtml(platform) + '" data-fyp-vid="' + escapeHtml(rawVid) + '" data-fyp-title="' + safeTitle + '">' +
+        return '<article class="karya-fyp-slide" data-fyp-idx="' + idx + '" data-fyp-platform="' + escapeHtml(platform) + '" data-fyp-vid="' + escapeHtml(rawVid) + '" data-fyp-url="' + safeUrl + '" data-fyp-title="' + safeTitle + '">' +
           '<div class="karya-fyp-video-area">' +
             posterHtml +
             '<div class="karya-fyp-top-pills">' +
@@ -1299,7 +1309,7 @@
     var wrapEl = document.getElementById('tiktokPlayerFrameWrap');
     if (!modal || !wrapEl) return;
 
-    var embedSrc = buildVideoEmbedSrc(platform, item.videoId, false);
+    var embedSrc = buildVideoEmbedSrc(platform, item.videoId, openUrl, false);
     if (!embedSrc) return;
 
     if (titleEl) titleEl.textContent = item.title || 'Karya Member';
