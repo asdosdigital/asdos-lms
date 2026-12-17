@@ -2608,7 +2608,11 @@
   function saveStudentProgress(email, cardId, state) {
     if (!cardId || !state || typeof state !== 'object') return false;
     const prev = getStudentProgress(email, cardId);
-    const wasCompleted = (prev && prev.completed) || localStorage.getItem('asdos_module_completed_' + cardId) === 'true';
+    let wasLocalCompleted = false;
+    try {
+      wasLocalCompleted = localStorage.getItem('asdos_module_completed_' + cardId) === 'true';
+    } catch(e) {}
+    const wasCompleted = (prev && prev.completed) || wasLocalCompleted;
     const nextState = {
       cardIndex: Number.isFinite(state.cardIndex) ? state.cardIndex : 0,
       totalCards: Number.isFinite(state.totalCards) ? state.totalCards : 1,
@@ -2898,18 +2902,20 @@
       const actCfg = getActivationConfig();
       await saveGlobalSettingToSupabase('activation_code_config', actCfg);
 
-      if (typeof localStorage !== 'undefined') {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && k.startsWith('asdos_builder_card_')) {
-            const subKey = k.replace('asdos_', '');
-            try {
-              const val = JSON.parse(localStorage.getItem(k));
-              await saveGlobalSettingToSupabase(subKey, val);
-            } catch(e){}
+      try {
+        if (typeof localStorage !== 'undefined') {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('asdos_builder_card_')) {
+              const subKey = k.replace('asdos_', '');
+              try {
+                const val = JSON.parse(localStorage.getItem(k));
+                await saveGlobalSettingToSupabase(subKey, val);
+              } catch(e){}
+            }
           }
         }
-      }
+      } catch(e){}
 
       return { success: true, message: 'Seluruh kurikulum, tools, link, dan modul berhasil diunggah ke Supabase Cloud!' };
     } catch(e) {
@@ -3570,6 +3576,10 @@
   }
 
   function exportAllData() {
+    let unified = {};
+    try {
+      unified = JSON.parse(localStorage.getItem('asdos_lms_unified_state_v1') || '{}');
+    } catch(e) {}
     return JSON.stringify({
       version: '2.0',
       exportedAt: new Date().toISOString(),
@@ -3578,7 +3588,7 @@
       info: getInfoSettings(),
       prompts: getPrompts(),
       promptCategories: getPromptCategories(),
-      unifiedState: JSON.parse(localStorage.getItem('asdos_lms_unified_state_v1') || '{}')
+      unifiedState: unified
     }, null, 2);
   }
 

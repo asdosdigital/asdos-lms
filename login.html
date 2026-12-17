@@ -453,8 +453,8 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-security.js?v=20261217-sec1"></script>
-<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-security.js?v=20261217-sec2"></script>
+<script src="lms-db.js?v=20261217-sec2"></script>
 <script>
 (function () {
   'use strict';
@@ -858,6 +858,9 @@
 
   document.addEventListener('DOMContentLoaded', async function () {
     renderAuthView();
+    if (window.ASDOS_SEC && typeof window.ASDOS_SEC.showStorageBlockedBannerIfNeeded === 'function') {
+      window.ASDOS_SEC.showStorageBlockedBannerIfNeeded(document.getElementById('loginContainer'));
+    }
     try {
       if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession) {
         await Promise.race([

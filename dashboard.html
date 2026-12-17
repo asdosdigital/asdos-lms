@@ -2441,8 +2441,8 @@
   </div>
 </div>
 
-<script src="lms-security.js?v=20261217-sec1"></script>
-<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-security.js?v=20261217-sec2"></script>
+<script src="lms-db.js?v=20261217-sec2"></script>
 <script src="lms-core.js?v=20261217-sec1"></script>
 <script src="lms-nav.js?v=20261217-sec1"></script>
 <script>
@@ -3311,8 +3311,13 @@ function getCardStatus(card, overall) {
     return { status: 'progress', label: 'Sedang Belajar', cssClass: 'status-progress' };
   }
 
-  const legacyInProgress = (card.id === 'card-flow-generate' && localStorage.getItem('asdos_flow_active_step'))
-    || (card.id === 'card-affiliate-ugc' && localStorage.getItem('asdos_affiliate_current_card'));
+  let legacyInProgress = false;
+  try {
+    legacyInProgress = Boolean(
+      (card.id === 'card-flow-generate' && localStorage.getItem('asdos_flow_active_step'))
+      || (card.id === 'card-affiliate-ugc' && localStorage.getItem('asdos_affiliate_current_card'))
+    );
+  } catch (e) {}
   if (legacyInProgress) {
     return { status: 'progress', label: 'Sedang Belajar', cssClass: 'status-progress' };
   }
@@ -3945,8 +3950,11 @@ function updateVideoModalBtnState(cardId) {
   btn.style.display = 'inline-block';
   if (notice) notice.style.display = 'block';
 
-  const isComplete = localStorage.getItem('asdos_video_' + cardId + '_watched') === '1'
-    || localStorage.getItem('asdos_module_completed_' + cardId) === 'true';
+  let isComplete = false;
+  try {
+    isComplete = localStorage.getItem('asdos_video_' + cardId + '_watched') === '1'
+      || localStorage.getItem('asdos_module_completed_' + cardId) === 'true';
+  } catch (e) {}
 
   if (isComplete) {
     if (notice) notice.innerHTML = '<span style="color:var(--go);font-weight:750">Status: Selesai</span>';
@@ -3965,16 +3973,23 @@ function updateVideoModalBtnState(cardId) {
 
 function toggleCurrentVideoComplete() {
   if (!currentPlayingVideoCardId) return;
-  const isComplete = localStorage.getItem('asdos_video_' + currentPlayingVideoCardId + '_watched') === '1'
-    || localStorage.getItem('asdos_module_completed_' + currentPlayingVideoCardId) === 'true';
+  let isComplete = false;
+  try {
+    isComplete = localStorage.getItem('asdos_video_' + currentPlayingVideoCardId + '_watched') === '1'
+      || localStorage.getItem('asdos_module_completed_' + currentPlayingVideoCardId) === 'true';
+  } catch (e) {}
 
   if (isComplete) {
-    localStorage.removeItem('asdos_video_' + currentPlayingVideoCardId + '_watched');
-    localStorage.removeItem('asdos_module_completed_' + currentPlayingVideoCardId);
+    try {
+      localStorage.removeItem('asdos_video_' + currentPlayingVideoCardId + '_watched');
+      localStorage.removeItem('asdos_module_completed_' + currentPlayingVideoCardId);
+    } catch (e) {}
     window.showToast('Status materi diubah menjadi Belum Selesai.');
   } else {
-    localStorage.setItem('asdos_video_' + currentPlayingVideoCardId + '_watched', '1');
-    localStorage.setItem('asdos_module_completed_' + currentPlayingVideoCardId, 'true');
+    try {
+      localStorage.setItem('asdos_video_' + currentPlayingVideoCardId + '_watched', '1');
+      localStorage.setItem('asdos_module_completed_' + currentPlayingVideoCardId, 'true');
+    } catch (e) {}
     playSuccessTone();
     window.showToast('Hebat! Modul ini telah ditandai Selesai.');
   }
@@ -5174,6 +5189,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (kickedToastMsg) {
     window.showToast(kickedToastMsg);
+  }
+  if (window.ASDOS_SEC && typeof window.ASDOS_SEC.showStorageBlockedBannerIfNeeded === 'function') {
+    window.ASDOS_SEC.showStorageBlockedBannerIfNeeded(document.getElementById('dashboardMainArea'));
   }
 });
 </script>

@@ -212,11 +212,116 @@
     return trimmed;
   }
 
+  function isStorageAvailable() {
+    try {
+      var ls = global && global.localStorage;
+      if (!ls) return false;
+      var k = '__asdos_storage_probe__';
+      ls.setItem(k, '1');
+      ls.removeItem(k);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeStorageGet(key, fallback) {
+    try {
+      var val = global.localStorage.getItem(key);
+      return val === null ? (fallback !== undefined ? fallback : null) : val;
+    } catch (_) {
+      return fallback !== undefined ? fallback : null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      global.localStorage.setItem(key, val);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      global.localStorage.removeItem(key);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function showStorageBlockedBannerIfNeeded(targetEl) {
+    if (isStorageAvailable()) return false;
+    if (typeof document === 'undefined') return true;
+    if (document.getElementById('asdosStorageBlockedBanner')) return true;
+
+    var banner = document.createElement('div');
+    banner.id = 'asdosStorageBlockedBanner';
+    banner.setAttribute('role', 'alert');
+    banner.style.cssText =
+      'max-width:560px;margin:12px auto 16px;padding:16px 18px;border-radius:16px;' +
+      'background:#FFF8E7;border:1.5px solid #E5B95C;color:#4A3510;' +
+      'font:13.5px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;' +
+      'box-shadow:0 6px 18px rgba(80,55,20,0.08);text-align:left;';
+
+    var title = document.createElement('div');
+    title.style.cssText = 'font-weight:850;font-size:14.5px;color:#7A4B00;margin-bottom:6px';
+    title.textContent = 'Browser Ini Memblokir Penyimpanan Login (Cookie / Storage)';
+
+    var desc = document.createElement('div');
+    desc.style.cssText = 'margin-bottom:12px;color:#5A4319';
+    desc.innerHTML =
+      'Agar bisa login &amp; menyimpan progres belajar, <strong>buka link kelas ini langsung di aplikasi Google Chrome atau Safari</strong> ' +
+      '(jangan dari browser di dalam TikTok / Instagram / WhatsApp, dan matikan pengaturan <em>Blokir semua cookie</em>).';
+
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.style.cssText =
+      'background:#1F6B7A;color:#fff;border:0;border-radius:10px;padding:9px 14px;' +
+      'font-size:13px;font-weight:800;cursor:pointer;font-family:inherit';
+    copyBtn.textContent = 'Salin Link Kelas untuk Buka di Chrome/Safari';
+    copyBtn.addEventListener('click', function () {
+      var curUrl = (typeof location !== 'undefined' && location.href) ? location.href : 'https://akademianimasi.my.id/login.html';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(curUrl).then(function () {
+          copyBtn.textContent = 'Link Tersalin! Tempel di Chrome / Safari';
+          copyBtn.style.background = '#2E7D4F';
+        }).catch(function () {
+          window.prompt('Salin link ini lalu buka di Chrome / Safari:', curUrl);
+        });
+      } else {
+        window.prompt('Salin link ini lalu buka di Chrome / Safari:', curUrl);
+      }
+    });
+
+    actions.appendChild(copyBtn);
+    banner.appendChild(title);
+    banner.appendChild(desc);
+    banner.appendChild(actions);
+
+    if (targetEl && targetEl.parentNode) {
+      targetEl.parentNode.insertBefore(banner, targetEl);
+    } else if (document.body) {
+      document.body.insertBefore(banner, document.body.firstChild);
+    }
+    return true;
+  }
+
   global.ASDOS_SEC = {
     escapeHtml: escapeHtml,
     safeHttpUrl: safeHttpUrl,
     sanitizeRichHtml: sanitizeRichHtml,
     safeCssBackground: safeCssBackground,
-    sanitizeNextUrl: sanitizeNextUrl
+    sanitizeNextUrl: sanitizeNextUrl,
+    isStorageAvailable: isStorageAvailable,
+    safeStorageGet: safeStorageGet,
+    safeStorageSet: safeStorageSet,
+    safeStorageRemove: safeStorageRemove,
+    showStorageBlockedBannerIfNeeded: showStorageBlockedBannerIfNeeded
   };
 })(typeof window !== 'undefined' ? window : globalThis);
