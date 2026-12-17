@@ -102,6 +102,61 @@ window.saveLmsDayProgress = function(dayNumber, stepsArray) {
   }
 };
 
+window.getSavedDeckCardIndex = function(dayNumber, totalCards) {
+  const num = Number(dayNumber);
+  const total = Number(totalCards) || 1;
+  if (!num || total <= 1) return 0;
+  try {
+    const raw = localStorage.getItem('asdos_day' + num + '_card_idx');
+    if (raw !== null && raw !== '') {
+      const idx = parseInt(raw, 10);
+      if (Number.isFinite(idx) && idx >= 0 && idx < total) {
+        return idx;
+      }
+    }
+  } catch (e) {}
+  return 0;
+};
+
+window.syncDeckCardProgress = function(dayNumber, currentCardIndex, totalCards) {
+  const num = Number(dayNumber);
+  const total = Math.max(1, Number(totalCards) || 1);
+  const idx = Math.max(0, Math.min(total - 1, Number(currentCardIndex) || 0));
+  const item = window.ASDOS_CURRICULUM.find(c => c.day === num);
+  if (!item) return;
+
+  try {
+    localStorage.setItem('asdos_day' + num + '_card_idx', String(idx));
+  } catch (e) {}
+
+  const isFinalCard = idx >= total - 1;
+  if (item.posKey) {
+    try {
+      const prevPos = parseInt(localStorage.getItem(item.posKey) || '0', 10) || 0;
+      const nextPos = isFinalCard ? (item.steps + 1) : Math.max(prevPos, idx + 1);
+      localStorage.setItem(item.posKey, String(nextPos));
+    } catch (e) {}
+  }
+
+  const prevProgress = window.getLmsProgress ? window.getLmsProgress() : {};
+  const prevArr = Array.isArray(prevProgress['day' + num]) ? prevProgress['day' + num] : [];
+  const mergedSteps = Array.from({ length: item.steps }, (_, stepIdx) => {
+    if (isFinalCard) return true;
+    if (prevArr[stepIdx]) return true;
+    return stepIdx < idx;
+  });
+
+  if (idx > 0 || isFinalCard || prevArr.some(Boolean)) {
+    window.saveLmsDayProgress(num, mergedSteps);
+  } else {
+    recordLastDayActivity(num);
+  }
+
+  if (typeof window.renderDrawerItems === 'function') {
+    window.renderDrawerItems(num);
+  }
+};
+
 window.isDayCompleted = function(dayNumber) {
   const item = window.ASDOS_CURRICULUM.find(c => c.day === dayNumber);
   if (!item) return false;
@@ -255,14 +310,14 @@ window.initCurriculumDrawer = function(currentDayNumber) {
     recordLastDayActivity(currentDayNumber);
   }
   // 1. Sisipkan tombol trigger ke Header jika belum ada
-  const topin = document.querySelector('.topin');
+  const topin = document.querySelector('.topin, .deck-topbar-inner, .topbar-inner');
   if (topin && !document.getElementById('btnOpenDrawer')) {
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.id = 'btnOpenDrawer';
-    trigger.className = 'btn-drawer-trigger';
+    trigger.className = topin.classList.contains('deck-topbar-inner') ? 'btn-top btn-drawer-trigger' : 'btn-drawer-trigger';
     trigger.setAttribute('aria-label', 'Buka Peta Materi 7 Hari');
-    trigger.innerHTML = '<span>Peta Materi</span>';
+    trigger.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.2" fill="none" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Peta</span>';
     trigger.onclick = () => window.toggleDrawer(true);
 
     const backLink = topin.querySelector('.back');
@@ -272,6 +327,8 @@ window.initCurriculumDrawer = function(currentDayNumber) {
         backLink.textContent = '← Ruang Belajar';
       }
       topin.insertBefore(trigger, backLink);
+    } else if (topin.classList.contains('deck-topbar-inner') && topin.children.length >= 2) {
+      topin.insertBefore(trigger, topin.lastElementChild);
     } else {
       topin.appendChild(trigger);
     }
@@ -319,12 +376,14 @@ window.renderDrawerItems = function(currentDayNumber) {
   const currentStudent = window.LMS_DB ? window.LMS_DB.getCurrentStudent() : null;
   const isWhitelisted = currentStudent && window.LMS_DB ? window.LMS_DB.isEmailWhitelisted(currentStudent.email) : false;
 
+  const inV32 = location.pathname.toLowerCase().includes('/v3.2/');
   list.innerHTML = window.ASDOS_CURRICULUM.map(item => {
     const arr = progress['day' + item.day] || [];
     const count = Array.isArray(arr) ? arr.filter(Boolean).length : 0;
     const isDone = window.isDayCompleted ? window.isDayCompleted(item.day) : (count >= item.steps);
     const isActive = item.day === currentDayNumber;
     const isLockedByPaywall = item.day > 1 && !isWhitelisted;
+    const targetHref = inV32 ? item.url.replace(/^v3\.2\//i, '') : item.url;
 
     let statusLabel = isDone ? 'Selesai' : `${count}/${item.steps}`;
     if (isActive && !isDone) statusLabel = 'Sedang dibuka';
@@ -334,7 +393,7 @@ window.renderDrawerItems = function(currentDayNumber) {
     const lockSvg = `<svg class="ico-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
     return `
-      <a href="${item.url}" class="drawer-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}">
+      <a href="${targetHref}" class="drawer-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}">
         <span class="d-num">${isDone ? checkSvg : isLockedByPaywall ? lockSvg : 'D' + item.day}</span>
         <div class="d-info">
           <strong>Day ${item.day} · ${item.title}</strong>
@@ -354,7 +413,10 @@ window.ensureVideoApiEnabled = function(container = document) {
     const root = container || document;
     const iframes = root.querySelectorAll('iframe');
     iframes.forEach(iframe => {
-      let src = iframe.src || '';
+      if (iframe.dataset && iframe.dataset.lazySrc && !iframe.getAttribute('src')) {
+        return;
+      }
+      let src = iframe.getAttribute('src') || '';
       if (src && (src.includes('youtube') || src.includes('youtu.be'))) {
         if (!src.includes('enablejsapi=1')) {
           src += (src.includes('?') ? '&' : '?') + 'enablejsapi=1';
@@ -368,19 +430,18 @@ window.ensureVideoApiEnabled = function(container = document) {
 window.stopAllDeckVideos = function(container = document) {
   try {
     const root = container || document;
-    // 1. YouTube & iframe embeds
+    // 1. YouTube & iframe embeds (hanya hentikan yang sedang aktif dimuat)
     const iframes = root.querySelectorAll('iframe');
     iframes.forEach(iframe => {
       try {
-        const src = iframe.getAttribute('src') || iframe.src || '';
-        if (src && (src.includes('youtube') || src.includes('youtu.be') || src.includes('vimeo'))) {
-          // A. Kirim perintah pause dan stop via postMessage
+        const src = iframe.getAttribute('src') || '';
+        if (!src) return;
+        if (src.includes('youtube') || src.includes('youtu.be') || src.includes('vimeo')) {
           try {
             iframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
             iframe.contentWindow.postMessage('{"event":"command","func":"stopVideo","args":""}', '*');
           } catch(e) {}
 
-          // B. Ganti node iframe di DOM agar browser seketika mematikan audio track & proses rendering video
           const parent = iframe.parentNode;
           if (parent) {
             const clone = iframe.cloneNode(true);
@@ -416,40 +477,50 @@ window.stopAllDeckVideos = function(container = document) {
 };
 
 window.initLiteYouTubePlayers = function() {
-  const iframes = document.querySelectorAll('.video-step iframe[src*="youtube"]');
+  const iframes = document.querySelectorAll('.video-step iframe[src*="youtube"], .step-video-frame iframe[src*="youtube"]');
   iframes.forEach(iframe => {
-    const parent = iframe.closest('.video-step');
+    const parent = iframe.closest('.video-step, .step-video-frame');
     if (!parent || parent.dataset.liteInit) return;
     parent.dataset.liteInit = 'true';
 
-    const src = iframe.src;
-    const match = src.match(/\/embed\/([a-zA-Z0-9_-]+)/);
+    const origSrc = iframe.getAttribute('src') || iframe.src || '';
+    const match = origSrc.match(/\/embed\/([a-zA-Z0-9_-]+)/);
     if (!match || !match[1]) return;
     const ytId = match[1];
+    const safeId = (window.ASDOS_SEC && window.ASDOS_SEC.escapeHtml) ? window.ASDOS_SEC.escapeHtml(ytId) : ytId;
+    const is169 = parent.classList.contains('aspect-16-9');
 
-    // Sembunyikan iframe asli terlebih dahulu
+    // Tunda muat iframe YouTube sepenuhnya sampai pengguna menekan Play (hemat RAM & kuota HP)
+    iframe.dataset.lazySrc = origSrc;
+    iframe.removeAttribute('src');
     iframe.style.display = 'none';
 
-    // Buat Lite Façade
+    if (getComputedStyle(parent).position === 'static') {
+      parent.style.position = 'relative';
+    }
+
     const facade = document.createElement('div');
-    facade.className = 'lite-yt-facade';
+    facade.className = 'lite-yt-facade' + (is169 ? ' is-16-9' : '');
     facade.setAttribute('role', 'button');
     facade.setAttribute('tabindex', '0');
     facade.setAttribute('aria-label', 'Putar Video Tutorial');
     facade.innerHTML = `
-      <img class="lite-yt-thumb" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="Thumbnail Tutorial" loading="lazy">
-      <div class="lite-yt-play">▶</div>
-      <div class="lite-yt-badge">▶ Putar Tutorial (9:16)</div>
+      <img class="lite-yt-thumb" src="https://img.youtube.com/vi/${safeId}/hqdefault.jpg" alt="Thumbnail Tutorial" loading="lazy">
+      <div class="lite-yt-play" aria-hidden="true">&#9654;</div>
+      <div class="lite-yt-badge">&#9654; Ketuk untuk Putar Tutorial</div>
     `;
 
     const startPlay = () => {
       facade.remove();
       iframe.style.display = 'block';
-      let autoSrc = src;
+      let autoSrc = iframe.dataset.lazySrc || origSrc;
+      if (!autoSrc.includes('enablejsapi=1')) {
+        autoSrc += (autoSrc.includes('?') ? '&' : '?') + 'enablejsapi=1';
+      }
       if (!autoSrc.includes('autoplay=1')) {
         autoSrc += (autoSrc.includes('?') ? '&' : '?') + 'autoplay=1';
       }
-      iframe.src = autoSrc;
+      iframe.setAttribute('src', autoSrc);
     };
 
     facade.addEventListener('click', startPlay);
@@ -563,6 +634,14 @@ window.checkDayAccess = function(currentDayNumber) {
 
 // Auto-run pada halaman materi
 document.addEventListener('DOMContentLoaded', async () => {
+  if (window.ASDOS_SEC) {
+    if (typeof window.ASDOS_SEC.initAccessibilityMode === 'function') {
+      window.ASDOS_SEC.initAccessibilityMode();
+    }
+    if (typeof window.ASDOS_SEC.initInAppBrowserBanner === 'function') {
+      window.ASDOS_SEC.initInAppBrowserBanner();
+    }
+  }
   // 0. Cek silent restore trusted device session
   if (window.LMS_DB && window.LMS_DB.checkTrustedDeviceSession && !window.LMS_DB.getCurrentStudent()) {
     await window.LMS_DB.checkTrustedDeviceSession();

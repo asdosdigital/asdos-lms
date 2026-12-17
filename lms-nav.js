@@ -368,7 +368,11 @@
           ? '<button type="button" class="sb-nav-item" id="btnSidebarTourReplay" data-sb-action="tour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg><span>Panduan Fitur Kelas</span></button>'
           : ''
         ) +
-        '<div class="sb-group-label" style="margin-top:8px">Akun &amp; Halaman</div>' +
+        '<div class="sb-group-label" style="margin-top:8px">Akun &amp; Tampilan</div>' +
+        '<button type="button" class="sb-nav-item' + ((window.ASDOS_SEC && window.ASDOS_SEC.isLargeTextEnabled && window.ASDOS_SEC.isLargeTextEnabled()) ? ' active' : '') + '" id="btnSidebarLargeText" data-sb-action="toggle-large-text" data-asdos-a11y-toggle="1" aria-pressed="' + ((window.ASDOS_SEC && window.ASDOS_SEC.isLargeTextEnabled && window.ASDOS_SEC.isLargeTextEnabled()) ? 'true' : 'false') + '">' +
+          '<svg viewBox="0 0 24 24"><path d="M4 20L10 4l6 16"/><path d="M6.5 14h7"/><path d="M18 9v6"/><path d="M15 12h6"/></svg>' +
+          '<span data-asdos-a11y-label="1">' + ((window.ASDOS_SEC && window.ASDOS_SEC.isLargeTextEnabled && window.ASDOS_SEC.isLargeTextEnabled()) ? 'Teks Besar (Aa+): Aktif' : 'Perbesar Teks (Aa+)') + '</span>' +
+        '</button>' +
         (student && hasEditName
           ? '<button type="button" class="sb-nav-item" data-sb-action="editname"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Ganti Nama Publik</span></button>'
           : ''
@@ -688,6 +692,15 @@
       var sbAction = e.target.closest('[data-sb-action]');
       if (sbAction) {
         var act = sbAction.getAttribute('data-sb-action');
+        if (act === 'toggle-large-text') {
+          if (window.ASDOS_SEC && typeof window.ASDOS_SEC.toggleLargeText === 'function') {
+            var isOn = window.ASDOS_SEC.toggleLargeText();
+            if (typeof window.showToast === 'function') {
+              window.showToast(isOn ? 'Mode Teks Besar (Aa+) diaktifkan.' : 'Ukuran teks kembali normal.');
+            }
+          }
+          return;
+        }
         closeSidebar();
         if (act === '7day') openModal7Day();
         else if (act === 'mentor') openMentorHelpModal();
@@ -776,6 +789,14 @@
     renderDesktopTabs(opts.desktopMountId || 'asdosDesktopTabsMount');
     renderSidebar();
     scheduleSiblingPrefetch();
+    if (window.ASDOS_SEC) {
+      if (typeof window.ASDOS_SEC.initAccessibilityMode === 'function') {
+        window.ASDOS_SEC.initAccessibilityMode();
+      }
+      if (typeof window.ASDOS_SEC.initInAppBrowserBanner === 'function') {
+        window.ASDOS_SEC.initInAppBrowserBanner();
+      }
+    }
   }
 
   window.ASDOS_NAV = {

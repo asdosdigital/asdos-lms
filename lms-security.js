@@ -312,6 +312,177 @@
     return true;
   }
 
+  var LARGE_TEXT_KEY = 'asdos_large_text_v1';
+  var INAPP_DISMISS_KEY = 'asdos_inapp_banner_dismissed_v1';
+
+  function injectA11yStylesheet() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('asdos-a11y-style')) return;
+    var style = document.createElement('style');
+    style.id = 'asdos-a11y-style';
+    style.textContent = [
+      'html.asdos-large-text {',
+      '  --muted: #433A33 !important;',
+      '  --asdos-nav-muted: #433A33 !important;',
+      '}',
+      'html.asdos-large-text body {',
+      '  font-size: 18px !important;',
+      '  line-height: 1.68 !important;',
+      '}',
+      'html.asdos-large-text p, html.asdos-large-text li, html.asdos-large-text small,',
+      'html.asdos-large-text .muted, html.asdos-large-text .header-page-sub,',
+      'html.asdos-large-text .acc-desc, html.asdos-large-text .card-desc,',
+      'html.asdos-large-text .step-desc {',
+      '  font-size: max(15px, 1.04em) !important;',
+      '  color: #3E352E;',
+      '}',
+      'html.asdos-large-text button, html.asdos-large-text .btn,',
+      'html.asdos-large-text input, html.asdos-large-text select {',
+      '  min-height: 46px;',
+      '}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(style);
+  }
+
+  function isLargeTextEnabled() {
+    return safeStorageGet(LARGE_TEXT_KEY, '0') === '1';
+  }
+
+  function applyLargeTextState(enabled) {
+    if (typeof document === 'undefined') return;
+    injectA11yStylesheet();
+    if (enabled) {
+      document.documentElement.classList.add('asdos-large-text');
+    } else {
+      document.documentElement.classList.remove('asdos-large-text');
+    }
+    var btns = document.querySelectorAll('[data-asdos-a11y-toggle]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', enabled ? 'true' : 'false');
+      btns[i].classList.toggle('active', Boolean(enabled));
+      var lbl = btns[i].querySelector('[data-asdos-a11y-label]');
+      if (lbl) {
+        lbl.textContent = enabled ? 'Teks Besar (Aa+): Aktif' : 'Perbesar Teks (Aa+)';
+      }
+    }
+  }
+
+  function toggleLargeText(forceState) {
+    var next = typeof forceState === 'boolean' ? forceState : !isLargeTextEnabled();
+    safeStorageSet(LARGE_TEXT_KEY, next ? '1' : '0');
+    applyLargeTextState(next);
+    return next;
+  }
+
+  function initAccessibilityMode() {
+    injectA11yStylesheet();
+    applyLargeTextState(isLargeTextEnabled());
+    return isLargeTextEnabled();
+  }
+
+  function isRestrictedInAppBrowser() {
+    if (typeof navigator === 'undefined') return false;
+    var ua = String(navigator.userAgent || '');
+    return /WhatsApp|FBAN|FBAV|Instagram|Line|Musical_ly|BytedanceWebview|TikTok/i.test(ua);
+  }
+
+  function initInAppBrowserBanner() {
+    if (typeof document === 'undefined') return false;
+    if (!isRestrictedInAppBrowser()) return false;
+    try {
+      if (global.sessionStorage && global.sessionStorage.getItem(INAPP_DISMISS_KEY) === '1') {
+        return false;
+      }
+    } catch (_) {}
+
+    if (document.getElementById('asdosInAppBanner') || document.getElementById('asdosStorageBlockedBanner')) {
+      return true;
+    }
+
+    var banner = document.createElement('div');
+    banner.id = 'asdosInAppBanner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Info Buka di Browser Utama');
+    banner.style.cssText = [
+      'position:relative',
+      'z-index:9999',
+      'background:#FFF3BF',
+      'color:#2A2420',
+      'border-bottom:2px solid #E8A427',
+      'padding:11px 16px',
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif',
+      'font-size:13.5px',
+      'line-height:1.45',
+      'display:flex',
+      'flex-wrap:wrap',
+      'align-items:center',
+      'justify-content:space-between',
+      'gap:10px'
+    ].join(';');
+
+    var msg = document.createElement('div');
+    msg.style.cssText = 'flex:1 1 220px;font-weight:600';
+    msg.innerHTML =
+      'Biar login awet &amp; tidak ulang-ulang, ketuk <strong>titik tiga (&#8942;)</strong> pojok kanan atas lalu pilih <strong>Buka di Chrome / Safari</strong>.';
+
+    var actions = document.createElement('div');
+    actions.style.cssText = 'display:flex;align-items:center;gap:8px;flex-shrink:0';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'Salin Link';
+    copyBtn.style.cssText = 'background:#1F6B7A;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:750;cursor:pointer;min-height:40px;font-family:inherit';
+    copyBtn.addEventListener('click', function () {
+      var url = String(global.location && global.location.href || '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          copyBtn.textContent = 'Link Disalin!';
+          setTimeout(function () { copyBtn.textContent = 'Salin Link'; }, 2000);
+        }).catch(function () {
+          window.prompt('Salin link kelas ini:', url);
+        });
+      } else {
+        window.prompt('Salin link kelas ini:', url);
+      }
+    });
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Tutup pemberitahuan');
+    closeBtn.textContent = 'Tutup';
+    closeBtn.style.cssText = 'background:#fff;color:#2A2420;border:1.5px solid #D8C7B2;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:750;cursor:pointer;min-height:40px;font-family:inherit';
+    closeBtn.addEventListener('click', function () {
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+      try {
+        if (global.sessionStorage) global.sessionStorage.setItem(INAPP_DISMISS_KEY, '1');
+      } catch (_) {}
+    });
+
+    actions.appendChild(copyBtn);
+    actions.appendChild(closeBtn);
+    banner.appendChild(msg);
+    banner.appendChild(actions);
+
+    var mount = function () {
+      if (document.body && !document.getElementById('asdosInAppBanner')) {
+        document.body.insertBefore(banner, document.body.firstChild);
+      }
+    };
+    if (document.body) mount();
+    else document.addEventListener('DOMContentLoaded', mount);
+    return true;
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        initAccessibilityMode();
+      });
+    } else {
+      initAccessibilityMode();
+    }
+  }
+
   global.ASDOS_SEC = {
     escapeHtml: escapeHtml,
     safeHttpUrl: safeHttpUrl,
@@ -322,6 +493,11 @@
     safeStorageGet: safeStorageGet,
     safeStorageSet: safeStorageSet,
     safeStorageRemove: safeStorageRemove,
-    showStorageBlockedBannerIfNeeded: showStorageBlockedBannerIfNeeded
+    showStorageBlockedBannerIfNeeded: showStorageBlockedBannerIfNeeded,
+    isLargeTextEnabled: isLargeTextEnabled,
+    toggleLargeText: toggleLargeText,
+    initAccessibilityMode: initAccessibilityMode,
+    isRestrictedInAppBrowser: isRestrictedInAppBrowser,
+    initInAppBrowserBanner: initInAppBrowserBanner
   };
 })(typeof window !== 'undefined' ? window : globalThis);

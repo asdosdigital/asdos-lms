@@ -830,9 +830,9 @@
 
 <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
 
-<script src="../lms-security.js?v=20261217-sec1"></script>
-<script src="../lms-db.js?v=20261217-sec1"></script>
-<script src="../lms-core.js?v=20261217-sec1"></script>
+<script src="../lms-security.js?v=20261217-ux1"></script>
+<script src="../lms-db.js?v=20261217-ux1"></script>
+<script src="../lms-core.js?v=20261217-ux1"></script>
 <script>
 // Paywall Check Lynk.id Day 6
 if (window.checkDayAccess) {
@@ -840,7 +840,7 @@ if (window.checkDayAccess) {
 }
 
 const totalCards = 7;
-let currentCard = 0;
+let currentCard = window.getSavedDeckCardIndex ? window.getSavedDeckCardIndex(6, totalCards) : 0;
 const cards = Array.from({ length: totalCards }, (_, i) => document.getElementById('card-' + i));
 
 const metaTitles = [
@@ -884,6 +884,10 @@ function updateDeckView(direction = 0) {
 
   if (currentCard === totalCards - 1) {
     triggerConfetti();
+  }
+
+  if (window.syncDeckCardProgress) {
+    window.syncDeckCardProgress(6, currentCard, totalCards);
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });

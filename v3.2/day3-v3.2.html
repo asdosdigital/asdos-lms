@@ -751,12 +751,12 @@
 
 <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
 
-<script src="../lms-security.js?v=20261217-sec1"></script>
-<script src="../lms-db.js?v=20261217-sec1"></script>
-<script src="../lms-core.js?v=20261217-sec1"></script>
+<script src="../lms-security.js?v=20261217-ux1"></script>
+<script src="../lms-db.js?v=20261217-ux1"></script>
+<script src="../lms-core.js?v=20261217-ux1"></script>
 <script>
-let currentCard = 0;
 const totalCards = 6;
+let currentCard = window.getSavedDeckCardIndex ? window.getSavedDeckCardIndex(3, totalCards) : 0;
 const cardTitles = [
   'Kenalan dulu',
   'Buka Kolom',
@@ -805,6 +805,10 @@ function updateDeckView(direction = 0) {
     btnNext.textContent = 'Lanjut';
     btnNext.style.background = 'var(--brand)';
     btnNext.onclick = () => { navigateDeck(1); };
+  }
+
+  if (window.syncDeckCardProgress) {
+    window.syncDeckCardProgress(3, currentCard, totalCards);
   }
 }
 

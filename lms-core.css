@@ -204,10 +204,11 @@
 .quiz-opt {
   border: 1px solid #d8e5d9;
   border-radius: 10px;
-  padding: 11px 13px;
+  padding: 12px 14px;
+  min-height: 46px;
   background: #f9fbf9;
   text-align: left;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #354a3e;
   transition: .2s;
@@ -466,6 +467,10 @@
   align-items: center;
   justify-content: center;
 }
+.lite-yt-facade.is-16-9,
+.aspect-16-9 .lite-yt-facade {
+  aspect-ratio: 16/9;
+}
 .lite-yt-thumb {
   position: absolute;
   inset: 0;
@@ -480,15 +485,16 @@
 .lite-yt-play {
   position: relative;
   z-index: 2;
-  width: 52px;
-  height: 52px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--green);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1F6B7A;
   display: grid;
   place-items: center;
-  font-size: 20px;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  font-size: 22px;
+  padding-left: 3px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.38);
   transition: transform .2s, background .2s;
 }
 .lite-yt-facade:hover .lite-yt-play {
@@ -499,14 +505,16 @@
   position: absolute;
   bottom: 12px;
   left: 12px;
+  right: 12px;
   z-index: 2;
-  background: rgba(18, 43, 33, 0.85);
+  background: rgba(18, 43, 33, 0.88);
   color: white;
-  padding: 4px 9px;
-  border-radius: 6px;
-  font-size: 10px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: .5px;
+  letter-spacing: .2px;
+  text-align: center;
 }
 
 
