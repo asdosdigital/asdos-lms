@@ -453,7 +453,8 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261217-saf1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
 <script>
 (function () {
   'use strict';
@@ -461,6 +462,9 @@
   var CHECKOUT_URL = 'https://lynk.id/asdos.digital/k1k66ww0zg4p';
 
   function sanitizeNextUrl(raw) {
+    if (window.ASDOS_SEC && typeof window.ASDOS_SEC.sanitizeNextUrl === 'function') {
+      return window.ASDOS_SEC.sanitizeNextUrl(raw, 'dashboard.html');
+    }
     var val = String(raw || '').trim();
     if (!val) return 'dashboard.html';
     if (/^(https?:|\/\/|javascript:|data:)/i.test(val)) return 'dashboard.html';
@@ -479,11 +483,15 @@
   };
 
   function escapeHtml(str) {
+    if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+      return window.ASDOS_SEC.escapeHtml(str);
+    }
     return String(str || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function showToast(msg) {

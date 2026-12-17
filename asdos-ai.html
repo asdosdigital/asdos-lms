@@ -1313,9 +1313,10 @@
 
 <div class="toast-pill" id="toastPill" role="status"></div>
 
-<script src="lms-db.js?v=20261217-saf1"></script>
-<script src="lms-core.js?v=20261217-saf1"></script>
-<script src="lms-nav.js?v=20261217-saf1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
+<script src="lms-nav.js?v=20261217-sec1"></script>
 <script>
   (function () {
     'use strict';
@@ -1431,14 +1432,47 @@
     }
 
     function getCachedPin() {
-      try { return localStorage.getItem(STORAGE_PIN_KEY) || ''; } catch (e) { return ''; }
+      try {
+        var val = sessionStorage.getItem(STORAGE_PIN_KEY) || '';
+        if (val) return val;
+        if (localStorage.getItem(STORAGE_PIN_KEY)) {
+          localStorage.removeItem(STORAGE_PIN_KEY);
+        }
+        return '';
+      } catch (e) { return ''; }
     }
 
     function setCachedPin(pin) {
       try {
-        if (pin) localStorage.setItem(STORAGE_PIN_KEY, pin);
-        else localStorage.removeItem(STORAGE_PIN_KEY);
+        localStorage.removeItem(STORAGE_PIN_KEY);
+        if (pin) sessionStorage.setItem(STORAGE_PIN_KEY, pin);
+        else sessionStorage.removeItem(STORAGE_PIN_KEY);
       } catch (e) {}
+    }
+
+    async function getAiAuthHeaders(extraHeaders) {
+      var headers = Object.assign({ 'Content-Type': 'application/json' }, extraHeaders || {});
+      var token = '';
+      if (window.LMS_DB) {
+        if (window.LMS_DB.getStudentAccessToken) {
+          token = await window.LMS_DB.getStudentAccessToken().catch(function () { return ''; });
+        }
+        if (!token && window.LMS_DB.getAdminAccessToken) {
+          token = await window.LMS_DB.getAdminAccessToken().catch(function () { return ''; });
+        }
+      }
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+      return { headers: headers, token: token };
+    }
+
+    async function getAdminTrainHeaders(pin, extraHeaders) {
+      var headers = Object.assign({}, extraHeaders || {});
+      if (pin) headers['x-mentor-pin'] = pin;
+      if (window.LMS_DB && window.LMS_DB.getAdminAccessToken) {
+        var adminTok = await window.LMS_DB.getAdminAccessToken().catch(function () { return ''; });
+        if (adminTok) headers['Authorization'] = 'Bearer ' + adminTok;
+      }
+      return headers;
     }
 
     function showToast(msg) {
@@ -1959,6 +1993,15 @@
       var loadingRow = appendLoadingBubble();
 
       try {
+        var authInfo = await getAiAuthHeaders();
+        if (!authInfo.token) {
+          if (loadingRow && loadingRow.parentNode) {
+            loadingRow.parentNode.removeChild(loadingRow);
+          }
+          appendErrorBubble('Fitur tanya Asdos AI memerlukan login member aktif. Silakan login dulu lewat menu Masuk Member (OTP).');
+          return;
+        }
+
         var payload = {
           question: String(q),
           senderName: mentorUnlocked ? 'Mentor Tes' : 'Member Tes',
@@ -1967,7 +2010,7 @@
 
         var resp = await fetch(CHAT_ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authInfo.headers,
           body: JSON.stringify(payload)
         });
 
@@ -1977,6 +2020,11 @@
 
         if (loadingRow && loadingRow.parentNode) {
           loadingRow.parentNode.removeChild(loadingRow);
+        }
+
+        if (resp.status === 401) {
+          appendErrorBubble('Sesi login member telah berakhir atau belum valid. Silakan login ulang di halaman Masuk Member (OTP).');
+          return;
         }
 
         if (!resp.ok || !data || data.ok !== true) {
@@ -2027,12 +2075,10 @@
     }
 
     async function verifyPinRemote(pin) {
+      var headers = await getAdminTrainHeaders(pin, { 'Content-Type': 'application/json' });
       var resp = await fetch(TRAIN_ENDPOINT, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-mentor-pin': pin
-        },
+        headers: headers,
         body: JSON.stringify({ action: 'verify' })
       });
       var data = await resp.json().catch(function () { return { ok: false }; });
@@ -2074,7 +2120,8 @@
 
     window.submitTraining = async function () {
       var pin = getCachedPin();
-      if (!pin) {
+      var trainHeaders = await getAdminTrainHeaders(pin, { 'Content-Type': 'application/json' });
+      if (!pin && !trainHeaders['Authorization']) {
         closeModal('modalTrain');
         openModal('modalPin');
         return;
@@ -2098,10 +2145,7 @@
 
         var resp = await fetch(TRAIN_ENDPOINT, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-mentor-pin': pin
-          },
+          headers: trainHeaders,
           body: JSON.stringify(payload)
         });
 
@@ -2139,13 +2183,14 @@
 
     async function loadMemoryList() {
       var pin = getCachedPin();
-      if (!pin) return;
+      var headers = await getAdminTrainHeaders(pin);
+      if (!pin && !headers['Authorization']) return;
       memoryListContainer.innerHTML = '<div style="font-size:13.5px;color:var(--muted)">Memuat memori...</div>';
 
       try {
         var resp = await fetch(TRAIN_ENDPOINT, {
           method: 'GET',
-          headers: { 'x-mentor-pin': pin }
+          headers: headers
         });
         var data = await resp.json().catch(function () { return { ok: false }; });
         if (!resp.ok || !data || data.ok !== true) {
@@ -2300,7 +2345,8 @@
       var delBtn = e.target.closest('.btn-del-mem');
       if (!delBtn) return;
       var pin = getCachedPin();
-      if (!pin) return;
+      var delHeaders = await getAdminTrainHeaders(pin, { 'Content-Type': 'application/json' });
+      if (!pin && !delHeaders['Authorization']) return;
       var ruleId = delBtn.getAttribute('data-del-rule');
       var sourceKey = delBtn.getAttribute('data-del-override');
       delBtn.disabled = true;
@@ -2310,7 +2356,7 @@
           : { action: 'delete_override', sourceKey: sourceKey };
         var resp = await fetch(TRAIN_ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-mentor-pin': pin },
+          headers: delHeaders,
           body: JSON.stringify(payload)
         });
         if (resp.ok) {

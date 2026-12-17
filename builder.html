@@ -1166,9 +1166,64 @@
       from { transform: translate(-50%, -14px); opacity: 0; }
       to { transform: translate(-50%, 0); opacity: 1; }
     }
+    .builder-auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(25, 22, 18, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .builder-auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(30, 20, 10, 0.25);
+      text-align: center;
+    }
+    .builder-auth-card input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      font-size: 14.5px;
+      font-family: inherit;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
+
+<div id="builderAuthGate" class="builder-auth-gate">
+  <div class="builder-auth-card">
+    <div style="font-size:11.5px;font-weight:850;color:var(--brand);letter-spacing:.7px;margin-bottom:6px">[ AKSES COURSE BUILDER ADMIN ]</div>
+    <h2 style="margin:0 0 8px;color:var(--brand-dark);font-size:21px">Verifikasi Admin Diperlukan</h2>
+    <p style="margin:0 0 18px;font-size:13.5px;color:var(--muted);line-height:1.45">Course Builder hanya dapat dibuka oleh Administrator yang sudah terverifikasi.</p>
+    <form onsubmit="event.preventDefault(); submitBuilderAdminLogin();">
+      <div style="text-align:left">
+        <label for="builderEmailInput" style="display:block;font-size:12px;font-weight:750;color:var(--muted);margin-bottom:4px">Email Admin:</label>
+        <input type="email" id="builderEmailInput" name="username" autocomplete="username" placeholder="nama@gmail.com" required>
+      </div>
+      <div style="text-align:left">
+        <label for="builderPassInput" style="display:block;font-size:12px;font-weight:750;color:var(--muted);margin-bottom:4px">Password Akun:</label>
+        <input type="password" id="builderPassInput" name="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" id="btnBuilderLogin" class="btn-primary" style="width:100%;justify-content:center;padding:11px;font-size:14.5px">Masuk ke Course Builder &rarr;</button>
+      <div id="builderAuthErr" style="display:none;margin-top:12px;font-size:12.5px;font-weight:750;color:#8A2A12;background:#FFF0EC;border:1px solid #F0B6A8;padding:9px 12px;border-radius:10px;text-align:left"></div>
+    </form>
+    <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:12.5px">
+      <a href="admin.html" style="color:var(--brand);font-weight:750;text-decoration:underline">&larr; Panel Admin</a>
+      <a href="index.html" style="color:var(--muted);text-decoration:underline">Halaman Depan</a>
+    </div>
+  </div>
+</div>
 
 <!-- TOP STUDIO NAV -->
 <header class="studio-header">
@@ -1444,8 +1499,9 @@
 
 <div id="studioToast" class="studio-toast" role="status"></div>
 
-<script src="lms-db.js?v=20261209-egress2"></script>
-<script src="lms-core.js?v=20261030-v7"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
 <script>
 // ==========================================================================
 // COURSE BUILDER ENGINE - STATE & DATA MODEL
@@ -2379,10 +2435,13 @@ function renderLivePreview() {
 
   card.blocks.forEach((b, bIdx) => {
     if (b.type === 'text') {
+      const safeRichBody = (window.ASDOS_SEC && typeof window.ASDOS_SEC.sanitizeRichHtml === 'function')
+        ? window.ASDOS_SEC.sanitizeRichHtml(b.body || '')
+        : escapeHtml(b.body || '');
       blocksHtml += `
         <div style="background:#FAF6EE;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px">
           ${b.heading ? `<strong style="display:block;font-size:14.5px;color:var(--brand-dark);margin-bottom:6px">${escapeHtml(b.heading)}</strong>` : ''}
-          <div class="sim-text-body">${b.body || ''}</div>
+          <div class="sim-text-body">${safeRichBody}</div>
         </div>
       `;
     } else if (b.type === 'steps') {
@@ -2401,7 +2460,10 @@ function renderLivePreview() {
         </div>
       `;
     } else if (b.type === 'image') {
-      const imgSrc = b.imgUrl || b.imageUrl;
+      const rawImgSrc = b.imgUrl || b.imageUrl;
+      const imgSrc = (window.ASDOS_SEC && typeof window.ASDOS_SEC.safeHttpUrl === 'function')
+        ? window.ASDOS_SEC.safeHttpUrl(rawImgSrc || '', { allowRelative: true, allowDataImage: true })
+        : rawImgSrc;
       if (imgSrc) {
         blocksHtml += `
           <div class="sim-img-box">
@@ -2962,7 +3024,7 @@ function initStudioModuleSelector() {
 
   // Populasi opsi kategori
   if (catSel) {
-    catSel.innerHTML = categories.map((c, i) => `<option value="${i}">${c.categoryTitle}</option>`).join('');
+    catSel.innerHTML = categories.map((c, i) => `<option value="${i}">${escapeHtml(c.categoryTitle || '')}</option>`).join('');
   }
 
   let html = '';
@@ -2970,7 +3032,7 @@ function initStudioModuleSelector() {
   html += '<optgroup label="Modul Terpasang di Dashboard (Edit Materi)">';
   categories.forEach((cat, catIdx) => {
     (cat.cards || []).forEach(card => {
-      html += `<option value="mod_${card.id}">${card.title} (${card.badge || 'Modul'})</option>`;
+      html += `<option value="mod_${escapeHtml(card.id)}">${escapeHtml(card.title || '')} (${escapeHtml(card.badge || 'Modul')})</option>`;
     });
   });
   html += '</optgroup>';
@@ -3389,8 +3451,8 @@ function handleImportJson(e) {
 function generateStandaloneHtmlString() {
   const total = courseModel.cards.length;
 
-  const scriptDb = '<' + 'script src="lms-db.js"><' + '/script>';
-  const scriptCore = '<' + 'script src="lms-core.js"><' + '/script>';
+  const scriptDb = '<' + 'script src="lms-security.js?v=20261217-sec1"><' + '/script>\n  <' + 'script src="lms-db.js?v=20261217-sec1"><' + '/script>';
+  const scriptCore = '<' + 'script src="lms-core.js?v=20261217-sec1"><' + '/script>';
   const scriptOpen = '<' + 'script>';
   const scriptClose = '<' + '/script>';
 
@@ -4184,17 +4246,24 @@ function extractYouTubeId(url) {
 }
 
 function escapeHtml(str) {
-  return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+    return window.ASDOS_SEC.escapeHtml(str);
+  }
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 function normalizeActionUrl(rawUrl) {
-  const val = (rawUrl || '').trim();
+  const val = String(rawUrl || '').trim();
   if (!val) return '';
   if (/^(javascript|data|vbscript):/i.test(val)) return '';
   if (/^https?:\/\//i.test(val) || val.startsWith('/') || val.startsWith('#')) {
-    return val;
+    return (window.ASDOS_SEC && typeof window.ASDOS_SEC.safeHttpUrl === 'function')
+      ? (window.ASDOS_SEC.safeHttpUrl(val, { allowRelative: true, allowHash: true }) || '')
+      : val;
   }
-  return 'https://' + val;
+  return (window.ASDOS_SEC && typeof window.ASDOS_SEC.safeHttpUrl === 'function')
+    ? (window.ASDOS_SEC.safeHttpUrl('https://' + val) || '')
+    : ('https://' + val);
 }
 
 function renderButtonBlockHtml(b, isSim) {
@@ -4297,10 +4366,13 @@ function showToast(msg, isSuccess = false) {
   toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
 }
 
-document.addEventListener('DOMContentLoaded', async () => {
+let builderBooted = false;
+
+async function bootVerifiedBuilder() {
+  if (builderBooted) return;
+  builderBooted = true;
   initStudioModuleSelector();
 
-  // Periksa apakah ada editCardId dari URL param (misal: builder.html?editCardId=card-affiliate-ugc)
   const urlParams = new URLSearchParams(window.location.search);
   const editCardId = urlParams.get('editCardId');
   if (editCardId) {
@@ -4310,10 +4382,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     markChangesSaved();
   }
 
-  // Sinkronkan daftar modul terbaru dari Supabase Cloud di latar belakang
   if (window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
     try {
-      await window.LMS_DB.syncGlobalSettingsFromSupabase();
+      await window.LMS_DB.syncGlobalSettingsFromSupabase({ force: false, includeBuilderCards: true });
       initStudioModuleSelector();
       if (editCardId) {
         const sel = document.getElementById('selPresetTemplate');
@@ -4324,6 +4395,50 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     } catch (e) {}
   }
+}
+
+async function submitBuilderAdminLogin() {
+  const emailEl = document.getElementById('builderEmailInput');
+  const passEl = document.getElementById('builderPassInput');
+  const btnEl = document.getElementById('btnBuilderLogin');
+  const errEl = document.getElementById('builderAuthErr');
+  const email = (emailEl ? emailEl.value : '').trim();
+  const pass = (passEl ? passEl.value : '').trim();
+  if (!email || !pass) return;
+  if (errEl) errEl.style.display = 'none';
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = 'Memverifikasi...';
+  }
+  const res = window.LMS_DB && window.LMS_DB.loginAdminWithPassword
+    ? await window.LMS_DB.loginAdminWithPassword(email, pass)
+    : { success: false, message: 'LMS_DB tidak tersedia.' };
+  if (btnEl) {
+    btnEl.disabled = false;
+    btnEl.innerHTML = 'Masuk ke Course Builder &rarr;';
+  }
+  if (res && res.success) {
+    const gate = document.getElementById('builderAuthGate');
+    if (gate) gate.style.display = 'none';
+    showToast('Login Admin berhasil! Memuat Course Builder...');
+    await bootVerifiedBuilder();
+  } else if (errEl) {
+    errEl.textContent = (res && res.message) || 'Login gagal.';
+    errEl.style.display = 'block';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const gate = document.getElementById('builderAuthGate');
+  const verifiedAdmin = (window.LMS_DB && window.LMS_DB.ensureAdminSession)
+    ? await window.LMS_DB.ensureAdminSession()
+    : null;
+  if (!verifiedAdmin) {
+    if (gate) gate.style.display = 'flex';
+    return;
+  }
+  if (gate) gate.style.display = 'none';
+  await bootVerifiedBuilder();
 });
 </script>
 </body>

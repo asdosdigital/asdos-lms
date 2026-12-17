@@ -172,15 +172,18 @@ window.checkQuiz = function(btn, isCorrect, feedbackText) {
   const fb = card.querySelector('.quiz-feedback');
   if (fb) {
     fb.style.display = 'block';
+    const safeFb = (window.ASDOS_SEC && window.ASDOS_SEC.escapeHtml)
+      ? window.ASDOS_SEC.escapeHtml(feedbackText)
+      : String(feedbackText || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     if (isCorrect) {
       btn.classList.add('correct');
       fb.className = 'quiz-feedback success';
-      fb.innerHTML = '<strong>Tepat sekali!</strong> ' + feedbackText;
+      fb.innerHTML = '<strong>Tepat sekali!</strong> ' + safeFb;
       if (typeof fireConfetti === 'function') fireConfetti();
     } else {
       btn.classList.add('wrong');
       fb.className = 'quiz-feedback error';
-      fb.innerHTML = '<strong>Hampir tepat!</strong> ' + feedbackText;
+      fb.innerHTML = '<strong>Hampir tepat!</strong> ' + safeFb;
     }
   }
 };
@@ -520,10 +523,9 @@ window.checkDayAccess = function(currentDayNumber) {
   if (!gateModal) {
     const lowerPath = location.pathname.toLowerCase();
     const isInV32 = lowerPath.includes('v3.2');
-    const isInV3 = lowerPath.includes('v3');
-    const day1Url = isInV32 ? 'day1-v3.2.html' : (isInV3 ? 'day1-v3.1.html' : 'v3.2/day1-v3.2.html');
-    const dashUrl = isInV3 ? '../dashboard.html' : 'dashboard.html';
-    const loginUrl = isInV3 ? '../login.html' : 'login.html';
+    const day1Url = isInV32 ? 'day1-v3.2.html' : 'v3.2/day1-v3.2.html';
+    const dashUrl = isInV32 ? '../dashboard.html' : 'dashboard.html';
+    const loginUrl = isInV32 ? '../login.html' : 'login.html';
 
     gateModal = document.createElement('div');
     gateModal.id = 'lmsGateModal';

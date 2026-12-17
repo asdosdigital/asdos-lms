@@ -1626,19 +1626,7 @@
   <div class="pin-box" style="max-width:440px;text-align:center">
     <div style="font-size:12px;font-weight:850;color:var(--brand);letter-spacing:.8px;margin-bottom:6px">[ KEAMANAN ADMIN ASDOS ]</div>
     <h2>Area Pengajar Asdos</h2>
-    <p style="margin-bottom:16px;font-size:14px;color:var(--muted)">Khusus untuk Administrator resmi terdaftar (<strong style="color:var(--brand-dark)">Haniyo &amp; Hami</strong>).</p>
-
-    <div id="adminBiometricCard" style="display:none;background:#EEF8F1;border:1.5px solid #A7F3D0;border-radius:16px;padding:14px;margin-bottom:16px;text-align:left">
-      <div style="font-size:12px;font-weight:850;color:var(--go-dark);margin-bottom:4px">LOGIN CEPAT PERANGKAT INI</div>
-      <div id="bioSavedAdminEmail" style="font-size:13px;font-weight:750;color:var(--ink);margin-bottom:10px;word-break:break-word"></div>
-      <button type="button" id="btnAdminBiometricLogin" class="btn-save" onclick="doAdminBiometricLogin()" style="width:100%;justify-content:center;padding:12px;font-size:14.5px;background:var(--go);min-height:46px">
-        <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M7 3H5a2 2 0 0 0-2 2v2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v2"/><path d="M15 9v2"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
-        <span>Masuk dengan Face ID / Biometrik</span>
-      </button>
-      <div style="margin-top:8px;text-align:right">
-        <button type="button" onclick="resetAdminBiometricFromGate()" style="background:none;border:0;padding:2px 0;font-size:11.5px;font-weight:750;color:var(--muted);text-decoration:underline;cursor:pointer">Hapus kunci perangkat ini</button>
-      </div>
-    </div>
+    <p style="margin-bottom:16px;font-size:14px;color:var(--muted)">Khusus untuk <strong style="color:var(--brand-dark)">Administrator</strong> resmi terdaftar di sistem.</p>
 
     <form onsubmit="event.preventDefault(); doAdminLogin();">
       <div style="text-align:left;margin-bottom:12px">
@@ -1651,11 +1639,8 @@
         <input type="password" id="adminPassInput" name="password" autocomplete="current-password" class="pin-input" style="text-align:left;font-size:15px;letter-spacing:normal;margin-bottom:0" placeholder="••••••••" required>
       </div>
 
-      <div id="adminBiometricOptInRow" style="display:none;text-align:left;margin-bottom:14px">
-        <label style="display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:750;color:var(--brand-dark);cursor:pointer;margin:0">
-          <input type="checkbox" id="chkEnableAdminBiometric" checked style="width:17px;height:17px;accent-color:var(--brand);cursor:pointer">
-          <span>Aktifkan masuk pakai Face ID / Biometrik di HP ini</span>
-        </label>
+      <div style="text-align:left;margin-bottom:14px;background:#FAF6EE;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:11.5px;color:var(--muted);line-height:1.4">
+        Tips iPhone / Safari: Simpan email &amp; password ke <strong>iCloud Keychain / Sandi</strong> agar bisa isi cepat pakai Face ID.
       </div>
 
       <button type="submit" id="btnAdminLogin" class="btn-save" style="width:100%;justify-content:center;padding:12px;font-size:15px">
@@ -1703,10 +1688,6 @@
           <span id="tamAdminEmail">Belum masuk</span>
         </div>
         <span id="currentAdminBadge" style="display:none"></span>
-        <button type="button" id="tamBtnManageBiometric" class="tam-item" onclick="closeAdminAvatarMenu(); toggleAdminBiometricSetup();" style="display:none">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><path d="M7 3H5a2 2 0 0 0-2 2v2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v2"/><path d="M15 9v2"/><path d="M9.5 15a3.5 3.5 0 0 0 5 0"/></svg>
-          <span id="tamBiometricLabel">Aktifkan Face ID / Biometrik</span>
-        </button>
         <button type="button" class="tam-item" onclick="closeAdminAvatarMenu(); openAdminPwaModal();">
           <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.1" fill="none"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           <span>Pasang di HP (Shortcut)</span>
@@ -2399,6 +2380,21 @@
     </div>
 
     <div class="panel-box">
+      <h3>Auto Backup Harian (00:00 WIB)</h3>
+      <p class="pdesc">Sistem mencadangkan seluruh database ke bucket privat Cloud (<code>lms-backups</code>, retensi 30 hari) setiap pukul <strong>00:00 WIB</strong> dan disinkronkan otomatis ke Hardisk lokal <code>E:\</code> pada pukul <strong>00:05 WIB</strong> (retensi 60 hari).</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
+        <button type="button" id="btnRunManualCloudBackup" class="btn-save" onclick="runManualCloudBackup()">
+          Jalankan Backup Cloud Sekarang
+        </button>
+        <button type="button" class="btn-subtle" onclick="loadCloudBackupList()">
+          Muat Daftar Arsip Cloud
+        </button>
+      </div>
+      <div id="cloudBackupStatusMsg" style="display:none;margin-bottom:12px;font-size:13px;padding:10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line)"></div>
+      <div id="cloudBackupListBox" style="font-size:13px;color:var(--muted)">Klik <strong>Muat Daftar Arsip Cloud</strong> untuk melihat snapshot harian terbaru.</div>
+    </div>
+
+    <div class="panel-box">
       <h3>Integrasi Cloud Supabase</h3>
       <p class="pdesc">Masukkan kredensial Supabase jika Anda ingin menyambungkannya ke database cloud.</p>
       <div class="form-row">
@@ -2890,12 +2886,13 @@
 <div id="modKebabBackdrop" onclick="closeAllModuleKebabMenus()"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261215-bio1"></script>
-<script src="lms-core.js?v=20261030-v7"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
 <script src="studio-prompt-catalog.js?v=20261213-st2"></script>
 <script>
 // ==========================================================================
-// 1. ADMIN AUTHENTICATION (PASSWORD-BASED VIA SUPABASE)
+// 1. ADMIN AUTHENTICATION (SUPABASE AUTH JWT + public.admin_users)
 // ==========================================================================
 function checkAdminAuth() {
   const current = window.LMS_DB ? window.LMS_DB.getCurrentAdmin() : null;
@@ -2911,7 +2908,7 @@ function checkAdminAuth() {
   const sbName = document.getElementById('sbAdminName');
   const sbEmail = document.getElementById('sbAdminEmail');
 
-  if (current && window.LMS_DB.isAdminEmail(current.email)) {
+  if (current && current.accessToken) {
     const displayName = (current.name && current.name.trim()) ? current.name.trim() : current.email.split('@')[0];
     const initial = (displayName[0] || 'A').toUpperCase();
 
@@ -2928,7 +2925,6 @@ function checkAdminAuth() {
     if (sbName) sbName.textContent = displayName;
     if (tamEmail) tamEmail.textContent = current.email;
     if (sbEmail) sbEmail.textContent = current.email;
-    refreshAdminBiometricUi();
     return true;
   } else {
     if (gate) gate.style.display = 'flex';
@@ -2941,191 +2937,8 @@ function checkAdminAuth() {
     if (sbName) sbName.textContent = 'Area Pengajar';
     if (tamEmail) tamEmail.textContent = 'Belum masuk';
     if (sbEmail) sbEmail.textContent = 'Menunggu verifikasi...';
-    refreshAdminBiometricUi();
     return false;
   }
-}
-
-function bioBufToB64u(buf) {
-  const bytes = new Uint8Array(buf);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function bioB64uToBuf(b64u) {
-  const pad = b64u.length % 4 === 0 ? '' : '='.repeat(4 - (b64u.length % 4));
-  const bin = atob(b64u.replace(/-/g, '+').replace(/_/g, '/') + pad);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-async function isBiometricPlatformAvailable() {
-  try {
-    if (!window.PublicKeyCredential || !navigator.credentials) return false;
-    if (typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
-      return await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    }
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-async function refreshAdminBiometricUi() {
-  const supported = await isBiometricPlatformAvailable();
-  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
-
-  const card = document.getElementById('adminBiometricCard');
-  const savedEmailEl = document.getElementById('bioSavedAdminEmail');
-  const optRow = document.getElementById('adminBiometricOptInRow');
-  const tamBtn = document.getElementById('tamBtnManageBiometric');
-  const tamLbl = document.getElementById('tamBiometricLabel');
-
-  if (card && savedEmailEl) {
-    if (supported && trust) {
-      savedEmailEl.textContent = trust.email;
-      card.style.display = 'block';
-    } else {
-      card.style.display = 'none';
-    }
-  }
-  if (optRow) {
-    optRow.style.display = supported ? 'block' : 'none';
-  }
-  if (tamBtn && tamLbl) {
-    tamBtn.style.display = supported ? 'flex' : 'none';
-    tamLbl.textContent = trust ? 'Hapus Kunci Face ID' : 'Aktifkan Face ID / Biometrik';
-  }
-}
-
-async function registerAdminBiometricPasskey(adminObj) {
-  if (!adminObj || !adminObj.email) return false;
-  const available = await isBiometricPlatformAvailable();
-  if (!available) return false;
-
-  try {
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    const userIdBytes = new TextEncoder().encode(adminObj.email.trim().toLowerCase());
-    const rpId = (location.hostname && location.hostname !== '127.0.0.1') ? location.hostname : undefined;
-
-    const publicKey = {
-      challenge,
-      rp: rpId ? { name: 'Asdos Digital Admin', id: rpId } : { name: 'Asdos Digital Admin' },
-      user: {
-        id: userIdBytes,
-        name: adminObj.email.trim().toLowerCase(),
-        displayName: adminObj.name || adminObj.email
-      },
-      pubKeyCredParams: [
-        { type: 'public-key', alg: -7 },
-        { type: 'public-key', alg: -257 }
-      ],
-      authenticatorSelection: {
-        authenticatorAttachment: 'platform',
-        userVerification: 'required',
-        residentKey: 'preferred'
-      },
-      timeout: 60000
-    };
-
-    const cred = await navigator.credentials.create({ publicKey });
-    if (cred && cred.rawId && window.LMS_DB && window.LMS_DB.saveAdminBiometricTrust) {
-      const credIdB64 = bioBufToB64u(cred.rawId);
-      window.LMS_DB.saveAdminBiometricTrust(adminObj, credIdB64);
-      refreshAdminBiometricUi();
-      return true;
-    }
-  } catch (err) {
-    console.warn('[admin] WebAuthn registration skipped:', err && err.name ? err.name : err);
-  }
-  return false;
-}
-
-async function doAdminBiometricLogin() {
-  const errBox = document.getElementById('adminAuthErr');
-  const btn = document.getElementById('btnAdminBiometricLogin');
-  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
-  if (!trust) {
-    refreshAdminBiometricUi();
-    return;
-  }
-
-  if (errBox) errBox.style.display = 'none';
-  if (btn) btn.disabled = true;
-
-  try {
-    const challenge = new Uint8Array(32);
-    crypto.getRandomValues(challenge);
-    const rpId = (location.hostname && location.hostname !== '127.0.0.1') ? location.hostname : undefined;
-
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge,
-        ...(rpId ? { rpId } : {}),
-        allowCredentials: [{
-          type: 'public-key',
-          id: bioB64uToBuf(trust.credentialIdB64),
-          transports: ['internal']
-        }],
-        userVerification: 'required',
-        timeout: 60000
-      }
-    });
-
-    if (assertion) {
-      const res = window.LMS_DB.restoreAdminSessionFromBiometric();
-      if (res && res.success) {
-        window.showToast('Face ID terverifikasi! Selamat datang, ' + res.admin.name + '.');
-        checkAdminAuth();
-        loadAdminReviews(false);
-        return;
-      }
-    }
-    if (errBox) {
-      errBox.textContent = 'Sesi biometrik tidak valid. Silakan masuk dengan password.';
-      errBox.style.display = 'block';
-    }
-  } catch (err) {
-    if (errBox) {
-      errBox.textContent = (err && err.name === 'NotAllowedError')
-        ? 'Verifikasi Face ID / biometrik dibatalkan.'
-        : 'Gagal memverifikasi biometrik perangkat. Silakan masuk dengan password.';
-      errBox.style.display = 'block';
-    }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
-
-async function toggleAdminBiometricSetup() {
-  const trust = window.LMS_DB && window.LMS_DB.getAdminBiometricTrust ? window.LMS_DB.getAdminBiometricTrust() : null;
-  if (trust) {
-    if (confirm('Hapus kunci Face ID / Biometrik dari perangkat ini?')) {
-      window.LMS_DB.clearAdminBiometricTrust();
-      refreshAdminBiometricUi();
-      window.showToast('Kunci Face ID perangkat ini telah dihapus.');
-    }
-    return;
-  }
-  const cur = window.LMS_DB && window.LMS_DB.getCurrentAdmin ? window.LMS_DB.getCurrentAdmin() : null;
-  if (!cur) return;
-  const ok = await registerAdminBiometricPasskey(cur);
-  if (ok) {
-    window.showToast('Face ID / Biometrik berhasil diaktifkan untuk perangkat ini!');
-  } else {
-    window.showToast('Aktivasi Face ID dibatalkan atau belum didukung browser ini.');
-  }
-}
-
-function resetAdminBiometricFromGate() {
-  if (window.LMS_DB && window.LMS_DB.clearAdminBiometricTrust) {
-    window.LMS_DB.clearAdminBiometricTrust();
-  }
-  refreshAdminBiometricUi();
-  window.showToast('Kunci perangkat dihapus. Silakan masuk dengan email & password.');
 }
 
 async function doAdminLogin() {
@@ -3154,19 +2967,9 @@ async function doAdminLogin() {
   }
 
   if (res.success) {
-    const chkBio = document.getElementById('chkEnableAdminBiometric');
-    if (chkBio && chkBio.checked) {
-      const bioOk = await registerAdminBiometricPasskey(res.admin);
-      if (bioOk) {
-        window.showToast('Selamat datang, Admin ' + res.admin.name + '! Face ID telah diaktifkan.');
-      } else {
-        window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
-      }
-    } else {
-      window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
-    }
+    window.showToast('Selamat datang, Admin ' + res.admin.name + '!');
     checkAdminAuth();
-    loadAdminReviews(false);
+    await loadProtectedAdminData();
   } else {
     if (errBox) {
       errBox.textContent = res.message;
@@ -4395,17 +4198,18 @@ function renderAdminImportantLinks() {
   container.innerHTML = list.map((item, idx) => {
     const isFirst = idx === 0;
     const isLast = idx === list.length - 1;
-    const badgeText = item.badge || item.platform || 'Link Praktik';
+    const badgeText = escPrompt(item.badge || item.platform || 'Link Praktik');
+    const safeUrl = (window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl) ? window.ASDOS_SEC.safeHttpUrl(item.url || '') : '#';
 
     return `
       <div class="placement-card-item">
         <div style="flex:1;min-width:220px">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap">
-            <strong style="font-size:14px;color:var(--brand-dark)">${item.title}</strong>
+            <strong style="font-size:14px;color:var(--brand-dark)">${escPrompt(item.title)}</strong>
             <span style="font-size:10.5px;font-weight:750;background:#FAF3E8;color:var(--muted);border:1px solid #EADDC9;padding:1px 6px;border-radius:6px">${badgeText}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:2px;line-height:1.35">${item.desc}</div>
-          <a href="${item.url}" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--brand);text-decoration:underline;word-break:break-all">${item.url} &rarr;</a>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:2px;line-height:1.35">${escPrompt(item.desc)}</div>
+          <a href="${escPrompt(safeUrl || '#')}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--brand);text-decoration:underline;word-break:break-all">${escPrompt(item.url)} &rarr;</a>
         </div>
         <div class="placement-card-actions">
           <button type="button" class="btn-action-mini" title="Geser Urutan Naik" onclick="moveImportantLinkAdmin(${idx}, -1)" ${isFirst ? 'disabled' : ''}>
@@ -4524,8 +4328,9 @@ function renderAdminToolsAsdos() {
   container.innerHTML = list.map((item, idx) => {
     const isFirst = idx === 0;
     const isLast = idx === list.length - 1;
-    const toolName = item.name || item.title || 'Tool Asdos';
-    const badgeText = item.badge || item.platform || 'Tool';
+    const toolName = escPrompt(item.name || item.title || 'Tool Asdos');
+    const badgeText = escPrompt(item.badge || item.platform || 'Tool');
+    const safeUrl = (window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl) ? window.ASDOS_SEC.safeHttpUrl(item.url || '') : '#';
 
     return `
       <div class="placement-card-item">
@@ -4534,8 +4339,8 @@ function renderAdminToolsAsdos() {
             <strong style="font-size:14px;color:var(--brand-dark)">${toolName}</strong>
             <span style="font-size:10.5px;font-weight:750;background:#FAF3E8;color:var(--muted);border:1px solid #EADDC9;padding:1px 6px;border-radius:6px">${badgeText}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:2px;line-height:1.35">${item.desc}</div>
-          <a href="${item.url}" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--brand);text-decoration:underline;word-break:break-all">${item.url} &rarr;</a>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:2px;line-height:1.35">${escPrompt(item.desc)}</div>
+          <a href="${escPrompt(safeUrl || '#')}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--brand);text-decoration:underline;word-break:break-all">${escPrompt(item.url)} &rarr;</a>
         </div>
         <div class="placement-card-actions">
           <button type="button" class="btn-action-mini" title="Geser Urutan Naik" onclick="moveToolAsdosAdmin(${idx}, -1)" ${isFirst ? 'disabled' : ''}>
@@ -4644,6 +4449,9 @@ function moveToolAsdosAdmin(idx, dir) {
 // 6. PROMPT GALLERY STUDIO LOGIC (KLASIFIKASI + MODAL EDITOR + LIVE PREVIEW)
 // ==========================================================================
 function escPrompt(str) {
+  if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+    return window.ASDOS_SEC.escapeHtml(str);
+  }
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
@@ -4818,8 +4626,12 @@ function updateAdminPromptLivePreview() {
     || 'Teks ringkas kartu depan muncul di sini...';
   const imgUrl = (document.getElementById('inPromptImage')?.value || '').trim();
 
-  const visHtml = imgUrl
-    ? `<img src="${escPrompt(imgUrl)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
+  const safePreviewImg = (window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl)
+    ? window.ASDOS_SEC.safeHttpUrl(imgUrl, { allowRelative: true, allowDataImage: true })
+    : imgUrl;
+
+  const visHtml = safePreviewImg
+    ? `<img src="${escPrompt(safePreviewImg)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`
     : `<div class="admin-pg-thumb-empty"><span>${escPrompt(cat)}</span></div>`;
 
   box.innerHTML = `
@@ -4960,8 +4772,11 @@ function renderAdminPrompts() {
     const roleLabel = role === 'style' ? 'Gaya Visual' : (role === 'revision' ? 'Aturan Revisi' : 'Jenis Video');
     const safeId = escPrompt(p.id);
     const isHidden = !!p.isHidden;
-    const thumbHtml = p.imageUrl
-      ? `<img src="${escPrompt(p.imageUrl)}" alt="${escPrompt(p.title)}">`
+    const safeThumbUrl = (window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl)
+      ? window.ASDOS_SEC.safeHttpUrl(p.imageUrl || '', { allowRelative: true, allowDataImage: true })
+      : (p.imageUrl || '');
+    const thumbHtml = safeThumbUrl
+      ? `<img src="${escPrompt(safeThumbUrl)}" alt="${escPrompt(p.title)}">`
       : `<div class="admin-pg-thumb-empty">
            <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
            <span>Klik Edit untuk Tambah Visual</span>
@@ -5568,9 +5383,21 @@ async function resolveTikTokInput() {
   setHofStatus('Menghubungi server untuk membaca ID video & thumbnail TikTok...', false);
 
   try {
+    const adminToken = (window.LMS_DB && window.LMS_DB.getAdminAccessToken) ? await window.LMS_DB.getAdminAccessToken() : '';
+    if (!adminToken) {
+      setHofStatus('Sesi Admin valid diperlukan untuk mengambil link TikTok.', true);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Ambil Video Otomatis';
+      }
+      return;
+    }
     const resp = await fetch(RESOLVE_TIKTOK_ENDPOINT, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + adminToken
+      },
       body: JSON.stringify({ url: rawUrl })
     });
     const data = await resp.json().catch(() => ({ ok: false }));
@@ -5750,8 +5577,107 @@ function renderAdminDraftInbox() {
   renderAdminPrompts();
 }
 
+function setCloudBackupStatus(msg, isError) {
+  const el = document.getElementById('cloudBackupStatusMsg');
+  if (!el) return;
+  el.style.display = 'block';
+  el.textContent = msg;
+  el.style.borderColor = isError ? 'var(--danger-ink)' : 'var(--leaf-line)';
+  el.style.color = isError ? 'var(--danger-ink)' : 'var(--go-dark)';
+  el.style.background = isError ? 'var(--danger-bg)' : 'var(--leaf)';
+}
+
+async function runManualCloudBackup() {
+  const btn = document.getElementById('btnRunManualCloudBackup');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Mencadangkan ke Cloud...';
+  }
+  setCloudBackupStatus('Membuat snapshot JSON dan menyimpannya ke bucket privat lms-backups...', false);
+  const res = window.LMS_DB && window.LMS_DB.triggerDailyBackupNow ? await window.LMS_DB.triggerDailyBackupNow() : { success: false, message: 'Fitur backup belum siap.' };
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'Jalankan Backup Cloud Sekarang';
+  }
+  if (res.success && res.data) {
+    const d = res.data;
+    const kb = d.bytes ? Math.round(Number(d.bytes) / 1024) + ' KB' : '-';
+    setCloudBackupStatus(`Backup berhasil: ${d.filename || 'snapshot.json'} (${kb}).`, false);
+    window.showToast('Backup Cloud harian berhasil dibuat!');
+    loadCloudBackupList();
+  } else {
+    setCloudBackupStatus(res.message || 'Gagal menjalankan backup Cloud.', true);
+    window.showToast(res.message || 'Gagal menjalankan backup Cloud.');
+  }
+}
+
+async function loadCloudBackupList() {
+  const box = document.getElementById('cloudBackupListBox');
+  if (!box) return;
+  box.innerHTML = '<span style="color:var(--muted)">Memuat daftar arsip Cloud...</span>';
+  const res = window.LMS_DB && window.LMS_DB.listCloudBackups ? await window.LMS_DB.listCloudBackups() : { success: false, files: [] };
+  if (!res.success) {
+    box.innerHTML = `<div style="color:var(--danger-ink);font-size:12.5px">${escPrompt(res.message || 'Gagal memuat arsip Cloud.')}</div>`;
+    return;
+  }
+  const files = Array.isArray(res.files) ? res.files : [];
+  if (files.length === 0) {
+    box.innerHTML = '<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;background:#FAF6EE">Belum ada snapshot di bucket <code>lms-backups</code>. Klik <strong>Jalankan Backup Cloud Sekarang</strong> untuk membuat cadangan pertama.</div>';
+    return;
+  }
+  box.innerHTML = files.slice(0, 15).map(f => {
+    const fname = escPrompt(f.name || '');
+    const kb = f.size ? Math.round(Number(f.size) / 1024) + ' KB' : '-';
+    const ts = f.updated_at ? new Date(f.updated_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#FFFFFF;margin-bottom:8px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:13px;color:var(--brand-dark)">${fname}</strong>
+          <div style="font-size:11.5px;color:var(--muted)">${escPrompt(kb)}${ts ? (' • ' + escPrompt(ts)) : ''}</div>
+        </div>
+        <button type="button" class="btn-subtle" style="padding:6px 12px;font-size:12px" data-fname="${fname}" onclick="downloadCloudBackupFile(this.dataset.fname)">Unduh JSON</button>
+      </div>
+    `;
+  }).join('');
+}
+
+async function downloadCloudBackupFile(filename) {
+  if (!filename || !window.LMS_DB || !window.LMS_DB.getBackupDownloadPayload) return;
+  window.showToast('Mengunduh ' + filename + '...');
+  const res = await window.LMS_DB.getBackupDownloadPayload(filename);
+  if (!res.success) {
+    window.showToast(res.message || 'Gagal mengunduh snapshot.');
+    return;
+  }
+  const jsonStr = typeof res.data === 'string' ? res.data : JSON.stringify(res.data, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = String(filename).replace(/[^a-zA-Z0-9._-]/g, '');
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+async function loadProtectedAdminData() {
+  if (window.LMS_DB && window.LMS_DB.syncWhitelistFromSupabase) {
+    await window.LMS_DB.syncWhitelistFromSupabase(false).catch(() => {});
+  }
+  if (window.LMS_DB && window.LMS_DB.syncGlobalSettingsFromSupabase) {
+    await window.LMS_DB.syncGlobalSettingsFromSupabase({ force: false }).catch(() => {});
+  }
+  renderWhitelistTable();
+  loadAdminActivationCode();
+  refreshCategorySelect();
+  loadInfoData();
+  renderAdminHallOfFame();
+  renderAdminPrompts();
+  renderAdminDraftInbox();
+  loadAdminReviews(false);
+  loadCloudBackupList();
+}
+
 // Init
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   checkAdminAuth();
   renderWhitelistTable();
   loadAdminActivationCode();
@@ -5790,8 +5716,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const cfg = window.LMS_DB.getSupabaseConfig();
   if (cfg.url) document.getElementById('sbUrlInput').value = cfg.url;
   if (cfg.anonKey) document.getElementById('sbKeyInput').value = cfg.anonKey;
-  if (window.LMS_DB && window.LMS_DB.getCurrentAdmin && window.LMS_DB.getCurrentAdmin()) {
-    loadAdminReviews(false);
+
+  const verifiedAdmin = (window.LMS_DB && window.LMS_DB.ensureAdminSession)
+    ? await window.LMS_DB.ensureAdminSession()
+    : null;
+  checkAdminAuth();
+  if (verifiedAdmin) {
+    await loadProtectedAdminData();
   }
 });
 </script>

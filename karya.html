@@ -906,9 +906,10 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261217-saf1"></script>
-<script src="lms-core.js?v=20261217-saf1"></script>
-<script src="lms-nav.js?v=20261217-saf1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
+<script src="lms-nav.js?v=20261217-sec1"></script>
 <script>
 (function () {
   'use strict';
@@ -1073,6 +1074,9 @@
   }
 
   function escapeHtml(str) {
+    if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+      return window.ASDOS_SEC.escapeHtml(str);
+    }
     return String(str || '').replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });

@@ -476,7 +476,8 @@
   </section>
 </main>
 
-<script src="lms-db.js?v=20261209-egress1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
 <script>
 const RATING_TEXTS = {
   1: 'Perlu banyak perbaikan',
@@ -491,6 +492,9 @@ let identityMode = 'whitelist'; // 'whitelist' | 'forgot'
 let activeSessionStudent = null;
 
 function escSafe(str) {
+  if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+    return window.ASDOS_SEC.escapeHtml(str);
+  }
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 

@@ -4,6 +4,20 @@
 *dump*.html
 *test*.html
 
+# Secrets & Internal Documentation (Keep Local Only, Never Expose on GitHub Pages/Vercel)
+apikey.txt
+.env
+.env.*
+*.ps1
+prd.md
+revisi.md
+ZettBOT.md
+studio-prompts-comparison.md
+studio-prompts-original-backup.json
+sandbox-data/
+yt-dlp.exe
+*.vtt
+
 # OS Files
 Thumbs.db
 ehthumbs.db

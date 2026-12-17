@@ -30,48 +30,14 @@
   ];
   const KEY_DEVICE_TOKEN = 'asdos_lms_device_token_v1';
   const KEY_SESSION_FALLBACK = 'asdos_lms_student_session_fallback_v1';
+  const KEY_STUDENT_JWT = 'asdos_lms_student_jwt_v1';
+  const KEY_STUDENT_JWT_FALLBACK = 'asdos_lms_student_jwt_fb_v1';
+  const KEY_ADMIN_AUTH = 'asdos_admin_jwt_v1';
+  const KEY_ADMIN_SESSION = 'asdos_admin_session_v1';
+  const KEY_ADMIN_TRUST = 'asdos_admin_trusted_device_v1';
 
-  function evictHeavyCachesFromLocalStorage() {
-    try {
-      const toRemove = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && (k.startsWith('asdos_builder_card_') || k === KEY_HALL_OF_FAME || k === 'asdos_lms_local_reviews_v1')) {
-          toRemove.push(k);
-        }
-      }
-      toRemove.forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
-    } catch(e){}
-  }
-
-  function safeSetLocalStorage(key, value, isCritical) {
-    try {
-      localStorage.setItem(key, value);
-      return true;
-    } catch(e) {
-      if (isCritical) {
-        evictHeavyCachesFromLocalStorage();
-        try {
-          localStorage.setItem(key, value);
-          return true;
-        } catch(e2) {
-          try { localStorage.removeItem(KEY_PROMPTS); } catch(e3){}
-          try {
-            localStorage.setItem(key, value);
-            return true;
-          } catch(e4) {}
-        }
-      }
-      return false;
-    }
-  }
-
-  // Default Seed Whitelist (Contoh pembeli Lynk.id untuk testing)
-  const DEFAULT_WHITELIST = [
-    { email: 'peserta@gmail.com', username: 'Budi Pratama', dateAdded: '2026-10-20T08:00:00.000Z', note: 'Pembeli Lynk.id Batch 1' },
-    { email: 'alumni@asdosdigital.com', username: 'Dewi Kreatif', dateAdded: '2026-10-21T10:30:00.000Z', note: 'Early Bird Lynk.id' },
-    { email: 'demo@lynk.id', username: 'Member Demo', dateAdded: '2026-10-22T14:15:00.000Z', note: 'Akun Demo Review' }
-  ];
+  // Default Seed Whitelist kosong di sisi klien (whitelist asli hanya di Supabase)
+  const DEFAULT_WHITELIST = [];
 
   // Default Seed Info & Tools Asdos (Sesuai Database Notion Akademi Animasi Asdos)
   const DEFAULT_INFO = {
@@ -454,21 +420,303 @@
     }
   }
 
+  // ==========================================================================
+  // SECURE STORAGE & JWT SESSION ENGINE (STUDENT & ADMIN AUTO-REFRESH)
+  // ==========================================================================
+  function evictHeavyCachesFromLocalStorage() {
+    try {
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith('asdos_builder_card_') || k === KEY_HALL_OF_FAME || k === 'asdos_lms_local_reviews_v1')) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach(k => { try { localStorage.removeItem(k); } catch(e){} });
+    } catch(e){}
+  }
+
+  function safeSetLocalStorage(key, value, isCritical) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch(e) {
+      if (isCritical) {
+        evictHeavyCachesFromLocalStorage();
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch(e2) {
+          try { localStorage.removeItem(KEY_PROMPTS); } catch(e3){}
+          try {
+            localStorage.setItem(key, value);
+            return true;
+          } catch(e4) {}
+        }
+      }
+      return false;
+    }
+  }
+
+  function getStudentJwtRecord() {
+    try {
+      const raw = localStorage.getItem(KEY_STUDENT_JWT);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.accessToken) return parsed;
+      }
+    } catch(e) {}
+    try {
+      const fb = sessionStorage.getItem(KEY_STUDENT_JWT_FALLBACK);
+      if (fb) {
+        const parsedFb = JSON.parse(fb);
+        if (parsedFb && parsedFb.accessToken) return parsedFb;
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  function saveStudentJwtRecord(rec) {
+    if (!rec || !rec.accessToken) return false;
+    const serialized = JSON.stringify(rec);
+    safeSetLocalStorage(KEY_STUDENT_JWT, serialized, true);
+    try { sessionStorage.setItem(KEY_STUDENT_JWT_FALLBACK, serialized); } catch(e){}
+    return true;
+  }
+
+  function clearStudentJwtRecord() {
+    try { localStorage.removeItem(KEY_STUDENT_JWT); } catch(e){}
+    try { sessionStorage.removeItem(KEY_STUDENT_JWT_FALLBACK); } catch(e){}
+  }
+
+  let activeStudentJwtRefreshPromise = null;
+
+  async function getValidStudentAccessToken() {
+    const rec = getStudentJwtRecord();
+    if (!rec || !rec.accessToken) return '';
+    const now = Date.now();
+    if (rec.expiresAt && now < (Number(rec.expiresAt) - 60000)) {
+      return String(rec.accessToken);
+    }
+    if (!rec.refreshToken) {
+      return rec.expiresAt && now < Number(rec.expiresAt) ? String(rec.accessToken) : '';
+    }
+    if (activeStudentJwtRefreshPromise) return activeStudentJwtRefreshPromise;
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) return '';
+
+    activeStudentJwtRefreshPromise = (async () => {
+      try {
+        const cleanUrl = cleanSupabaseUrl(cfg.url);
+        const resp = await fetch(`${cleanUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ refresh_token: rec.refreshToken })
+        });
+        if (!resp.ok) {
+          if (resp.status === 400 || resp.status === 401) {
+            clearStudentJwtRecord();
+          }
+          return '';
+        }
+        const data = await resp.json().catch(() => null);
+        if (!data || !data.access_token) return '';
+        const nextRec = {
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || rec.refreshToken,
+          expiresAt: Date.now() + ((Number(data.expires_in) || 3600) * 1000),
+          email: rec.email || (data.user && data.user.email ? String(data.user.email).toLowerCase() : '')
+        };
+        saveStudentJwtRecord(nextRec);
+        return String(nextRec.accessToken);
+      } catch(e) {
+        return '';
+      } finally {
+        activeStudentJwtRefreshPromise = null;
+      }
+    })();
+
+    return activeStudentJwtRefreshPromise;
+  }
+
+  function getAdminJwtRecord() {
+    try {
+      const sRaw = sessionStorage.getItem(KEY_ADMIN_SESSION);
+      if (sRaw) {
+        const parsed = JSON.parse(sRaw);
+        if (parsed && parsed.accessToken) return parsed;
+      }
+    } catch(e) {}
+    try {
+      const lRaw = localStorage.getItem(KEY_ADMIN_AUTH);
+      if (lRaw) {
+        const parsedL = JSON.parse(lRaw);
+        if (parsedL && parsedL.accessToken) {
+          try { sessionStorage.setItem(KEY_ADMIN_SESSION, JSON.stringify(parsedL)); } catch(e){}
+          return parsedL;
+        }
+      }
+    } catch(e) {}
+    return null;
+  }
+
+  function saveAdminJwtRecord(rec) {
+    if (!rec || !rec.accessToken || !rec.email) return false;
+    const serialized = JSON.stringify(rec);
+    try { sessionStorage.setItem(KEY_ADMIN_SESSION, serialized); } catch(e){}
+    safeSetLocalStorage(KEY_ADMIN_AUTH, serialized, true);
+    return true;
+  }
+
+  function clearAdminJwtRecord() {
+    try { sessionStorage.removeItem(KEY_ADMIN_SESSION); } catch(e){}
+    try { localStorage.removeItem(KEY_ADMIN_AUTH); } catch(e){}
+    try { localStorage.removeItem(KEY_ADMIN_TRUST); } catch(e){}
+  }
+
+  async function verifyAdminJwtServerSide(cleanUrl, anonKey, accessToken) {
+    if (!cleanUrl || !anonKey || !accessToken) return false;
+    try {
+      const resp = await fetch(`${cleanUrl}/rest/v1/rpc/is_lms_admin`, {
+        method: 'POST',
+        headers: {
+          'apikey': anonKey,
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: '{}'
+      });
+      if (!resp.ok) return false;
+      const val = await resp.json().catch(() => false);
+      return val === true;
+    } catch(e) {
+      return false;
+    }
+  }
+
+  let activeAdminJwtRefreshPromise = null;
+
+  async function getValidAdminAccessToken() {
+    const rec = getAdminJwtRecord();
+    if (!rec || !rec.accessToken) return '';
+    const now = Date.now();
+    if (rec.expiresAt && now < (Number(rec.expiresAt) - 60000)) {
+      return String(rec.accessToken);
+    }
+    if (!rec.refreshToken) {
+      clearAdminJwtRecord();
+      return '';
+    }
+    if (activeAdminJwtRefreshPromise) return activeAdminJwtRefreshPromise;
+
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) return '';
+
+    activeAdminJwtRefreshPromise = (async () => {
+      try {
+        const cleanUrl = cleanSupabaseUrl(cfg.url);
+        const resp = await fetch(`${cleanUrl}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ refresh_token: rec.refreshToken })
+        });
+        if (!resp.ok) {
+          clearAdminJwtRecord();
+          return '';
+        }
+        const data = await resp.json().catch(() => null);
+        if (!data || !data.access_token) {
+          clearAdminJwtRecord();
+          return '';
+        }
+        const stillAdmin = await verifyAdminJwtServerSide(cleanUrl, cfg.anonKey, data.access_token);
+        if (!stillAdmin) {
+          clearAdminJwtRecord();
+          return '';
+        }
+        const cleanEmail = (rec.email || (data.user && data.user.email) || '').trim().toLowerCase();
+        const nextRec = {
+          email: cleanEmail,
+          name: rec.name || cleanEmail.split('@')[0],
+          role: rec.role || 'admin',
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || rec.refreshToken,
+          expiresAt: Date.now() + ((Number(data.expires_in) || 3600) * 1000),
+          verifiedAdminAt: Date.now(),
+          loggedInAt: rec.loggedInAt || new Date().toISOString()
+        };
+        saveAdminJwtRecord(nextRec);
+        return String(nextRec.accessToken);
+      } catch(e) {
+        return '';
+      } finally {
+        activeAdminJwtRefreshPromise = null;
+      }
+    })();
+
+    return activeAdminJwtRefreshPromise;
+  }
+
+  async function ensureAdminSession() {
+    const token = await getValidAdminAccessToken();
+    if (!token) return null;
+    const rec = getAdminJwtRecord();
+    if (!rec || !rec.accessToken) return null;
+
+    // Verifikasi ulang hak admin di server minimal setiap 10 menit
+    const cfg = getSupabaseConfig();
+    if (cfg && cfg.url && cfg.anonKey && (!rec.verifiedAdminAt || (Date.now() - Number(rec.verifiedAdminAt)) > 10 * 60 * 1000)) {
+      const ok = await verifyAdminJwtServerSide(cleanSupabaseUrl(cfg.url), cfg.anonKey, token);
+      if (!ok) {
+        clearAdminJwtRecord();
+        return null;
+      }
+      rec.verifiedAdminAt = Date.now();
+      saveAdminJwtRecord(rec);
+    }
+    return rec;
+  }
+
+  async function buildSupabaseHeaders(mode, extra) {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) return null;
+    let bearer = '';
+    if (mode === 'admin') {
+      bearer = await getValidAdminAccessToken();
+      if (!bearer) return null;
+    } else if (mode === 'student') {
+      bearer = await getValidStudentAccessToken();
+      if (!bearer) return null;
+    } else if (mode === 'student_or_admin') {
+      bearer = (await getValidAdminAccessToken()) || (await getValidStudentAccessToken()) || cfg.anonKey;
+    } else {
+      bearer = cfg.anonKey;
+    }
+    return Object.assign({
+      'apikey': cfg.anonKey,
+      'Authorization': `Bearer ${bearer}`
+    }, extra || {});
+  }
+
   async function syncSingleWhitelistEmailFromSupabase(email) {
     const cleanEmail = String(email || '').trim().toLowerCase();
     if (!cleanEmail) return null;
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) return null;
+    const headers = await buildSupabaseHeaders('student');
+    if (!headers) return null;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(
         `${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}&select=email,username,note,created_at&limit=1`,
-        {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
-        }
+        { headers }
       );
       if (!resp.ok) return null;
       const rows = await resp.json();
@@ -499,9 +747,9 @@
           currentStudent.username = remoteUsername;
           currentStudent.name = remoteUsername;
           currentStudent.hasSetUsername = true;
-          try {
-            localStorage.setItem(KEY_SESSION, JSON.stringify(currentStudent));
-          } catch(e){}
+          const ser = JSON.stringify(currentStudent);
+          safeSetLocalStorage(KEY_SESSION, ser, true);
+          try { sessionStorage.setItem(KEY_SESSION_FALLBACK, ser); } catch(e){}
         }
       }
       return normalized;
@@ -519,12 +767,14 @@
 
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) return false;
+    const adminHeaders = await buildSupabaseHeaders('admin');
+    if (!adminHeaders) return false;
 
     if (!force) {
       try {
         const lastAt = Number(localStorage.getItem(KEY_WHITELIST_SYNC_AT) || 0);
         const curList = getWhitelist();
-        if (lastAt && (Date.now() - lastAt) < WHITELIST_SYNC_TTL_MS && Array.isArray(curList) && curList.length > DEFAULT_WHITELIST.length) {
+        if (lastAt && (Date.now() - lastAt) < WHITELIST_SYNC_TTL_MS && Array.isArray(curList) && curList.length > 0) {
           return true;
         }
       } catch(e){}
@@ -534,10 +784,7 @@
       try {
         const cleanUrl = cleanSupabaseUrl(cfg.url);
         const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?select=email,username,note,created_at`, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
+          headers: adminHeaders
         });
         if (!resp.ok) return false;
         const remoteList = await resp.json();
@@ -614,18 +861,18 @@
   const KEY_ACTIVATION_CONFIG = 'asdos_lms_activation_config_v1';
   const DEFAULT_ACTIVATION_CONFIG = {
     isEnabled: true,
-    code: 'MEMBER2026',
-    note: 'Aktivasi Mandiri Member'
+    code: '',
+    note: 'Aktivasi Mandiri Member (Divalidasi Server)'
   };
 
   function getActivationConfig() {
     try {
       const raw = localStorage.getItem(KEY_ACTIVATION_CONFIG);
-      if (!raw) return DEFAULT_ACTIVATION_CONFIG;
+      if (!raw) return Object.assign({}, DEFAULT_ACTIVATION_CONFIG);
       const parsed = JSON.parse(raw);
       return Object.assign({}, DEFAULT_ACTIVATION_CONFIG, parsed);
     } catch(e) {
-      return DEFAULT_ACTIVATION_CONFIG;
+      return Object.assign({}, DEFAULT_ACTIVATION_CONFIG);
     }
   }
 
@@ -654,69 +901,55 @@
       return { success: false, message: 'Format alamat email tidak valid.' };
     }
 
-    const config = getActivationConfig();
-    if (!config.isEnabled) {
-      return {
-        success: false,
-        message: 'Fitur aktivasi mandiri saat ini dinonaktifkan oleh administrator. Silakan hubungi admin.'
-      };
+    // SEC-03: Validasi kode aktivasi wajib dilakukan di server melalui RPC redeem_activation_code
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: false, message: 'Layanan aktivasi server sedang tidak tersedia.' };
     }
 
-    const expectedCode = (config.code || 'MEMBER2026').trim().toUpperCase();
-    if (cleanCode !== expectedCode) {
-      return {
-        success: false,
-        message: 'Kode akses tidak valid. Pastikan kode yang dimasukkan tepat atau hubungi admin.'
-      };
+    let redeemData = null;
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/rest/v1/rpc/redeem_activation_code`, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_email: cleanEmail, p_code: cleanCode })
+      });
+      redeemData = await resp.json().catch(() => null);
+      if (!resp.ok || !redeemData || redeemData.ok !== true) {
+        return {
+          success: false,
+          message: (redeemData && redeemData.message) ? String(redeemData.message) : 'Kode akses tidak valid atau aktivasi dibatasi.'
+        };
+      }
+    } catch(e) {
+      return { success: false, message: 'Gagal memverifikasi kode aktivasi ke server. Silakan coba lagi.' };
     }
 
-    // 1. Daftarkan email ke Whitelist lokal
+    // Simpan ke daftar lokal sesi ini agar UI mengenali email saat kirim OTP
     const currentList = getWhitelist();
-    let existing = currentList.find(item => item.email.toLowerCase() === cleanEmail);
-    const noteText = `Aktivasi Mandiri (Kode: ${cleanCode})`;
-    if (!existing) {
+    if (!currentList.some(item => item && item.email && item.email.toLowerCase() === cleanEmail)) {
       currentList.push({
         email: cleanEmail,
         username: '',
         hasSetUsername: false,
         dateAdded: new Date().toISOString(),
-        note: noteText
+        note: 'Aktivasi Mandiri (Terverifikasi Server)'
       });
       saveWhitelist(currentList);
     }
 
-    // 2. Daftarkan email ke Supabase whitelist_students
-    const cfg = getSupabaseConfig();
-    if (cfg.url && cfg.anonKey) {
-      try {
-        const cleanUrl = cleanSupabaseUrl(cfg.url);
-        await fetch(`${cleanUrl}/rest/v1/whitelist_students?on_conflict=email`, {
-          method: 'POST',
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates'
-          },
-          body: JSON.stringify({
-            email: cleanEmail,
-            note: noteText
-          })
-        });
-      } catch(e) {
-        console.warn('Gagal sinkron aktivasi mandiri ke Supabase:', e);
-      }
-    }
-
-    // 3. Minta kirim OTP
+    // Kirim OTP resmi Supabase Auth ke email peserta
     const otpRes = await requestStudentOtp(cleanEmail);
     if (otpRes.success) {
       return {
         success: true,
         email: cleanEmail,
-        message: 'Kode aktivasi valid! Kode OTP masuk telah dikirim ke email Anda.',
-        demoOtp: otpRes.demoOtp,
-        isDemo: otpRes.isDemo
+        message: 'Kode aktivasi valid! Kode OTP masuk telah dikirim ke email Anda.'
       };
     } else {
       return {
@@ -879,23 +1112,19 @@
       try { sessionStorage.setItem(KEY_SESSION_FALLBACK, serialized); } catch(e){}
     }
 
-    // 3. Sinkronkan ke Supabase jika terhubung
+    // 3. Sinkronkan username ke Supabase melalui RPC aman berbasis Student JWT
     const cfg = getSupabaseConfig();
-    if (cfg && cfg.url && cfg.anonKey) {
+    const stuHeaders = await buildSupabaseHeaders('student', { 'Content-Type': 'application/json' });
+    if (cfg && cfg.url && stuHeaders) {
       try {
         const cleanUrl = cleanSupabaseUrl(cfg.url);
         await Promise.race([
-          fetch(`${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}`, {
-            method: 'PATCH',
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`,
-              'Content-Type': 'application/json',
-              'Prefer': 'return=minimal'
-            },
-            body: JSON.stringify({ username: cleanUsername })
+          fetch(`${cleanUrl}/rest/v1/rpc/update_own_student_username`, {
+            method: 'POST',
+            headers: stuHeaders,
+            body: JSON.stringify({ p_username: cleanUsername })
           }).catch(() => {}),
-          new Promise(r => setTimeout(r, 1500))
+          new Promise(r => setTimeout(r, 1800))
         ]);
       } catch(e){}
     }
@@ -908,20 +1137,19 @@
     try { deviceToken = localStorage.getItem(KEY_DEVICE_TOKEN) || ''; } catch(e){}
     if (deviceToken) {
       const cfg = getSupabaseConfig();
-      if (cfg && cfg.url && cfg.anonKey) {
+      const stuHeaders = await buildSupabaseHeaders('student');
+      if (cfg && cfg.url && stuHeaders) {
         try {
           const cleanUrl = cleanSupabaseUrl(cfg.url);
           await fetch(`${cleanUrl}/rest/v1/trusted_devices?device_token=eq.${encodeURIComponent(deviceToken)}`, {
             method: 'DELETE',
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`
-            }
+            headers: stuHeaders
           });
         } catch(e) {}
       }
       try { localStorage.removeItem(KEY_DEVICE_TOKEN); } catch(e){}
     }
+    clearStudentJwtRecord();
     try {
       localStorage.removeItem(KEY_SESSION);
     } catch(e){}
@@ -958,40 +1186,18 @@
   async function requestStudentOtp(email) {
     if (!email) return { success: false, message: 'Email wajib diisi.' };
     const cleanEmail = email.trim().toLowerCase();
-
-    // 1. Validasi Whitelist Lynk.id (query 1 email saja agar hemat egress)
-    let isWhitelisted = isEmailWhitelisted(cleanEmail);
-    if (!isWhitelisted) {
-      await syncSingleWhitelistEmailFromSupabase(cleanEmail);
-      isWhitelisted = isEmailWhitelisted(cleanEmail);
-      if (!isWhitelisted) {
-        return {
-          success: false,
-          reason: 'not_whitelisted',
-          message: 'Email belum terdaftar di whitelist pembelian Lynk.id. Pastikan email sama persis dengan saat membeli kelas.'
-        };
-      }
-    }
-
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) {
-      return {
-        success: true,
-        email: cleanEmail,
-        isDemo: true,
-        demoOtp: '291026',
-        message: 'Koneksi Supabase belum aktif. Gunakan kode verifikasi: 291026'
-      };
+      return { success: false, message: 'Layanan login server belum terkonfigurasi.' };
     }
 
-    // Bypass kode uji coba untuk akun demo / offline test
-    if (cleanEmail === 'peserta@gmail.com' || cleanEmail === 'demo@lynk.id' || cleanEmail.includes('demo')) {
+    // 1. Validasi Whitelist Lynk.id melalui RPC aman (tidak membuka tabel whitelist_students ke publik)
+    const wlCheck = await verifyWhitelistEmailInCloud(cleanEmail);
+    if (!wlCheck || !wlCheck.found) {
       return {
-        success: true,
-        email: cleanEmail,
-        isDemo: true,
-        demoOtp: '291026',
-        message: 'Akun Demo: Kode verifikasi percobaan Anda adalah 291026'
+        success: false,
+        reason: 'not_whitelisted',
+        message: 'Email belum terdaftar di whitelist pembelian Lynk.id. Pastikan email sama persis dengan saat membeli kelas.'
       };
     }
 
@@ -1010,18 +1216,14 @@
         return {
           success: true,
           email: cleanEmail,
-          message: 'Kode OTP 6-digit telah dikirim ke email ' + cleanEmail + '. Periksa kotak masuk atau folder spam.'
+          message: 'Kode OTP telah dikirim ke email ' + cleanEmail + '. Periksa kotak masuk atau folder spam.'
         };
       } else {
         const errJson = await resp.json().catch(() => ({}));
-        // Fallback darurat jika kuota default SMTP Supabase terlewati (rate-limit)
-        if (resp.status === 429 || resp.status === 400) {
+        if (resp.status === 429) {
           return {
-            success: true,
-            email: cleanEmail,
-            isDemo: true,
-            demoOtp: '291026',
-            message: 'Kode OTP verifikasi: 291026 (Mailer Supabase: ' + (errJson.msg || 'kuota demo aktif') + ')'
+            success: false,
+            message: 'Terlalu banyak permintaan kode OTP. Mohon tunggu 60 detik lalu coba lagi.'
           };
         }
         return {
@@ -1044,67 +1246,80 @@
     const cleanEmail = email.trim().toLowerCase();
     const cleanToken = token.trim();
 
-    // 1. Cek Demo Bypass Code
-    const isDemoBypass = (cleanToken === '291026' || cleanToken === '123456');
-    let verifySuccess = isDemoBypass;
-
     const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: false, message: 'Layanan verifikasi Supabase tidak aktif.' };
+    }
     const cleanUrl = cleanSupabaseUrl(cfg.url);
 
-    // 2. Verifikasi ke Supabase Auth jika bukan demo bypass
-    if (!isDemoBypass && cfg.url && cfg.anonKey) {
-      try {
-        const resp = await fetch(`${cleanUrl}/auth/v1/verify`, {
-          method: 'POST',
-          headers: {
-            'apikey': cfg.anonKey,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            type: 'email',
-            email: cleanEmail,
-            token: cleanToken
-          })
-        });
+    // SEC-03: Verifikasi WAJIB ke Supabase Auth /auth/v1/verify (ZERO backdoor bypass)
+    let authPayload = null;
+    try {
+      const resp = await fetch(`${cleanUrl}/auth/v1/verify`, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.anonKey,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          type: 'email',
+          email: cleanEmail,
+          token: cleanToken
+        })
+      });
 
-        if (resp.ok) {
-          verifySuccess = true;
-        } else {
-          const errData = await resp.json().catch(() => ({}));
-          return {
-            success: false,
-            message: errData.msg || errData.message || 'Kode OTP salah atau sudah kadaluarsa. Silakan periksa kembali email Anda.'
-          };
-        }
-      } catch(e) {
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
         return {
           success: false,
-          message: 'Gagal memverifikasi kode OTP: ' + e.message
+          message: errData.msg || errData.message || 'Kode OTP salah atau sudah kadaluarsa. Silakan periksa kembali email Anda.'
         };
       }
+      authPayload = await resp.json().catch(() => null);
+    } catch(e) {
+      return {
+        success: false,
+        message: 'Gagal memverifikasi kode OTP: ' + e.message
+      };
     }
 
-    if (!verifySuccess) {
-      return { success: false, message: 'Kode OTP tidak valid.' };
+    if (!authPayload || !authPayload.access_token) {
+      return { success: false, message: 'Sesi otentikasi server tidak diterima. Silakan coba ulangi login.' };
     }
 
-    // 2.5 Sinkronkan data email siswa ini saja dari Supabase agar status username terbaca
-    if (cfg.url && cfg.anonKey) {
-      try { await syncSingleWhitelistEmailFromSupabase(cleanEmail); } catch(e){}
+    // Simpan JWT asli siswa
+    saveStudentJwtRecord({
+      accessToken: authPayload.access_token,
+      refreshToken: authPayload.refresh_token || '',
+      expiresAt: Date.now() + ((Number(authPayload.expires_in) || 3600) * 1000),
+      email: cleanEmail
+    });
+
+    // Pastikan data email member tersinkron ke lokal memakai JWT terverifikasi
+    const syncedRow = await syncSingleWhitelistEmailFromSupabase(cleanEmail);
+    if (!syncedRow) {
+      clearStudentJwtRecord();
+      return {
+        success: false,
+        reason: 'not_whitelisted',
+        message: 'Email ini belum terdaftar di whitelist Lynk.id.'
+      };
     }
 
-    // 3. Login lokal
+    // Login lokal
     const loginResult = loginStudent(cleanEmail);
     if (!loginResult.success) {
+      clearStudentJwtRecord();
       return loginResult;
     }
 
     // Bersihkan device token lama agar tidak bentrok dengan sesi baru
     try { localStorage.removeItem(KEY_DEVICE_TOKEN); } catch(e){}
 
-    // 4. Pengelolaan Trusted Device (Maksimal 2 Perangkat & 60 Hari)
+    // 4. Pengelolaan Trusted Device memakai Student JWT (Maksimal 2 Perangkat & 60 Hari)
     let deviceNotice = '';
-    if (trustDevice && cfg.url && cfg.anonKey) {
+    const stuHeaders = await buildSupabaseHeaders('student');
+    if (trustDevice && stuHeaders) {
       try {
         const randomBytes = new Uint8Array(24);
         if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
@@ -1117,39 +1332,28 @@
         const expiresAt = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString();
         const nowIso = new Date().toISOString();
 
-        // Cek perangkat aktif saat ini untuk email ini
         const checkResp = await fetch(`${cleanUrl}/rest/v1/trusted_devices?student_email=eq.${encodeURIComponent(cleanEmail)}&select=id,device_name,last_active&order=last_active.asc`, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
+          headers: stuHeaders
         });
 
         if (checkResp.ok) {
           const activeDevices = await checkResp.json();
-          // Jika sudah ada 2 perangkat atau lebih, hapus perangkat terlama (auto-rotate session)
           if (Array.isArray(activeDevices) && activeDevices.length >= 2) {
             const oldest = activeDevices[0];
             await fetch(`${cleanUrl}/rest/v1/trusted_devices?id=eq.${oldest.id}`, {
               method: 'DELETE',
-              headers: {
-                'apikey': cfg.anonKey,
-                'Authorization': `Bearer ${cfg.anonKey}`
-              }
+              headers: stuHeaders
             });
             deviceNotice = 'Batas 2 perangkat aktif: Sesi pada perangkat lama (' + (oldest.device_name || 'perangkat lain') + ') telah dikeluarkan otomatis.';
           }
         }
 
-        // Simpan perangkat baru ke Supabase
         const postResp = await fetch(`${cleanUrl}/rest/v1/trusted_devices`, {
           method: 'POST',
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`,
+          headers: Object.assign({}, stuHeaders, {
             'Content-Type': 'application/json',
             'Prefer': 'return=minimal'
-          },
+          }),
           body: JSON.stringify({
             student_email: cleanEmail,
             device_token: deviceToken,
@@ -1159,7 +1363,6 @@
           })
         });
 
-        // Hanya simpan token perangkat lokal jika server benar-benar menerima POST-nya
         if (postResp && postResp.ok) {
           safeSetLocalStorage(KEY_DEVICE_TOKEN, deviceToken, true);
         }
@@ -1177,25 +1380,41 @@
   }
 
   async function checkTrustedDeviceSession() {
-    const deviceToken = localStorage.getItem(KEY_DEVICE_TOKEN);
+    let deviceToken = '';
+    try { deviceToken = localStorage.getItem(KEY_DEVICE_TOKEN) || ''; } catch(e){}
     const existingStudent = getCurrentStudent();
+    const validJwt = await getValidStudentAccessToken();
+
+    // Transisi ketat JWT (SEC-01/SEC-04): sesi lama tanpa JWT diminta 1x login ulang OTP
+    if (!validJwt) {
+      if (existingStudent || deviceToken) {
+        await logoutStudent();
+        return {
+          authenticated: false,
+          kicked: true,
+          message: 'Pembaruan keamanan aktif: silakan login ulang 1x dengan kode OTP email untuk mengaktifkan sesi aman.'
+        };
+      }
+      return { authenticated: false, student: null };
+    }
 
     if (!deviceToken) {
+      if (existingStudent && existingStudent.email && !isEmailWhitelisted(existingStudent.email)) {
+        await syncSingleWhitelistEmailFromSupabase(existingStudent.email);
+      }
       return { authenticated: !!existingStudent, student: existingStudent };
     }
 
     const cfg = getSupabaseConfig();
-    if (!cfg || !cfg.url || !cfg.anonKey) {
+    const stuHeaders = await buildSupabaseHeaders('student');
+    if (!cfg || !cfg.url || !stuHeaders) {
       return { authenticated: !!existingStudent, student: existingStudent };
     }
 
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(`${cleanUrl}/rest/v1/trusted_devices?device_token=eq.${encodeURIComponent(deviceToken)}&select=id,student_email,device_name,expires_at`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+        headers: stuHeaders
       });
 
       if (!resp.ok) {
@@ -1204,9 +1423,7 @@
 
       const rows = await resp.json();
       if (!Array.isArray(rows) || rows.length === 0) {
-        // Token tidak ada di Supabase (dikeluarkan karena login di perangkat ke-3)
-        logoutStudent();
-        localStorage.removeItem(KEY_DEVICE_TOKEN);
+        await logoutStudent();
         return {
           authenticated: false,
           kicked: true,
@@ -1217,9 +1434,7 @@
       const dev = rows[0];
       const isExpired = new Date(dev.expires_at) < new Date();
       if (isExpired) {
-        // Masa 60 hari berakhir
-        logoutStudent();
-        localStorage.removeItem(KEY_DEVICE_TOKEN);
+        await logoutStudent();
         return {
           authenticated: false,
           expired: true,
@@ -1227,24 +1442,17 @@
         };
       }
 
-      // Perbarui last_active di background
       const nowIso = new Date().toISOString();
       fetch(`${cleanUrl}/rest/v1/trusted_devices?id=eq.${dev.id}`, {
         method: 'PATCH',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json'
-        },
+        headers: Object.assign({}, stuHeaders, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ last_active: nowIso })
       }).catch(() => {});
 
-      // Pastikan email perangkat terverifikasi ada di whitelist lokal + username terbaru (query 1 baris saja)
       if (!isEmailWhitelisted(dev.student_email)) {
         try { await syncSingleWhitelistEmailFromSupabase(dev.student_email); } catch(e){}
       }
 
-      // Set sesi murid lokal jika belum ada
       loginStudent(dev.student_email);
       return {
         authenticated: true,
@@ -1297,7 +1505,8 @@
   function isDayAccessible(dayNumber) {
     if (dayNumber === 1 || dayNumber === '1') return true;
     const student = getCurrentStudent();
-    if (!student || !student.email) return false;
+    const jwt = getStudentJwtRecord();
+    if (!student || !student.email || !jwt || !jwt.accessToken) return false;
     return isEmailWhitelisted(student.email);
   }
 
@@ -1618,15 +1827,18 @@
       const randHex = Math.random().toString(16).slice(2, 8);
       const objectPath = `${folder}/${Date.now()}-${randHex}.${ext}`;
 
+      const headers = await buildSupabaseHeaders('admin', {
+        'Content-Type': blob.type || 'image/jpeg',
+        'x-upsert': 'true',
+        'cache-control': '31536000'
+      });
+      if (!headers) {
+        return { success: false, url: '', storage: false, status: 401, message: 'Login Admin dibutuhkan untuk mengunggah media ke Cloud.' };
+      }
+
       const resp = await fetch(`${cleanUrl}/storage/v1/object/${STORAGE_MEDIA_BUCKET}/${objectPath}`, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': blob.type || 'image/jpeg',
-          'x-upsert': 'true',
-          'cache-control': '31536000'
-        },
+        headers,
         body: blob
       });
 
@@ -1634,9 +1846,9 @@
         const publicUrl = `${cleanUrl}/storage/v1/object/public/${STORAGE_MEDIA_BUCKET}/${objectPath}`;
         return { success: true, url: publicUrl, storage: true };
       }
-      return { success: true, url: dataUrl, storage: false, status: resp.status };
+      return { success: false, url: '', storage: false, status: resp.status, message: 'Gagal mengunggah gambar (' + resp.status + ').' };
     } catch(e) {
-      return { success: true, url: dataUrl, storage: false };
+      return { success: false, url: '', storage: false, message: e.message };
     }
   }
 
@@ -2128,14 +2340,17 @@
         };
       });
 
+      const headers = await buildSupabaseHeaders('admin', {
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      });
+      if (!headers) {
+        return { success: false, status: 401, reason: 'Sesi Admin valid diperlukan untuk mengubah daftar member.' };
+      }
+
       const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?on_conflict=email`, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
+        headers,
         body: JSON.stringify(payload)
       });
 
@@ -2158,6 +2373,8 @@
   const KEY_SETTINGS_VERSIONS = 'asdos_lms_settings_versions_v1';
   const SETTINGS_META_TTL_MS = 10 * 60 * 1000;
   const CORE_SETTINGS_KEYS = ['courses', 'info_settings', 'prompts', 'prompt_categories', 'activation_code_config'];
+  const PUBLIC_CORE_SETTINGS_KEYS = ['courses', 'info_settings', 'prompt_categories'];
+  const MEMBER_CORE_SETTINGS_KEYS = ['courses', 'info_settings', 'prompts', 'prompt_categories'];
   let activeGlobalSyncPromise = null;
 
   function isAdminContextPage() {
@@ -2311,15 +2528,15 @@
     if (!cfg || !cfg.url || !cfg.anonKey || !key) return false;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const headers = await buildSupabaseHeaders('admin', {
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      });
+      if (!headers) return false;
       const updatedAt = new Date().toISOString();
       const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?on_conflict=key`, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
+        headers,
         body: JSON.stringify({
           key: key,
           value: value,
@@ -2340,18 +2557,15 @@
     if (!cfg || !cfg.url || !cfg.anonKey || !key) return null;
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const headers = await buildSupabaseHeaders('student_or_admin');
+      if (!headers) return null;
       const meta = getSettingsVersionsMeta();
       const hasLocal = isLocalGlobalSettingPresent(key);
 
       if (!force && hasLocal && meta.updatedAtByKey[key]) {
         const headResp = await fetch(
           `${cleanUrl}/rest/v1/lms_global_settings?key=eq.${encodeURIComponent(key)}&select=updated_at&limit=1`,
-          {
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`
-            }
-          }
+          { headers }
         );
         if (headResp.ok) {
           const headRows = await headResp.json();
@@ -2362,10 +2576,7 @@
       }
 
       const resp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?key=eq.${encodeURIComponent(key)}&select=value,updated_at&limit=1`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+        headers
       });
       if (!resp.ok) return null;
       const rows = await resp.json();
@@ -2379,100 +2590,6 @@
       return null;
     } catch(e) {
       return null;
-    }
-  }
-
-  async function fetchAllStudentProgressFromSupabase(email) {
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const cfg = getSupabaseConfig();
-    if (!cleanEmail || !cfg || !cfg.url || !cfg.anonKey) return { synced: false, count: 0 };
-    try {
-      const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(
-        `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&select=course_id,progress_state,last_active`,
-        {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
-        }
-      );
-      if (!resp.ok) return { synced: false, count: 0 };
-      const rows = await resp.json();
-      if (!Array.isArray(rows) || rows.length === 0) return { synced: true, count: 0 };
-
-      let latestModActivity = null;
-      try {
-        const rawLast = localStorage.getItem('asdos_lms_last_activity_v1');
-        if (rawLast) latestModActivity = JSON.parse(rawLast);
-      } catch(e) {}
-
-      rows.forEach(row => {
-        if (!row || !row.course_id || !row.progress_state) return;
-        const cid = String(row.course_id);
-        const remote = row.progress_state;
-
-        if (cid === 'core_7day_summary' && remote.days && typeof remote.days === 'object') {
-          try {
-            const rawLocal = localStorage.getItem('asdos_lms_progress_v32');
-            const localDays = rawLocal ? JSON.parse(rawLocal) : {};
-            let changed = false;
-            Object.keys(remote.days).forEach(dayKey => {
-              const rArr = remote.days[dayKey];
-              if (!Array.isArray(rArr)) return;
-              const lArr = Array.isArray(localDays[dayKey]) ? localDays[dayKey] : [];
-              const merged = rArr.map((val, idx) => Boolean(val) || Boolean(lArr[idx]));
-              if (merged.filter(Boolean).length > lArr.filter(Boolean).length) {
-                localDays[dayKey] = merged;
-                changed = true;
-              }
-            });
-            if (changed) {
-              localStorage.setItem('asdos_lms_progress_v32', JSON.stringify(localDays));
-            }
-          } catch(e) {}
-          return;
-        }
-
-        try {
-          let localState = null;
-          const rawLocal = localStorage.getItem('asdos_module_progress_' + cid);
-          if (rawLocal) localState = JSON.parse(rawLocal);
-
-          const remoteTs = Date.parse(remote.updatedAt || row.last_active || '') || 0;
-          const localTs = Date.parse((localState && localState.updatedAt) || '') || 0;
-          const shouldAdopt = !localState
-            || (remote.completed && !localState.completed)
-            || (remoteTs > localTs && !(localState.completed && !remote.completed));
-
-          if (shouldAdopt) {
-            localStorage.setItem('asdos_module_progress_' + cid, JSON.stringify(remote));
-          }
-          if (remote.completed || (localState && localState.completed)) {
-            localStorage.setItem('asdos_module_completed_' + cid, 'true');
-          }
-
-          if (remoteTs > (Date.parse((latestModActivity && latestModActivity.updatedAt) || '') || 0)) {
-            latestModActivity = {
-              kind: 'module',
-              cardId: cid,
-              cardIndex: remote.cardIndex || 0,
-              totalCards: remote.totalCards || 1,
-              completed: Boolean(remote.completed),
-              updatedAt: remote.updatedAt || row.last_active
-            };
-          }
-        } catch(e) {}
-      });
-
-      if (latestModActivity) {
-        try {
-          localStorage.setItem('asdos_lms_last_activity_v1', JSON.stringify(latestModActivity));
-        } catch(e) {}
-      }
-      return { synced: true, count: rows.length };
-    } catch(e) {
-      return { synced: false, count: 0 };
     }
   }
 
@@ -2518,21 +2635,25 @@
     const cfg = getSupabaseConfig();
     if (cleanEmail && cfg && cfg.url && cfg.anonKey) {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      fetch(`${cleanUrl}/rest/v1/student_progress?on_conflict=student_email,course_id`, {
-        method: 'POST',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
-        body: JSON.stringify({
-          student_email: cleanEmail,
-          course_id: cardId,
-          progress_state: nextState,
-          last_active: nextState.updatedAt
-        })
-      }).catch(() => {});
+      (async () => {
+        try {
+          const headers = await buildSupabaseHeaders('student', {
+            'Content-Type': 'application/json',
+            'Prefer': 'resolution=merge-duplicates'
+          });
+          if (!headers) return;
+          await fetch(`${cleanUrl}/rest/v1/student_progress?on_conflict=student_email,course_id`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              student_email: cleanEmail,
+              course_id: cardId,
+              progress_state: nextState,
+              last_active: nextState.updatedAt
+            })
+          });
+        } catch(e) {}
+      })();
     }
     return true;
   }
@@ -2542,15 +2663,12 @@
     const cfg = getSupabaseConfig();
     if (!cleanEmail || !cardId || !cfg || !cfg.url || !cfg.anonKey) return null;
     try {
+      const headers = await buildSupabaseHeaders('student');
+      if (!headers) return null;
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(
         `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&course_id=eq.${encodeURIComponent(cardId)}&select=progress_state,last_active&limit=1`,
-        {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
-        }
+        { headers }
       );
       if (!resp.ok) return null;
       const rows = await resp.json();
@@ -2575,15 +2693,12 @@
     const cfg = getSupabaseConfig();
     if (!cleanEmail || !cfg || !cfg.url || !cfg.anonKey) return { synced: false, count: 0 };
     try {
+      const headers = await buildSupabaseHeaders('student');
+      if (!headers) return { synced: false, count: 0 };
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(
         `${cleanUrl}/rest/v1/student_progress?student_email=eq.${encodeURIComponent(cleanEmail)}&select=course_id,progress_state,last_active`,
-        {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
-        }
+        { headers }
       );
       if (!resp.ok) return { synced: false, count: 0 };
       const rows = await resp.json();
@@ -2677,8 +2792,14 @@
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) return false;
 
+    const hasAdminJwt = Boolean(getAdminJwtRecord()?.accessToken);
+    const hasStudentJwt = Boolean(getStudentJwtRecord()?.accessToken);
+    const expectedCoreKeys = (isAdminContextPage() && hasAdminJwt)
+      ? CORE_SETTINGS_KEYS
+      : ((hasAdminJwt || hasStudentJwt) ? MEMBER_CORE_SETTINGS_KEYS : PUBLIC_CORE_SETTINGS_KEYS);
+
     const meta = getSettingsVersionsMeta();
-    const coreCached = CORE_SETTINGS_KEYS.every(k => isLocalGlobalSettingPresent(k) && meta.updatedAtByKey[k]);
+    const coreCached = expectedCoreKeys.every(k => isLocalGlobalSettingPresent(k) && meta.updatedAtByKey[k]);
     if (!force && !includeBuilderCards && coreCached && (Date.now() - meta.lastMetaCheckAt) < SETTINGS_META_TTL_MS) {
       return true;
     }
@@ -2686,13 +2807,12 @@
     activeGlobalSyncPromise = (async () => {
       try {
         const cleanUrl = cleanSupabaseUrl(cfg.url);
+        const headers = await buildSupabaseHeaders('student_or_admin');
+        if (!headers) return false;
 
         // 1. Cek metadata ringan (~500 byte) — TIDAK mengunduh JSONB gambar jika versi sama
         const metaResp = await fetch(`${cleanUrl}/rest/v1/lms_global_settings?select=key,updated_at`, {
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': `Bearer ${cfg.anonKey}`
-          }
+          headers
         });
         if (!metaResp.ok) return false;
         const metaRows = await metaResp.json();
@@ -2702,6 +2822,7 @@
         metaRows.forEach(r => {
           if (!r || !r.key) return;
           if (!includeBuilderCards && r.key.startsWith('builder_card_')) return;
+          if (!isAdminContextPage() && (r.key === 'activation_code_config' || r.key === 'bot_mentor_rules')) return;
           const prevTs = meta.updatedAtByKey[r.key];
           if (forceDownload || !prevTs || prevTs !== r.updated_at || !isLocalGlobalSettingPresent(r.key)) {
             staleKeys.push(r.key);
@@ -2719,12 +2840,7 @@
         const inExpr = staleKeys.map(k => '"' + String(k).replace(/"/g, '\\"') + '"').join(',');
         const resp = await fetch(
           `${cleanUrl}/rest/v1/lms_global_settings?key=in.(${encodeURIComponent(inExpr)})&select=key,value,updated_at`,
-          {
-            headers: {
-              'apikey': cfg.anonKey,
-              'Authorization': `Bearer ${cfg.anonKey}`
-            }
-          }
+          { headers }
         );
         if (!resp.ok) return false;
         const rows = await resp.json();
@@ -2808,14 +2924,19 @@
     }
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?select=count`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
-      });
+      const adminHeaders = await buildSupabaseHeaders('admin');
+      const targetUrl = adminHeaders
+        ? `${cleanUrl}/rest/v1/whitelist_students?select=count`
+        : `${cleanUrl}/rest/v1/lms_global_settings?key=eq.courses&select=key&limit=1`;
+      const headers = adminHeaders || (await buildSupabaseHeaders('student_or_admin'));
+      const resp = await fetch(targetUrl, { headers });
       if (resp.ok) {
-        return { success: true, message: 'Koneksi ke Supabase Berhasil! Tabel terhubung dengan aman.' };
+        return {
+          success: true,
+          message: adminHeaders
+            ? 'Koneksi Supabase + Sesi Admin terverifikasi aman!'
+            : 'Koneksi ke Supabase Berhasil! Tabel pengaturan terhubung.'
+        };
       } else {
         const errText = await resp.text();
         return { success: false, message: `Gagal (${resp.status}): ${errText}` };
@@ -2837,218 +2958,26 @@
     setTimeout(() => { syncGlobalSettingsFromSupabase({ includeBuilderCards: isBuilderContextPage() }); }, 600);
   }
 
-  const SUPABASE_SQL_SCHEMA = `-- =====================================================================
--- ASDOS DIGITAL ACADEMY — SUPABASE DATABASE SCHEMA
--- Jalankan skrip ini di: Supabase Console -> SQL Editor -> New Query
--- =====================================================================
-
-CREATE TABLE IF NOT EXISTS public.whitelist_students (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  email TEXT UNIQUE NOT NULL,
-  username TEXT,
-  note TEXT DEFAULT 'Pembelian Lynk.id',
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
--- Pastikan kolom username tersedia jika tabel sudah pernah dibuat sebelumnya
-ALTER TABLE public.whitelist_students ADD COLUMN IF NOT EXISTS username TEXT;
-
-CREATE INDEX IF NOT EXISTS idx_whitelist_email ON public.whitelist_students(email);
-
--- Tabel Pengaturan Global LMS (Kurikulum, Thumbnail, Tools, Links, Modul)
-CREATE TABLE IF NOT EXISTS public.lms_global_settings (
-  key TEXT PRIMARY KEY,
-  value JSONB NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS public.trusted_devices (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  student_email TEXT NOT NULL,
-  device_token TEXT UNIQUE NOT NULL,
-  device_name TEXT,
-  expires_at TIMESTAMPTZ NOT NULL,
-  last_active TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_trusted_email ON public.trusted_devices(student_email);
-CREATE INDEX IF NOT EXISTS idx_trusted_token ON public.trusted_devices(device_token);
-
-CREATE TABLE IF NOT EXISTS public.course_categories (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  title TEXT NOT NULL,
-  subtitle TEXT,
-  display_order INT DEFAULT 1,
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS public.course_cards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  category_id UUID REFERENCES public.course_categories(id) ON DELETE CASCADE,
-  title TEXT NOT NULL,
-  badge TEXT,
-  description TEXT,
-  thumbnail TEXT,
-  video_url TEXT,
-  target_url TEXT,
-  is_free BOOLEAN DEFAULT false,
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS public.student_progress (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  student_email TEXT NOT NULL,
-  course_id TEXT NOT NULL,
-  progress_state JSONB NOT NULL DEFAULT '{}'::jsonb,
-  last_active TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
-  UNIQUE(student_email, course_id)
-);
-
-ALTER TABLE public.whitelist_students ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.lms_global_settings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.trusted_devices ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.course_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.course_cards ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.student_progress ENABLE ROW LEVEL SECURITY;
-
--- Kebijakan Akses Publik (Aman dengan Anon Key & Idempoten)
-DROP POLICY IF EXISTS "Akses publik baca whitelist" ON public.whitelist_students;
-CREATE POLICY "Akses publik baca whitelist" ON public.whitelist_students FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis whitelist" ON public.whitelist_students;
-CREATE POLICY "Akses publik tulis whitelist" ON public.whitelist_students FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update whitelist" ON public.whitelist_students;
-CREATE POLICY "Akses publik update whitelist" ON public.whitelist_students FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik baca settings" ON public.lms_global_settings;
-CREATE POLICY "Akses publik baca settings" ON public.lms_global_settings FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis settings" ON public.lms_global_settings;
-CREATE POLICY "Akses publik tulis settings" ON public.lms_global_settings FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update settings" ON public.lms_global_settings;
-CREATE POLICY "Akses publik update settings" ON public.lms_global_settings FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik baca devices" ON public.trusted_devices;
-CREATE POLICY "Akses publik baca devices" ON public.trusted_devices FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis devices" ON public.trusted_devices;
-CREATE POLICY "Akses publik tulis devices" ON public.trusted_devices FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus devices" ON public.trusted_devices;
-CREATE POLICY "Akses publik hapus devices" ON public.trusted_devices FOR DELETE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik update devices" ON public.trusted_devices;
-CREATE POLICY "Akses publik update devices" ON public.trusted_devices FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik untuk kategori kursus" ON public.course_categories;
-CREATE POLICY "Akses publik untuk kategori kursus" ON public.course_categories FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis kategori kursus" ON public.course_categories;
-CREATE POLICY "Akses publik tulis kategori kursus" ON public.course_categories FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update kategori kursus" ON public.course_categories;
-CREATE POLICY "Akses publik update kategori kursus" ON public.course_categories FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus kategori kursus" ON public.course_categories;
-CREATE POLICY "Akses publik hapus kategori kursus" ON public.course_categories FOR DELETE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik untuk kartu materi" ON public.course_cards;
-CREATE POLICY "Akses publik untuk kartu materi" ON public.course_cards FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis kartu materi" ON public.course_cards;
-CREATE POLICY "Akses publik tulis kartu materi" ON public.course_cards FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update kartu materi" ON public.course_cards;
-CREATE POLICY "Akses publik update kartu materi" ON public.course_cards FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus kartu materi" ON public.course_cards;
-CREATE POLICY "Akses publik hapus kartu materi" ON public.course_cards FOR DELETE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik baca progress" ON public.student_progress;
-CREATE POLICY "Akses publik baca progress" ON public.student_progress FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis progress" ON public.student_progress;
-CREATE POLICY "Akses publik tulis progress" ON public.student_progress FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update progress" ON public.student_progress;
-CREATE POLICY "Akses publik update progress" ON public.student_progress FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus whitelist" ON public.whitelist_students;
-CREATE POLICY "Akses publik hapus whitelist" ON public.whitelist_students FOR DELETE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus settings" ON public.lms_global_settings;
-CREATE POLICY "Akses publik hapus settings" ON public.lms_global_settings FOR DELETE USING (true);
-
--- Tabel Ulasan Bintang, Review Publik & Saran Privat Siswa
-CREATE TABLE IF NOT EXISTS public.student_reviews (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  student_email TEXT UNIQUE NOT NULL,
-  student_name TEXT NOT NULL,
-  rating INT NOT NULL CHECK (rating >= 1 AND rating <= 5),
-  review_text TEXT DEFAULT '',
-  suggestion_text TEXT DEFAULT '',
-  is_published BOOLEAN NOT NULL DEFAULT true,
-  is_suggestion_read BOOLEAN NOT NULL DEFAULT false,
-  trigger_source TEXT DEFAULT '',
-  created_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT timezone('utc'::text, now()) NOT NULL
-);
-
-CREATE INDEX IF NOT EXISTS idx_student_reviews_pub ON public.student_reviews(is_published, created_at DESC);
-
-ALTER TABLE public.student_reviews ENABLE ROW LEVEL SECURITY;
-
-DROP POLICY IF EXISTS "Akses publik baca ulasan" ON public.student_reviews;
-CREATE POLICY "Akses publik baca ulasan" ON public.student_reviews FOR SELECT USING (true);
-
-DROP POLICY IF EXISTS "Akses publik tulis ulasan" ON public.student_reviews;
-CREATE POLICY "Akses publik tulis ulasan" ON public.student_reviews FOR INSERT WITH CHECK (true);
-
-DROP POLICY IF EXISTS "Akses publik update ulasan" ON public.student_reviews;
-CREATE POLICY "Akses publik update ulasan" ON public.student_reviews FOR UPDATE USING (true);
-
-DROP POLICY IF EXISTS "Akses publik hapus ulasan" ON public.student_reviews;
-CREATE POLICY "Akses publik hapus ulasan" ON public.student_reviews FOR DELETE USING (true);
-
--- Bucket Storage Publik untuk Gambar Baru (Thumbnail, Prompt Gallery, & Step Modul)
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('lms-media', 'lms-media', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
-
-DROP POLICY IF EXISTS "Publik baca lms-media" ON storage.objects;
-CREATE POLICY "Publik baca lms-media" ON storage.objects FOR SELECT USING (bucket_id = 'lms-media');
-
-DROP POLICY IF EXISTS "Publik upload lms-media" ON storage.objects;
-CREATE POLICY "Publik upload lms-media" ON storage.objects FOR INSERT WITH CHECK (bucket_id = 'lms-media');
-
-DROP POLICY IF EXISTS "Publik update lms-media" ON storage.objects;
-CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (bucket_id = 'lms-media');
+  const SUPABASE_SQL_SCHEMA = `-- Skema database LMS kini dikelola melalui file migrasi Supabase resmi:
+-- 1. migrations/20261216_001_security_rls_hardening.sql
+-- 2. migrations/20261217_002_security_rpcs_and_auto_backup.sql
+-- Jalankan migrasi melalui Supabase CLI (supabase db push) atau SQL Editor Dashboard.
 `;
 
   // ==========================================================================
-  // ADMINISTRATOR AUTHENTICATION (PASSWORD-BASED VIA SUPABASE)
+  // ADMINISTRATOR AUTHENTICATION (SUPABASE AUTH JWT + public.admin_users)
   // ==========================================================================
-  const ALLOWED_ADMIN_EMAILS = [
-    'haniyo.sakyamuni@gmail.com',
-    'hamisesashanu@gmail.com'
-  ];
-  const KEY_ADMIN_SESSION = 'asdos_admin_session_v1';
-
   function isAdminEmail(email) {
-    if (!email) return false;
-    const clean = email.trim().toLowerCase();
-    return ALLOWED_ADMIN_EMAILS.includes(clean);
+    const clean = String(email || '').trim().toLowerCase();
+    if (!clean) return false;
+    const cur = getCurrentAdmin();
+    return Boolean(cur && cur.email && String(cur.email).trim().toLowerCase() === clean);
   }
 
   async function loginAdminWithPassword(email, password) {
     const clean = (email || '').trim().toLowerCase();
-    if (!isAdminEmail(clean)) {
-      return {
-        success: false,
-        message: 'Akses ditolak: Email ini tidak terdaftar sebagai Administrator Asdos.'
-      };
+    if (!clean || !clean.includes('@')) {
+      return { success: false, message: 'Masukkan email Administrator yang valid.' };
     }
     if (!password) {
       return { success: false, message: 'Password wajib diisi.' };
@@ -3056,12 +2985,6 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
 
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) {
-      // Fallback lokal sementara
-      if (password === 'admin123') {
-        const adminSession = { email: clean, name: clean.split('@')[0], loggedInAt: new Date().toISOString() };
-        sessionStorage.setItem(KEY_ADMIN_SESSION, JSON.stringify(adminSession));
-        return { success: true, admin: adminSession };
-      }
       return { success: false, message: 'Koneksi Supabase belum terkonfigurasi.' };
     }
 
@@ -3079,27 +3002,51 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
         })
       });
 
-      if (resp.ok) {
-        const data = await resp.json();
-        const adminSession = {
-          email: clean,
-          name: clean.split('@')[0],
-          accessToken: data.access_token,
-          loggedInAt: new Date().toISOString()
-        };
-        sessionStorage.setItem(KEY_ADMIN_SESSION, JSON.stringify(adminSession));
-        return { success: true, admin: adminSession };
-      } else {
+      if (!resp.ok) {
         const errJson = await resp.json().catch(() => ({}));
         let errMsg = errJson.error_description || errJson.msg || '';
         if (errMsg.includes('Invalid login credentials')) {
-          errMsg = 'Password salah atau akun admin belum dibuat di Supabase.';
+          errMsg = 'Email atau password salah, atau akun belum dibuat di Supabase Auth.';
         }
         return {
           success: false,
-          message: errMsg || 'Password salah. Periksa kembali atau gunakan link buat sandi baru.'
+          message: errMsg || 'Login gagal. Periksa email dan password Anda.'
         };
       }
+
+      const data = await resp.json().catch(() => null);
+      if (!data || !data.access_token) {
+        return { success: false, message: 'Server tidak mengembalikan token sesi admin.' };
+      }
+
+      const isAdmin = await verifyAdminJwtServerSide(cleanUrl, cfg.anonKey, data.access_token);
+      if (!isAdmin) {
+        fetch(`${cleanUrl}/auth/v1/logout`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${data.access_token}`
+          }
+        }).catch(() => {});
+        clearAdminJwtRecord();
+        return {
+          success: false,
+          message: 'Akses ditolak: Akun ini belum terdaftar pada tabel Administrator (public.admin_users).'
+        };
+      }
+
+      const rec = {
+        email: clean,
+        name: clean.split('@')[0],
+        role: 'admin',
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || '',
+        expiresAt: Date.now() + ((Number(data.expires_in) || 3600) * 1000),
+        verifiedAdminAt: Date.now(),
+        loggedInAt: new Date().toISOString()
+      };
+      saveAdminJwtRecord(rec);
+      return { success: true, admin: rec };
     } catch(e) {
       return { success: false, message: 'Gagal menghubungi server: ' + e.message };
     }
@@ -3107,10 +3054,10 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
 
   async function sendAdminPasswordReset(email) {
     const clean = (email || '').trim().toLowerCase();
-    if (!isAdminEmail(clean)) {
+    if (!clean || !clean.includes('@')) {
       return {
         success: false,
-        message: 'Akses ditolak: Hanya email Administrator resmi yang dapat meminta reset password.'
+        message: 'Masukkan alamat email Administrator yang valid terlebih dahulu.'
       };
     }
 
@@ -3133,7 +3080,7 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
       if (resp.ok) {
         return {
           success: true,
-          message: 'Tautan pengaturan password baru telah dikirim ke ' + clean + '. Silakan periksa inbox Gmail Anda.'
+          message: 'Jika email terdaftar sebagai Administrator, tautan pengaturan ulang password telah dikirim ke ' + clean + '.'
         };
       } else {
         const errJson = await resp.json().catch(() => ({}));
@@ -3145,85 +3092,27 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
   }
 
   function getCurrentAdmin() {
-    try {
-      const raw = sessionStorage.getItem(KEY_ADMIN_SESSION);
-      if (!raw) return null;
-      return JSON.parse(raw);
-    } catch(e) {
-      return null;
-    }
+    const rec = getAdminJwtRecord();
+    if (!rec || !rec.accessToken) return null;
+    return rec;
   }
 
   function logoutAdmin() {
-    sessionStorage.removeItem(KEY_ADMIN_SESSION);
-    return true;
-  }
-
-  const KEY_ADMIN_TRUST = 'asdos_admin_trusted_device_v1';
-  const ADMIN_TRUST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-
-  function saveAdminBiometricTrust(adminObj, credentialIdB64) {
-    if (!adminObj || !adminObj.email || !isAdminEmail(adminObj.email) || !credentialIdB64) {
-      return false;
+    const rec = getAdminJwtRecord();
+    const cfg = getSupabaseConfig();
+    clearAdminJwtRecord();
+    if (rec && rec.accessToken && cfg && cfg.url && cfg.anonKey) {
+      try {
+        const cleanUrl = cleanSupabaseUrl(cfg.url);
+        fetch(`${cleanUrl}/auth/v1/logout`, {
+          method: 'POST',
+          headers: {
+            'apikey': cfg.anonKey,
+            'Authorization': `Bearer ${rec.accessToken}`
+          }
+        }).catch(() => {});
+      } catch(e) {}
     }
-    const clean = adminObj.email.trim().toLowerCase();
-    const payload = {
-      email: clean,
-      name: (adminObj.name && adminObj.name.trim()) ? adminObj.name.trim() : clean.split('@')[0],
-      credentialIdB64: String(credentialIdB64),
-      createdAt: new Date().toISOString(),
-      expiresAt: Date.now() + ADMIN_TRUST_TTL_MS
-    };
-    try {
-      localStorage.setItem(KEY_ADMIN_TRUST, JSON.stringify(payload));
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function getAdminBiometricTrust() {
-    try {
-      const raw = localStorage.getItem(KEY_ADMIN_TRUST);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.email || !parsed.credentialIdB64 || !isAdminEmail(parsed.email)) {
-        return null;
-      }
-      if (parsed.expiresAt && Date.now() > Number(parsed.expiresAt)) {
-        localStorage.removeItem(KEY_ADMIN_TRUST);
-        return null;
-      }
-      return parsed;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function restoreAdminSessionFromBiometric() {
-    const trust = getAdminBiometricTrust();
-    if (!trust) {
-      return { success: false, message: 'Kunci Face ID / Biometrik tidak ditemukan atau sudah kedaluwarsa.' };
-    }
-    const sessionData = {
-      email: trust.email,
-      name: trust.name || trust.email.split('@')[0],
-      role: 'admin',
-      via: 'biometric',
-      loginAt: new Date().toISOString()
-    };
-    try {
-      sessionStorage.setItem(KEY_ADMIN_SESSION, JSON.stringify(sessionData));
-      return { success: true, admin: sessionData };
-    } catch (e) {
-      return { success: false, message: 'Gagal menyimpan sesi browser.' };
-    }
-  }
-
-  function clearAdminBiometricTrust() {
-    try {
-      localStorage.removeItem(KEY_ADMIN_TRUST);
-    } catch (e) {}
     return true;
   }
 
@@ -3264,12 +3153,11 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     }
 
     try {
+      const headers = await buildSupabaseHeaders('student');
+      if (!headers) return false;
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?student_email=eq.${encodeURIComponent(cleanEmail)}&select=id&limit=1`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+        headers
       });
       if (!resp.ok) return false;
       const rows = await resp.json();
@@ -3288,11 +3176,6 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     if (!cleanEmail || !cleanEmail.includes('@')) {
       return { found: false, username: '' };
     }
-    const localList = getWhitelist();
-    const localItem = localList.find(it => it && String(it.email || '').trim().toLowerCase() === cleanEmail);
-    if (localItem) {
-      return { found: true, username: (localItem.username || '').trim() };
-    }
 
     const cfg = getSupabaseConfig();
     if (!cfg || !cfg.url || !cfg.anonKey) {
@@ -3301,16 +3184,20 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
 
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/whitelist_students?email=eq.${encodeURIComponent(cleanEmail)}&select=email,username&limit=1`, {
+      const resp = await fetch(`${cleanUrl}/rest/v1/rpc/check_student_email_whitelisted`, {
+        method: 'POST',
         headers: {
           'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+          'Authorization': `Bearer ${cfg.anonKey}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ p_email: cleanEmail })
       });
       if (!resp.ok) return { found: false, username: '' };
-      const rows = await resp.json();
-      if (Array.isArray(rows) && rows.length > 0) {
-        return { found: true, username: String((rows[0] && rows[0].username) || '').trim() };
+      const data = await resp.json().catch(() => null);
+      const row = Array.isArray(data) ? data[0] : data;
+      if (row && row.found) {
+        return { found: true, username: String(row.username || '').trim() };
       }
       return { found: false, username: '' };
     } catch (e) {
@@ -3338,7 +3225,6 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
       return { success: false, message: 'Tuliskan review singkat atau saran Anda terlebih dahulu.' };
     }
 
-    // Jika allowOverwrite === false (mis. form publik tanpa OTP), tolak jika email ini sudah pernah ulasan
     if (!allowOverwrite) {
       const exists = await hasStudentSubmittedReview(cleanEmail);
       if (exists) {
@@ -3350,8 +3236,6 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
       }
     }
 
-    // Auto-Publish Cerdas: hanya 4-5 bintang terverifikasi otomatis tampil;
-    // bintang 1-3 atau jalur lupa email (forceUnverifiedPending) masuk moderasi Admin dulu
     const isPublished = forceUnverifiedPending ? false : (ratingNum >= 4);
     const nowIso = new Date().toISOString();
 
@@ -3379,50 +3263,98 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
 
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const endpoint = allowOverwrite
-        ? `${cleanUrl}/rest/v1/student_reviews?on_conflict=student_email`
-        : `${cleanUrl}/rest/v1/student_reviews`;
       const preferHeader = allowOverwrite
         ? 'resolution=merge-duplicates,return=representation'
         : 'return=representation';
+      const studentHeaders = await buildSupabaseHeaders('student', {
+        'Content-Type': 'application/json',
+        'Prefer': preferHeader
+      });
 
-      const resp = await fetch(endpoint, {
+      if (studentHeaders) {
+        const endpoint = allowOverwrite
+          ? `${cleanUrl}/rest/v1/student_reviews?on_conflict=student_email`
+          : `${cleanUrl}/rest/v1/student_reviews`;
+
+        const resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: studentHeaders,
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) {
+          if (resp.status === 409) {
+            return {
+              success: false,
+              alreadyExists: true,
+              message: 'Email ini sudah pernah mengirimkan ulasan sebelumnya. Untuk mengubah ulasan, silakan login lewat Ruang Belajar.'
+            };
+          }
+          return { success: false, message: 'Gagal menyimpan ulasan (' + resp.status + '). Coba lagi sebentar lagi.' };
+        }
+
+        const rows = await resp.json().catch(() => []);
+        const saved = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'srv-' + Date.now(), created_at: nowIso }, payload);
+        try { localStorage.setItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail, '1'); } catch (e) {}
+        return { success: true, isPublished, review: saved };
+      }
+
+      // Jalur link ulasan publik (tanpa JWT student): lewat SECURITY DEFINER RPC
+      const rpcResp = await fetch(`${cleanUrl}/rest/v1/rpc/submit_public_student_review`, {
         method: 'POST',
         headers: {
           'apikey': cfg.anonKey,
           'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': preferHeader
+          'Content-Type': 'application/json'
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          p_student_email: cleanEmail,
+          p_student_name: cleanName.slice(0, 60),
+          p_rating: ratingNum,
+          p_review_text: reviewText.slice(0, 1000),
+          p_suggestion_text: suggestionText.slice(0, 1500),
+          p_trigger_source: triggerSource.slice(0, 40),
+          p_force_unverified_pending: forceUnverifiedPending
+        })
       });
 
-      if (!resp.ok) {
-        if (resp.status === 409) {
+      const rpcData = await rpcResp.json().catch(() => null);
+      if (!rpcResp.ok) {
+        const msg = (rpcData && rpcData.message) ? String(rpcData.message) : '';
+        if (rpcResp.status === 409 || msg.includes('ALREADY_SUBMITTED')) {
           return {
             success: false,
             alreadyExists: true,
             message: 'Email ini sudah pernah mengirimkan ulasan sebelumnya. Untuk mengubah ulasan, silakan login lewat Ruang Belajar.'
           };
         }
-        const errTxt = await resp.text().catch(() => '');
-        if (errTxt.includes('student_reviews') || resp.status === 404) {
-          return { success: false, message: 'Tabel ulasan belum aktif di Supabase. Hubungi Admin untuk menjalankan Skema SQL terbaru.' };
-        }
-        return { success: false, message: 'Gagal menyimpan ulasan (' + resp.status + '). Coba lagi sebentar lagi.' };
+        return { success: false, message: 'Gagal menyimpan ulasan (' + rpcResp.status + '). Coba lagi sebentar lagi.' };
       }
 
-      const rows = await resp.json().catch(() => []);
-      const saved = (Array.isArray(rows) && rows[0]) ? rows[0] : Object.assign({ id: 'srv-' + Date.now(), created_at: nowIso }, payload);
+      const row = Array.isArray(rpcData) ? rpcData[0] : rpcData;
+      if (row && row.already_exists) {
+        return {
+          success: false,
+          alreadyExists: true,
+          message: 'Email ini sudah pernah mengirimkan ulasan sebelumnya. Untuk mengubah ulasan, silakan login lewat Ruang Belajar.'
+        };
+      }
+      if (row && row.ok === false) {
+        return { success: false, message: row.message || 'Gagal menyimpan ulasan.' };
+      }
+
       try { localStorage.setItem(KEY_REVIEW_SUBMITTED_PREFIX + cleanEmail, '1'); } catch (e) {}
-      return { success: true, isPublished, review: saved };
+      return {
+        success: true,
+        isPublished: row && typeof row.is_published === 'boolean' ? row.is_published : isPublished,
+        review: Object.assign({ id: (row && row.id) || ('rpc-' + Date.now()), created_at: nowIso }, payload)
+      };
     } catch (e) {
       return { success: false, message: 'Koneksi sedang lambat. Gagal mengirim ulasan, silakan coba lagi.' };
     }
   }
 
-  // PENTING: Halaman publik (index.html) HANYA mengambil kolom publik (nama, rating, review, tanggal).
-  // Kolom suggestion_text dan student_email TIDAK PERNAH dimuat di landing page publik.
+  // PENTING: Halaman publik (index.html) HANYA membaca SQL view public_reviews (tanpa email & tanpa saran).
   async function fetchPublicReviews(limit = 30) {
     const safeLimit = Math.max(1, Math.min(100, Number(limit) || 30));
     const cfg = getSupabaseConfig();
@@ -3441,7 +3373,7 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
 
     try {
       const cleanUrl = cleanSupabaseUrl(cfg.url);
-      const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?is_published=eq.true&select=id,student_name,rating,review_text,created_at&order=created_at.desc&limit=${safeLimit}`, {
+      const resp = await fetch(`${cleanUrl}/rest/v1/public_reviews?select=id,student_name,rating,review_text,created_at&order=created_at.desc&limit=${safeLimit}`, {
         headers: {
           'apikey': cfg.anonKey,
           'Authorization': `Bearer ${cfg.anonKey}`
@@ -3463,12 +3395,13 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     }
 
     try {
+      const headers = await buildSupabaseHeaders('admin');
+      if (!headers) {
+        return { success: false, reviews: [], message: 'Sesi Admin valid diperlukan untuk melihat data ulasan & saran.' };
+      }
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?select=id,student_email,student_name,rating,review_text,suggestion_text,is_published,is_suggestion_read,trigger_source,created_at&order=created_at.desc&limit=200`, {
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+        headers
       });
       if (!resp.ok) {
         const errText = await resp.text().catch(() => '');
@@ -3503,15 +3436,17 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     }
 
     try {
+      const headers = await buildSupabaseHeaders('admin', {
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      });
+      if (!headers) {
+        return { success: false, message: 'Sesi Admin valid diperlukan.' };
+      }
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?id=eq.${encodeURIComponent(cleanId)}`, {
         method: 'PATCH',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
+        headers,
         body: JSON.stringify(cleanPatch)
       });
       if (!resp.ok) {
@@ -3536,13 +3471,12 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     }
 
     try {
+      const headers = await buildSupabaseHeaders('admin');
+      if (!headers) return { success: false, message: 'Sesi Admin valid diperlukan.' };
       const cleanUrl = cleanSupabaseUrl(cfg.url);
       const resp = await fetch(`${cleanUrl}/rest/v1/student_reviews?id=eq.${encodeURIComponent(cleanId)}`, {
         method: 'DELETE',
-        headers: {
-          'apikey': cfg.anonKey,
-          'Authorization': `Bearer ${cfg.anonKey}`
-        }
+        headers
       });
       if (!resp.ok) {
         return { success: false, message: 'Gagal menghapus ulasan (' + resp.status + ').' };
@@ -3550,6 +3484,88 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
       return { success: true };
     } catch (e) {
       return { success: false, message: 'Gagal menghapus ulasan: ' + e.message };
+    }
+  }
+
+  // ==========================================================================
+  // AUTO BACKUP HARIAN CLOUD (EDGE FUNCTION daily-db-backup, ADMIN JWT ONLY)
+  // ==========================================================================
+  async function triggerDailyBackupNow() {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: false, message: 'Konfigurasi Supabase belum tersedia.' };
+    }
+    const headers = await buildSupabaseHeaders('admin', { 'Content-Type': 'application/json' });
+    if (!headers) {
+      return { success: false, status: 401, message: 'Sesi Admin valid diperlukan untuk menjalankan backup.' };
+    }
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/functions/v1/daily-db-backup`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action: 'backup', source: 'admin_manual' })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { success: false, status: resp.status, message: (data && data.error) || ('Gagal backup (' + resp.status + ').') };
+      }
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, message: 'Koneksi gagal: ' + e.message };
+    }
+  }
+
+  async function listCloudBackups() {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: false, files: [], message: 'Konfigurasi Supabase belum tersedia.' };
+    }
+    const headers = await buildSupabaseHeaders('admin', { 'Content-Type': 'application/json' });
+    if (!headers) {
+      return { success: false, files: [], status: 401, message: 'Sesi Admin valid diperlukan.' };
+    }
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/functions/v1/daily-db-backup`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action: 'list' })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        return { success: false, files: [], status: resp.status, message: (data && data.error) || ('Gagal memuat daftar backup (' + resp.status + ').') };
+      }
+      return { success: true, files: Array.isArray(data.files) ? data.files : [] };
+    } catch (e) {
+      return { success: false, files: [], message: 'Koneksi gagal: ' + e.message };
+    }
+  }
+
+  async function getBackupDownloadPayload(filename) {
+    const cfg = getSupabaseConfig();
+    if (!cfg || !cfg.url || !cfg.anonKey) {
+      return { success: false, message: 'Konfigurasi Supabase belum tersedia.' };
+    }
+    const headers = await buildSupabaseHeaders('admin', { 'Content-Type': 'application/json' });
+    if (!headers) {
+      return { success: false, status: 401, message: 'Sesi Admin valid diperlukan.' };
+    }
+    try {
+      const cleanUrl = cleanSupabaseUrl(cfg.url);
+      const resp = await fetch(`${cleanUrl}/functions/v1/daily-db-backup`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action: 'download', filename: String(filename || '') })
+      });
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        return { success: false, status: resp.status, message: (errData && errData.error) || ('Gagal mengunduh (' + resp.status + ').') };
+      }
+      const data = await resp.json();
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, message: 'Koneksi gagal: ' + e.message };
     }
   }
 
@@ -3679,16 +3695,17 @@ CREATE POLICY "Publik update lms-media" ON storage.objects FOR UPDATE USING (buc
     testSupabaseConnection,
     syncAllLocalWhitelistToSupabase,
     SUPABASE_SQL_SCHEMA,
-    ALLOWED_ADMIN_EMAILS,
     isAdminEmail,
     loginAdminWithPassword,
     sendAdminPasswordReset,
     getCurrentAdmin,
     logoutAdmin,
-    saveAdminBiometricTrust,
-    getAdminBiometricTrust,
-    restoreAdminSessionFromBiometric,
-    clearAdminBiometricTrust,
+    getStudentAccessToken: getValidStudentAccessToken,
+    getAdminAccessToken: getValidAdminAccessToken,
+    ensureAdminSession,
+    triggerDailyBackupNow,
+    listCloudBackups,
+    getBackupDownloadPayload,
     exportAllData,
     importAllData
   };

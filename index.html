@@ -1081,8 +1081,9 @@
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-db.js?v=20261217-saf1"></script>
-<script src="lms-core.js?v=20261217-saf1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
 <script>
 function renderCurriculum() {
   const container = document.getElementById('publicDays');
@@ -1111,7 +1112,10 @@ function renderCurriculum() {
   // 2. Tampilkan Student Progress Banner jika sudah mulai belajar
   if (bannerArea) {
     if (overall.completedDays > 0 || currentStudent) {
-      const studentName = currentStudent ? currentStudent.name : 'Teman Belajar';
+      const studentName = escapePublicHtml(currentStudent ? currentStudent.name : 'Teman Belajar');
+      const safeNextUrl = (window.ASDOS_SEC && window.ASDOS_SEC.sanitizeNextUrl)
+        ? window.ASDOS_SEC.sanitizeNextUrl(overall.nextDayUrl || ('v3.2/day' + overall.nextDayToLearn + '-v3.2.html'), 'v3.2/day1-v3.2.html')
+        : (overall.nextDayUrl || ('v3.2/day' + overall.nextDayToLearn + '-v3.2.html'));
       bannerArea.innerHTML = `
         <div class="lms-progress-banner">
           <div class="lms-pb-text">
@@ -1119,7 +1123,7 @@ function renderCurriculum() {
             <p>Kamu sudah menuntaskan <strong>${overall.completedDays} dari 7 hari</strong> (${overall.percent}%). Lanjutkan langkah belajarmu hari ini.</p>
             <div class="lms-pb-bar"><div class="lms-pb-fill" style="width: ${overall.percent}%"></div></div>
           </div>
-          <a href="${overall.nextDayUrl || ('v3.1/day' + overall.nextDayToLearn + '-v3.1.html')}" class="lms-pb-btn">
+          <a href="${escapePublicHtml(safeNextUrl)}" class="lms-pb-btn">
             Lanjut Belajar Day ${overall.nextDayToLearn} &rarr;
           </a>
         </div>
@@ -1150,14 +1154,14 @@ function renderCurriculum() {
     }
 
     return `
-      <a href="${item.url}" class="day-card">
+      <a href="${escapePublicHtml(item.url)}" class="day-card">
         <div>
           <div class="day-header">
             <span class="day-num-tag">DAY ${item.day}</span>
             ${badgeHtml}
           </div>
-          <strong>${item.title}</strong>
-          <p>${item.desc}</p>
+          <strong>${escapePublicHtml(item.title)}</strong>
+          <p>${escapePublicHtml(item.desc)}</p>
         </div>
         <div style="font-size:13px;font-weight:800;color:var(--brand);margin-top:10px;text-align:right">
           Buka Materi &rarr;
@@ -1194,6 +1198,9 @@ let publicReviewsMerged = [];
 let showAllPublicReviews = false;
 
 function escapePublicHtml(str) {
+  if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+    return window.ASDOS_SEC.escapeHtml(str);
+  }
   return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 

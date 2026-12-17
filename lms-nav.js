@@ -43,6 +43,9 @@
   }
 
   function escapeHtml(str) {
+    if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+      return window.ASDOS_SEC.escapeHtml(str);
+    }
     return String(str || '').replace(/[&<>"']/g, function (c) {
       return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
     });

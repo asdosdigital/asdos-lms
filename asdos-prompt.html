@@ -2838,9 +2838,10 @@
   </div>
 </div>
 
-<script src="lms-db.js?v=20261217-saf1"></script>
-<script src="lms-core.js?v=20261217-saf1"></script>
-<script src="lms-nav.js?v=20261217-saf1"></script>
+<script src="lms-security.js?v=20261217-sec1"></script>
+<script src="lms-db.js?v=20261217-sec1"></script>
+<script src="lms-core.js?v=20261217-sec1"></script>
+<script src="lms-nav.js?v=20261217-sec1"></script>
 <script src="studio-prompt-catalog.js?v=20261213-st2"></script>
 <script src="studio-prompts-adapted.js?v=20261213-ap2"></script>
 <script>
@@ -3449,15 +3450,24 @@
 
         var frame = document.createElement('div');
         frame.className = 'poster-916-frame';
-        if (item.previewBg) frame.style.background = item.previewBg;
+        if (item.previewBg) {
+          frame.style.background = (window.ASDOS_SEC && window.ASDOS_SEC.safeCssBackground)
+            ? window.ASDOS_SEC.safeCssBackground(item.previewBg, '#F5ECD9')
+            : '';
+        }
 
         if (item.imageUrl) {
-          var img = document.createElement('img');
-          img.src = item.imageUrl;
-          img.alt = item.title;
-          img.loading = 'lazy';
-          img.draggable = false;
-          frame.appendChild(img);
+          var safeImg = (window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl)
+            ? window.ASDOS_SEC.safeHttpUrl(item.imageUrl, { allowRelative: true, allowDataImage: true })
+            : item.imageUrl;
+          if (safeImg) {
+            var img = document.createElement('img');
+            img.src = safeImg;
+            img.alt = item.title;
+            img.loading = 'lazy';
+            img.draggable = false;
+            frame.appendChild(img);
+          }
         }
 
         var badge = document.createElement('span');
@@ -3514,11 +3524,20 @@
 
         var frame = document.createElement('div');
         frame.className = 'poster-916-frame';
-        if (s.previewBg) frame.style.background = s.previewBg;
+        if (s.previewBg) {
+          frame.style.background = (window.ASDOS_SEC && window.ASDOS_SEC.safeCssBackground)
+            ? window.ASDOS_SEC.safeCssBackground(s.previewBg, '#F5ECD9')
+            : '';
+        }
 
-        if (s.imageUrl) {
+        var safeStyleImg = s.imageUrl
+          ? ((window.ASDOS_SEC && window.ASDOS_SEC.safeHttpUrl)
+            ? window.ASDOS_SEC.safeHttpUrl(s.imageUrl, { allowRelative: true, allowDataImage: true })
+            : s.imageUrl)
+          : '';
+        if (safeStyleImg) {
           var img = document.createElement('img');
-          img.src = s.imageUrl;
+          img.src = safeStyleImg;
           img.alt = s.title;
           img.loading = 'lazy';
           img.draggable = false;
@@ -4265,9 +4284,25 @@
       var timerId = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
 
       try {
+        var authToken = '';
+        if (window.LMS_DB) {
+          if (window.LMS_DB.getStudentAccessToken) {
+            authToken = await window.LMS_DB.getStudentAccessToken().catch(function () { return ''; });
+          }
+          if (!authToken && window.LMS_DB.getAdminAccessToken) {
+            authToken = await window.LMS_DB.getAdminAccessToken().catch(function () { return ''; });
+          }
+        }
+        if (!authToken) {
+          applyContextualFallback(target, 'Fitur saran AI khusus Member — pakai saran kontekstual lokal dulu ya! Login member untuk pakai AI live.');
+          return false;
+        }
         var resp = await fetch(STUDIO_AI_ENDPOINT, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + authToken
+          },
           signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
             videoTitle: vid ? vid.title : 'Video Animasi AI',

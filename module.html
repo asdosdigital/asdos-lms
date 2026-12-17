@@ -788,8 +788,9 @@
 
   <div id="moduleToast" class="lms-toast" role="status"></div>
 
-  <script src="lms-db.js?v=20261209-egress1"></script>
-  <script src="lms-core.js?v=20261030-v9"></script>
+  <script src="lms-security.js?v=20261217-sec1"></script>
+  <script src="lms-db.js?v=20261217-sec1"></script>
+  <script src="lms-core.js?v=20261217-sec1"></script>
   <script>
     // ==========================================================================
     // MODULE VIEWER CONTROLLER (STUDIO BUILDER FORMAT)
@@ -806,7 +807,10 @@
     }
 
     function escapeHtml(str) {
-      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      if (window.ASDOS_SEC && typeof window.ASDOS_SEC.escapeHtml === 'function') {
+        return window.ASDOS_SEC.escapeHtml(str);
+      }
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function extractYouTubeId(url) {
@@ -827,6 +831,9 @@
     }
 
     function sanitizeRichHtml(rawHtml) {
+      if (window.ASDOS_SEC && typeof window.ASDOS_SEC.sanitizeRichHtml === 'function') {
+        return window.ASDOS_SEC.sanitizeRichHtml(rawHtml);
+      }
       const html = (rawHtml || '').trim();
       if (!html) return '';
       if (!/[<>]/.test(html)) {
@@ -898,9 +905,13 @@
       if (!val) return '';
       if (/^(javascript|data|vbscript):/i.test(val)) return '';
       if (/^https?:\/\//i.test(val) || val.startsWith('/') || val.startsWith('#')) {
-        return val;
+        return (window.ASDOS_SEC && typeof window.ASDOS_SEC.safeHttpUrl === 'function')
+          ? (window.ASDOS_SEC.safeHttpUrl(val, { allowRelative: true, allowHash: true }) || '')
+          : val;
       }
-      return 'https://' + val;
+      return (window.ASDOS_SEC && typeof window.ASDOS_SEC.safeHttpUrl === 'function')
+        ? (window.ASDOS_SEC.safeHttpUrl('https://' + val) || '')
+        : ('https://' + val);
     }
 
     // Template Fallback Generator
