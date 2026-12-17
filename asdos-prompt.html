@@ -703,12 +703,12 @@
     /* 9:16 VERTICAL POSTER CARDS (JENIS VIDEO & GAYA VISUAL) */
     .poster-card-item {
       position: relative;
-      flex: 0 0 122px;
+      flex: 0 0 130px;
       scroll-snap-align: start;
       border-radius: 16px;
       border: 1.5px solid var(--line);
       background: #FFFDF9;
-      padding: 6px 6px 9px;
+      padding: 6px 6px 10px;
       text-align: center;
       cursor: pointer;
       display: flex;
@@ -718,7 +718,7 @@
       transition: all 0.2s ease;
     }
 
-    .poster-card-item.is-style { flex: 0 0 112px; }
+    .poster-card-item.is-style { flex: 0 0 120px; }
 
     .poster-card-item:hover {
       border-color: var(--brand);
@@ -814,12 +814,10 @@
       font-size: 11.8px;
       font-weight: 800;
       color: var(--ink);
-      line-height: 1.25;
+      line-height: 1.28;
       padding: 0 2px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .selected-info-strip {
@@ -1197,6 +1195,176 @@
       outline: none;
       border-color: var(--brand);
       background: #FFFFFF;
+    }
+
+    /* STUDIO 2.0 DYNAMIC FORM, CATEGORY/GROUP FILTER PILLS & MULTI-COLUMN MAIN */
+    .filter-pill-scroll {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .filter-pill-scroll::-webkit-scrollbar { height: 4px; }
+    .filter-pill-scroll::-webkit-scrollbar-track { background: #EFE6D8; border-radius: 99px; }
+    .filter-pill-scroll::-webkit-scrollbar-thumb { background: #C8B8A2; border-radius: 99px; }
+    .filter-pill-scroll .filter-tab {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .step2-fields-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    @media (min-width: 780px) {
+      .step2-fields-layout.has-multi-main {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      .step2-fields-layout.has-multi-main.cols-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .main-field-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .step2-fields-layout.has-multi-main .main-field-card {
+      background: #FFFDF8;
+      border: 1.5px solid var(--line);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .main-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .main-field-label {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .main-field-label small {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .main-idea-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .btn-step2-ai {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid #247888;
+      background: linear-gradient(135deg, #1F6B7A 0%, #154E5A 100%);
+      color: #FFFFFF;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 10px rgba(21, 78, 90, 0.18);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn-step2-ai:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(21, 78, 90, 0.25);
+    }
+    .btn-step2-ai:active {
+      transform: translateY(0);
+    }
+    .btn-step2-ai svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .btn-step2-ai.is-loading {
+      opacity: 0.78;
+      cursor: wait;
+      pointer-events: none;
+    }
+    .btn-step2-ai.is-loading svg {
+      animation: aiSpinSlow 1.4s linear infinite;
+    }
+    .btn-step2-ai-sub {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.88;
+    }
+
+    .dyn-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: #FFFDF9;
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 650;
+    }
+    .dyn-select:focus {
+      outline: none;
+      border-color: var(--brand);
+      background: #FFFFFF;
+    }
+
+    .style-sub-badge {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      z-index: 2;
+      max-width: calc(100% - 12px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(20, 28, 30, 0.78);
+      color: #FFFDF9;
+      backdrop-filter: blur(4px);
+    }
+
+    .format-locked-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--brand-dark);
+      margin-top: 2px;
     }
 
     .empty-tier-note {
@@ -2177,8 +2345,18 @@
 
     @media (max-width: 520px) {
       .studio-card { padding: 15px 13px; }
-      .poster-card-item { flex: 0 0 108px; }
-      .poster-card-item.is-style { flex: 0 0 102px; }
+      .poster-card-item { flex: 0 0 116px; }
+      .poster-card-item.is-style { flex: 0 0 110px; }
+      .main-idea-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+      }
+      .btn-step2-ai {
+        width: 100%;
+        min-height: 42px;
+        border-radius: 13px;
+      }
       .adv-header-row {
         flex-direction: column;
         align-items: stretch;
@@ -2186,15 +2364,6 @@
       }
       .adv-toggle {
         padding: 4px 2px;
-      }
-      .btn-adv-ai {
-        width: 100%;
-        min-height: 38px;
-        border-radius: 12px;
-        justify-content: center;
-      }
-      .btn-adv-ai-hint {
-        display: inline;
       }
     }
 
@@ -2504,16 +2673,17 @@
       <div class="h-scroll-row" id="recentRow"></div>
     </div>
 
-    <!-- LANGKAH 1: JENIS VIDEO (KARTU 9:16) -->
+    <!-- LANGKAH 1: JENIS VIDEO (KARTU 9:16 + FILTER KATEGORI) -->
     <div class="field-block" id="tourTargetVideo">
       <div class="field-head">
-        <span class="field-label">1. Jenis Video <small>format 9:16 &middot; resmi &amp; komunitas</small></span>
+        <span class="field-label">1. Jenis Video <small>format 9:16 &middot; 29 jenis resmi &amp; komunitas</small></span>
         <div class="source-filter-bar" id="videoFilterBar">
           <button type="button" class="filter-tab active" data-video-filter="all">Semua</button>
           <button type="button" class="filter-tab" data-video-filter="official">Resmi Asdos</button>
           <button type="button" class="filter-tab is-new" data-video-filter="community">Komunitas</button>
         </div>
       </div>
+      <div class="filter-pill-scroll" id="videoCategoryFilterBar" aria-label="Filter kategori jenis video"></div>
       <div class="h-scroll-wrap">
         <button type="button" class="h-scroll-arrow is-prev is-hidden" id="btnVideoPrev" aria-label="Geser jenis video ke kiri">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -2526,35 +2696,54 @@
       <div class="selected-info-strip" id="selectedVideoInfo"></div>
     </div>
 
-    <!-- LANGKAH 2: TOPIK -->
+    <!-- LANGKAH 2: INPUT DINAMIS (TOPIK / PRODUK / KARAKTER & BACKGROUND SEJAJAR) -->
     <div class="field-block" id="tourTargetTopic">
-      <div class="field-head">
-        <label class="field-label" for="topicInput">2. Topik <small>bebas, 1 kalimat singkat</small></label>
+      <div class="step2-fields-layout" id="step2FieldsLayout">
+        <div class="main-field-card" id="primaryFieldBox">
+          <div class="main-field-head">
+            <label class="main-field-label" id="primaryFieldLabelWrap" for="topicInput">
+              <span id="primaryFieldLabel">2. Topik</span>
+              <small id="primaryFieldSublabel">bebas, 1 kalimat singkat</small>
+            </label>
+          </div>
+          <div class="topic-input-wrap">
+            <svg class="lead-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+            <input type="text" id="topicInput" class="topic-input" maxlength="260" placeholder="Contoh: kenapa langit warnanya biru atau review gamis adem...">
+            <button type="button" class="btn-random" id="btnRandomIdea">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>
+              <span>Acak</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="topic-input-wrap">
-        <svg class="lead-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
-        <input type="text" id="topicInput" class="topic-input" maxlength="220" placeholder="Contoh: kenapa langit warnanya biru atau review gamis adem...">
-        <button type="button" class="btn-random" id="btnRandomIdea">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2"/><circle cx="15.5" cy="15.5" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg>
-          <span>Acak</span>
+      <div class="main-idea-actions-row" id="mainIdeaActionsRow">
+        <button type="button" class="btn-step2-ai" id="btnStep2AiFill" title="Isi otomatis Karakter, Latar & semua kolom detail pendukung sesuai Jenis Video dan Topik di atas dalam 1 klik">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z" fill="#FFE082" stroke="#FFE082" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M19 3.5L19.8 5.7L22 6.5L19.8 7.3L19 9.5L18.2 7.3L16 6.5L18.2 5.7L19 3.5Z" fill="#FFFFFF"/>
+            <circle cx="5.5" cy="18.5" r="1.4" fill="#FFFFFF"/>
+          </svg>
+          <span class="btn-step2-ai-label">Lengkapi Detail (AI)</span>
+          <span class="btn-step2-ai-sub">&middot; 1 klik semua kolom</span>
+        </button>
+        <button type="button" class="idea-jump-link" id="btnJumpIdeaBank">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          <span>Kasih ide dari Bank Ide</span>
         </button>
       </div>
-      <button type="button" class="idea-jump-link" id="btnJumpIdeaBank">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
-        <span>Kasih ide dari Bank Ide</span>
-      </button>
     </div>
 
-    <!-- LANGKAH 3: GAYA VISUAL (KARTU 9:16) -->
+    <!-- LANGKAH 3: GAYA VISUAL (KARTU 9:16 + FILTER GRUP A-E) -->
     <div class="field-block" id="tourTargetStyleAndFormat">
       <div class="field-head">
-        <span class="field-label">3. Gaya Visual <small>dari Galeri Gaya</small></span>
+        <span class="field-label">3. Gaya Visual <small>36 gaya dari Galeri Gaya</small></span>
         <div class="source-filter-bar" id="styleFilterBar">
           <button type="button" class="filter-tab active" data-style-filter="all">Semua</button>
           <button type="button" class="filter-tab" data-style-filter="official">Resmi Asdos</button>
           <button type="button" class="filter-tab is-new" data-style-filter="community">Komunitas</button>
         </div>
       </div>
+      <div class="filter-pill-scroll" id="styleGroupFilterBar" aria-label="Filter grup gaya visual"></div>
       <div class="h-scroll-wrap">
         <button type="button" class="h-scroll-arrow is-prev is-hidden" id="btnStylePrev" aria-label="Geser gaya visual ke kiri">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
@@ -2564,10 +2753,11 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
+      <div class="selected-info-strip" id="selectedStyleInfo"></div>
     </div>
 
     <!-- LANGKAH 4: FORMAT, DURASI, SUARA -->
-    <div class="field-block">
+    <div class="field-block" id="formatFieldBlock">
       <span class="field-label">Format</span>
       <div class="chip-group" id="formatChips">
         <button type="button" class="opt-chip selected" data-format="Shorts / Reels 9:16">Shorts 9:16</button>
@@ -2575,12 +2765,13 @@
         <button type="button" class="opt-chip" data-format="Feed 4:5">Feed 4:5</button>
         <button type="button" class="opt-chip" data-format="Kotak 1:1">Kotak 1:1</button>
       </div>
+      <div class="format-locked-note d-none" id="formatLockedNote">Format dikunci ke YouTube 16:9 untuk lembar Character Sheet 3-panel standar Asdos.</div>
     </div>
 
-    <div class="field-block">
+    <div class="field-block" id="durationFieldBlock">
       <div class="field-head">
         <label class="field-label" for="durationCustomInput">Durasi Target <small>geser 5–60 dtk atau ketik sendiri</small></label>
-        <span class="duration-badge-live" id="durationSummaryBadge">30 detik (~3 adegan)</span>
+        <span class="duration-badge-live" id="durationSummaryBadge">30 detik (3 adegan @ 10 dtk)</span>
       </div>
       <div class="duration-control-row">
         <div class="duration-num-wrap" title="Ketik durasi sendiri (boleh lebih dari 60 detik)">
@@ -2600,17 +2791,17 @@
       </div>
     </div>
 
-    <div class="field-block">
+    <div class="field-block" id="voiceFieldBlock">
       <span class="field-label">Suara / Narasi VO</span>
       <div class="chip-group" id="voiceChips">
         <button type="button" class="opt-chip selected" data-voice="Hangat dan santai">Hangat</button>
         <button type="button" class="opt-chip" data-voice="Ceria dan bersemangat">Ceria</button>
         <button type="button" class="opt-chip" data-voice="Serius dan sinematik">Serius</button>
-        <button type="button" class="opt-chip" data-voice="Tanpa VO (fokus visual & ekspresi)">Tanpa VO</button>
+        <button type="button" class="opt-chip" id="voiceOptNoVo" data-voice="Tanpa VO (fokus visual & ekspresi)">Tanpa VO</button>
       </div>
     </div>
 
-    <!-- ATUR DETAIL LANJUTAN (OPSIONAL — BERSIH + MODE AI) -->
+    <!-- ATUR DETAIL LANJUTAN (OPSIONAL — DINAMIS + STUDIO 2.0 CONTROLS) -->
     <div class="adv-accordion" id="advAccordion">
       <div class="adv-header-row">
         <button type="button" class="adv-toggle" id="btnToggleAdv" aria-expanded="false">
@@ -2623,50 +2814,63 @@
           </span>
           <svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
-
-        <button type="button" class="btn-adv-ai" id="btnRandomAdvanced" title="Mode AI: isi otomatis Karakter & Latar yang relevan dengan Jenis Video & Topik di atas">
-          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
-            <path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z" fill="#FFE082" stroke="#FFE082" stroke-width="1.2" stroke-linejoin="round"/>
-            <path d="M19 3.5L19.8 5.7L22 6.5L19.8 7.3L19 9.5L18.2 7.3L16 6.5L18.2 5.7L19 3.5Z" fill="#FFFFFF"/>
-            <circle cx="5.5" cy="18.5" r="1.4" fill="#FFFFFF"/>
-          </svg>
-          <span>Mode AI</span>
-          <span class="btn-adv-ai-hint">&middot; Bantu isi sesuai topik</span>
-        </button>
       </div>
 
       <div class="adv-body">
-        <div class="field-block" style="gap:5px">
+        <div class="field-block" id="advCharactersBlock" style="gap:5px">
           <div class="adv-field-head">
             <label class="field-label" style="font-size:13px" for="extraCharactersInput">Karakter <small>opsional &middot; bisa lebih dari 1</small></label>
-            <button type="button" class="btn-mini-rand" id="btnRandomCharacters" title="Isi karakter relevan dengan API Mode AI">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z"/></svg>
-              <span>Saran AI</span>
-            </button>
           </div>
           <textarea id="extraCharactersInput" class="text-field" rows="2" maxlength="350" placeholder="Bisa isi 1 atau beberapa karakter, misal:&#10;1) Ibu Rina hijab dusty pink & apron krem&#10;2) Kucing oranye gemuk pakai topi koki"></textarea>
-          <span class="adv-field-hint">Tip: Tulis lebih dari 1 karakter (misal pakai nomor 1, 2) agar AI menjaga interaksi &amp; dialognya tetap konsisten.</span>
+          <span class="adv-field-hint">Tip: Tulis lebih dari 1 karakter (misal pakai nomor 1, 2) agar masing-masing mendapat 1 Character Sheet terpisah.</span>
         </div>
 
-        <div class="field-block" style="gap:5px">
+        <div class="field-block" id="advLocationsBlock" style="gap:5px">
           <div class="adv-field-head">
             <label class="field-label" style="font-size:13px" for="extraLocationsInput">Latar Tempat <small>opsional &middot; bisa lebih dari 1</small></label>
-            <button type="button" class="btn-mini-rand" id="btnRandomLocations" title="Isi latar tempat relevan dengan API Mode AI">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5L14.2 8.8L20.5 11L14.2 13.2L12 19.5L9.8 13.2L3.5 11L9.8 8.8L12 2.5Z"/></svg>
-              <span>Saran AI</span>
-            </button>
           </div>
           <textarea id="extraLocationsInput" class="text-field" rows="2" maxlength="350" placeholder="Bisa isi 1 atau beberapa lokasi, misal:&#10;1) Dapur rumah hangat pagi hari&#10;2) Teras depan toko roti"></textarea>
           <span class="adv-field-hint">Tip: Bila cerita berpindah tempat, tulis semua lokasinya supaya Background Sheet lebih akurat.</span>
         </div>
 
-        <div class="field-block" style="gap:6px">
-          <span class="field-label" style="font-size:13px">Mode Generasi Video <small>default: Text to Video</small></span>
-          <div class="chip-group" id="generationModeChips">
-            <button type="button" class="opt-chip selected" data-genmode="text_to_video">Text to Video (Default)</button>
-            <button type="button" class="opt-chip" data-genmode="image_to_video">Image to Video</button>
+        <div id="advCustomFieldsMount" style="display:flex;flex-direction:column;gap:12px;"></div>
+
+        <div class="field-block" id="clipDurationBlock" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Durasi per Adegan / Klip <small>default: 10 atau 15 dtk</small></span>
+          <div class="chip-group" id="clipDurationChips">
+            <button type="button" class="opt-chip" data-clipsec="5">5 dtk (Hook)</button>
+            <button type="button" class="opt-chip" data-clipsec="8">8 dtk (Flow Native)</button>
+            <button type="button" class="opt-chip selected" data-clipsec="10">10 dtk</button>
+            <button type="button" class="opt-chip" data-clipsec="15">15 dtk</button>
           </div>
-          <span class="adv-field-hint"><strong>Text to Video:</strong> prompt adegan video mandiri siap tempel. <strong>Image to Video:</strong> AI pisahkan Prompt Gambar referensi lalu Prompt Gerakan Videonya.</span>
+          <span class="adv-field-hint" id="clipDurationHint"><strong>10 dtk/adegan:</strong> Maks 20–24 kata Bahasa Indonesia (2-Beat berurutan) + otomatis disertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.</span>
+        </div>
+
+        <div class="field-block" id="bgSheetModeBlock" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Mode Background Sheet <small>default: Pisah (mudah di HP)</small></span>
+          <div class="chip-group" id="bgSheetModeChips">
+            <button type="button" class="opt-chip selected" data-bgmode="separate">Pisah per Lokasi (Default)</button>
+            <button type="button" class="opt-chip" data-bgmode="grid">Gabung 1 Grid (Hemat Kredit)</button>
+          </div>
+          <span class="adv-field-hint"><strong>Pisah:</strong> 1 gambar utuh per lokasi tanpa perlu crop di HP. <strong>Gabung 1 Grid:</strong> gabung beberapa lokasi ke 1 lembar grid 16:9 agar hemat kredit.</span>
+        </div>
+
+        <div class="field-block" id="generationModeBlock" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Mode Generasi Video <small>default: Image to Video</small></span>
+          <div class="chip-group" id="generationModeChips">
+            <button type="button" class="opt-chip selected" data-genmode="image_to_video">Image to Video (Default)</button>
+            <button type="button" class="opt-chip" data-genmode="text_to_video">Text to Video (Master Override)</button>
+          </div>
+          <span class="adv-field-hint"><strong>Image to Video:</strong> Character Sheet + BG Sheet + Prompt Gambar Awal + Prompt Video gerak. <strong>Text to Video (Master Override):</strong> Character &amp; BG Sheet tetap keluar, Prompt Gambar adegan dihapus/dilebur ke Prompt Video mandiri.</span>
+        </div>
+
+        <div class="field-block" id="voAudioPlacementBlock" style="gap:6px">
+          <span class="field-label" style="font-size:13px">Penempatan Audio / Narasi VO <small>terpisah vs inline generator</small></span>
+          <div class="chip-group" id="voAudioPlacementChips">
+            <button type="button" class="opt-chip selected" data-vomode="separate_sfx_only">VO Terpisah / SFX-Only (Recommended)</button>
+            <button type="button" class="opt-chip" data-vomode="inline_in_video">Generate Narasi di Generator Video</button>
+          </div>
+          <span class="adv-field-hint"><strong>VO Terpisah (SFX-Only):</strong> naskah full VO terpisah di atas, Prompt Video berisi <code>SFX:</code> &amp; ambient saja (cocok untuk rekam/TTS eksternal). Video dialog (Podcast/Object Talk) tetap memakai lip-sync karakter.</span>
         </div>
 
         <div class="field-block d-none" id="targetFlowBlock" style="gap:6px">
@@ -2677,7 +2881,7 @@
           <div class="direct-flow-hint" id="directFlowHint">Opsional untuk video 5–10 detik: aktifkan tombol di atas bila ingin 1 prompt ringkas langsung ke Google Flow (tanpa lewat ChatGPT/Gemini).</div>
         </div>
 
-        <label class="check-line">
+        <label class="check-line" id="omniRevisionBlock">
           <input type="checkbox" id="chkOmniRevision">
           <span>Sertakan <strong>Aturan Optimasi Omni 1.2</strong> resmi Asdos di bagian akhir</span>
         </label>
@@ -2838,12 +3042,12 @@
   </div>
 </div>
 
-<script src="lms-security.js?v=20261217-ux1"></script>
-<script src="lms-db.js?v=20261217-ux1"></script>
-<script src="lms-core.js?v=20261217-ux1"></script>
-<script src="lms-nav.js?v=20261217-ux1"></script>
-<script src="studio-prompt-catalog.js?v=20261213-st2"></script>
-<script src="studio-prompts-adapted.js?v=20261213-ap2"></script>
+<script src="lms-security.js?v=20261218-ps22"></script>
+<script src="lms-db.js?v=20261218-ps22"></script>
+<script src="lms-core.js?v=20261218-ps22"></script>
+<script src="lms-nav.js?v=20261218-ps22"></script>
+<script src="studio-prompt-catalog.js?v=20261218-ps22"></script>
+<script src="studio-prompts-adapted.js?v=20261218-ps22"></script>
 <script>
   (function () {
     'use strict';
@@ -2878,6 +3082,9 @@
 
     var catalog = window.ASDOS_STUDIO_CATALOG || {
       OFFICIAL_916_THUMBS: {},
+      STYLE_GROUPS: [],
+      VIDEO_CATEGORY_FILTERS: [],
+      EXISTING_VIDEO_STUDIO_CATEGORY_MAP: {},
       PROMOTED_OFFICIAL_PROMPTS: [],
       CHARACTER_PRESETS: [],
       LOCATION_PRESETS: [],
@@ -2887,18 +3094,27 @@
 
     var state = {
       videoFilter: 'all',
+      videoCategoryFilter: 'ALL',
       styleFilter: 'all',
+      styleGroupFilter: 'ALL',
       ideaCategory: 'Semua',
       selectedVideoId: '',
       selectedStyleId: 'style-default',
       topic: '',
+      topicIsFromRandom: false,
+      detailsAutoFilled: false,
       format: 'Shorts / Reels 9:16',
+      userTouchedFormat: false,
       durationSeconds: 30,
-      duration: '30 detik (~3 adegan)',
+      clipDuration: 10,
+      duration: '30 detik (3 adegan @ 10 dtk)',
+      bgSheetMode: 'separate',
       voice: 'Hangat dan santai',
       characters: '',
       locations: '',
-      generationMode: 'text_to_video',
+      fieldValues: {},
+      generationMode: 'image_to_video',
+      voAudioPlacement: 'separate_sfx_only',
       targetMode: 'chatgpt_flow',
       includeOmniRevision: false,
       useOriginalRaw: false,
@@ -2915,12 +3131,36 @@
 
     // DOM refs
     var videoTypeRow = document.getElementById('videoTypeRow');
+    var videoCategoryFilterBar = document.getElementById('videoCategoryFilterBar');
     var selectedVideoInfo = document.getElementById('selectedVideoInfo');
     var styleGalleryRow = document.getElementById('styleGalleryRow');
+    var styleGroupFilterBar = document.getElementById('styleGroupFilterBar');
+    var selectedStyleInfo = document.getElementById('selectedStyleInfo');
+    var step2FieldsLayout = document.getElementById('step2FieldsLayout');
+    var primaryFieldLabel = document.getElementById('primaryFieldLabel');
+    var primaryFieldSublabel = document.getElementById('primaryFieldSublabel');
+    var mainIdeaActionsRow = document.getElementById('mainIdeaActionsRow');
+    var btnStep2AiFill = document.getElementById('btnStep2AiFill');
+    var btnRandomIdea = document.getElementById('btnRandomIdea');
     var topicInput = document.getElementById('topicInput');
+    var formatFieldBlock = document.getElementById('formatFieldBlock');
+    var formatLockedNote = document.getElementById('formatLockedNote');
+    var durationFieldBlock = document.getElementById('durationFieldBlock');
     var durationCustomInput = document.getElementById('durationCustomInput');
     var durationSlider = document.getElementById('durationSlider');
     var durationSummaryBadge = document.getElementById('durationSummaryBadge');
+    var voiceFieldBlock = document.getElementById('voiceFieldBlock');
+    var voiceOptNoVo = document.getElementById('voiceOptNoVo');
+    var advAccordion = document.getElementById('advAccordion');
+    var advCharactersBlock = document.getElementById('advCharactersBlock');
+    var advLocationsBlock = document.getElementById('advLocationsBlock');
+    var advCustomFieldsMount = document.getElementById('advCustomFieldsMount');
+    var clipDurationBlock = document.getElementById('clipDurationBlock');
+    var clipDurationHint = document.getElementById('clipDurationHint');
+    var bgSheetModeBlock = document.getElementById('bgSheetModeBlock');
+    var generationModeBlock = document.getElementById('generationModeBlock');
+    var voAudioPlacementBlock = document.getElementById('voAudioPlacementBlock');
+    var omniRevisionBlock = document.getElementById('omniRevisionBlock');
     var targetFlowBlock = document.getElementById('targetFlowBlock');
     var btnTargetDirectFlow = document.getElementById('btnTargetDirectFlow');
     var directFlowHint = document.getElementById('directFlowHint');
@@ -2978,6 +3218,74 @@
       } catch (e) {}
     }
 
+    function getActiveSchema(vid) {
+      var target = vid || findVideoById(state.selectedVideoId);
+      if (adaptedEngine && adaptedEngine.resolvePromptSchema) {
+        return adaptedEngine.resolvePromptSchema(target);
+      }
+      return {
+        archetype: 'topic_explainer',
+        compileMode: 'engine_with_brief',
+        fields: {
+          primary: { key: 'topic', label: 'Topik', sublabel: 'bebas, 1 kalimat singkat', placeholder: 'Contoh: kenapa langit warnanya biru...', placement: 'main' },
+          characters: { enabled: true, label: 'Karakter', placement: 'advanced' },
+          locations: { enabled: true, label: 'Latar Tempat', placement: 'advanced' }
+        },
+        controls: {
+          format: { enabled: true, default: 'Shorts / Reels 9:16', locked: false },
+          totalDuration: { enabled: true, default: 30 },
+          clipDuration: { enabled: true, options: [5, 8, 10, 15], default: 10 },
+          bgSheetMode: { enabled: true, default: 'separate' },
+          voice: { enabled: true, default: 'Hangat dan santai', allowNoVo: true },
+          generationMode: { enabled: true, default: 'image_to_video' },
+          voAudioPlacement: { enabled: true, default: 'separate_sfx_only' },
+          omniRevision: true
+        },
+        customFields: []
+      };
+    }
+
+    function getVideoStudioCategory(v) {
+      if (!v) return 'Edukasi & Pengetahuan';
+      var map = catalog.EXISTING_VIDEO_STUDIO_CATEGORY_MAP || {};
+      if (v.id && map[v.id]) return map[v.id];
+      var legacyRename = {
+        'Viral & Hiburan': 'Komedi & Hiburan',
+        'Growth & Interaksi': 'Podcast & Interaksi'
+      };
+      var rawCat = legacyRename[v.studioCategory] || v.studioCategory;
+      var allowedCats = [
+        'Cerita & Keluarga',
+        'Komedi & Hiburan',
+        'Dakwah & Renungan',
+        'Edukasi & Pengetahuan',
+        'Affiliate & UMKM',
+        'Podcast & Interaksi',
+        'Character Sheet'
+      ];
+      if (rawCat && allowedCats.indexOf(rawCat) !== -1) return rawCat;
+      var normalizedCat = legacyRename[v.category] || v.category;
+      if (normalizedCat && allowedCats.indexOf(normalizedCat) !== -1) return normalizedCat;
+      var s = getActiveSchema(v);
+      var a = s.archetype || 'topic_explainer';
+      if (a === 'direct_sheet') return 'Character Sheet';
+      if (a === 'product_affiliate') return 'Affiliate & UMKM';
+      if (a === 'story_character') return 'Cerita & Keluarga';
+      if (a === 'dialogue_podcast') return 'Podcast & Interaksi';
+      return 'Edukasi & Pengetahuan';
+    }
+
+    function splitCardTitle(rawTitle) {
+      var clean = String(rawTitle || '').trim();
+      var match = clean.match(/^(.*?)\s*\(([^()]+)\)\s*$/);
+      if (match && match[1] && match[1].trim().length >= 4) {
+        return { main: match[1].trim(), paren: match[2].trim(), full: clean };
+      }
+      return { main: clean, paren: '', full: clean };
+    }
+
+    var LEGACY_HIDDEN_SEED_IDS = { 'prompt-1': true, 'prompt-2': true, 'prompt-3': true, 'prompt-4': true };
+
     function classifyOfficialPrompts(rawList) {
       var thumbs916 = catalog.OFFICIAL_916_THUMBS || {};
       var promoted = Array.isArray(catalog.PROMOTED_OFFICIAL_PROMPTS) ? catalog.PROMOTED_OFFICIAL_PROMPTS : [];
@@ -2986,7 +3294,10 @@
         : (Array.isArray(rawList) ? rawList.concat(promoted) : promoted.slice());
 
       var active = merged.filter(function (p) {
-        return p && p.isHidden !== true && typeof p.promptText === 'string' && p.promptText.trim().length > 0;
+        if (!p || typeof p.promptText !== 'string' || p.promptText.trim().length === 0) return false;
+        if (p.isHidden === true) return false;
+        if (LEGACY_HIDDEN_SEED_IDS[String(p.id || '')] && p.isHidden !== false) return false;
+        return true;
       });
       state.officialPrompts = active;
 
@@ -3015,6 +3326,11 @@
             title: String(p.title || 'Gaya Asdos').replace(/^Prompt\s+visual\s+/i, '').trim(),
             fullTitle: String(p.title || ''),
             tier: tier,
+            group: p.group || 'EXISTING',
+            groupLabel: p.groupLabel || 'Gaya Klasik Asdos',
+            badge: p.badge || p.previewBadge || '',
+            styleLock: p.styleLock || '',
+            shortSummary: p.shortSummary || (String(p.description || '').split('\n')[0] || ''),
             authorNote: p.authorNote || '',
             imageUrl: bestImg,
             previewBg: p.previewBg || '',
@@ -3022,18 +3338,23 @@
           });
           continue;
         }
-        officialVideos.push({
+        var vidItem = {
           id: pid,
           title: String(p.title || 'Prompt Asdos'),
           category: p.category || 'Prompt Video',
+          studioCategory: p.studioCategory || '',
           tier: tier,
           authorNote: p.authorNote || '',
           targetTool: p.targetTool || 'ChatGPT & Flow',
           imageUrl: bestImg,
           previewBg: p.previewBg || '',
           shortSummary: p.shortSummary || (String(p.description || '').split('\n')[0] || 'Prompt resmi Asdos siap pakai.'),
-          promptText: p.promptText
-        });
+          promptText: p.promptText,
+          formSchema: p.formSchema || null,
+          promptTextEditedInAdmin: p.promptTextEditedInAdmin === true
+        };
+        vidItem.studioCategory = getVideoStudioCategory(vidItem);
+        officialVideos.push(vidItem);
       }
 
       state.omniRevisionPrompt = omniRev;
@@ -3044,11 +3365,13 @@
         title: 'Ikut Bawaan',
         fullTitle: 'Ikut Gaya Bawaan Prompt',
         tier: 'official',
+        group: 'ALL',
         imageUrl: '',
         previewBg: 'linear-gradient(155deg, #F5ECD9 0%, #E7D8C2 100%)',
         previewBadge: 'Otomatis',
         isDefault: true,
-        promptText: ''
+        promptText: '',
+        styleLock: ''
       };
       state.styleList = [defaultStyle].concat(officialStyles);
 
@@ -3103,6 +3426,283 @@
       return null;
     }
 
+    function updateClipDurationHint() {
+      if (!clipDurationHint) return;
+      var c = Number(state.clipDuration) || 10;
+      if (c <= 5) {
+        clipDurationHint.innerHTML = '<strong>5 dtk (Hook Cepat):</strong> Maks 10–12 kata Indonesia &middot; 1-Beat aksi tunggal + resting endpoint (aman 1-pass semua mesin).';
+      } else if (c <= 8) {
+        clipDurationHint.innerHTML = '<strong>8 dtk (Flow / Veo Native):</strong> Maks 15–18 kata Indonesia &middot; 1 aksi utama + 1 micro-reaksi (optimal Google Flow single-pass).';
+      } else if (c <= 10) {
+        clipDurationHint.innerHTML = '<strong>10 dtk (Default A):</strong> Maks 20–24 kata Indonesia &middot; wajib 2-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code>) + otomatis menyertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
+      } else {
+        clipDurationHint.innerHTML = '<strong>15 dtk (Default B):</strong> Maks 30–36 kata Indonesia &middot; wajib 3-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code> &rarr; <code>[10-15s]</code>) + <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
+      }
+    }
+
+    function buildDynamicFieldElement(cfg, currentValue, onChangeCb) {
+      var wrap = document.createElement('div');
+      wrap.className = cfg.placement === 'main' ? 'main-field-card' : 'field-block';
+      if (cfg.placement !== 'main') wrap.style.gap = '6px';
+      if (cfg.placement === 'main') wrap.setAttribute('data-dyn-main', '1');
+
+      var head = document.createElement('div');
+      head.className = cfg.placement === 'main' ? 'main-field-head' : 'adv-field-head';
+
+      var lbl = document.createElement('label');
+      lbl.className = cfg.placement === 'main' ? 'main-field-label' : 'field-label';
+      if (cfg.placement !== 'main') lbl.style.fontSize = '13px';
+      var safeKey = String(cfg.key || 'field').replace(/[^a-zA-Z0-9_-]/g, '_');
+      var inputId = 'dyn_' + (cfg.placement === 'main' ? 'main_' : 'adv_') + safeKey;
+      lbl.setAttribute('for', inputId);
+      lbl.textContent = cfg.label || cfg.key;
+      if (cfg.required) {
+        var reqBadge = document.createElement('small');
+        reqBadge.textContent = 'wajib';
+        lbl.appendChild(reqBadge);
+      } else {
+        var optBadge = document.createElement('small');
+        optBadge.textContent = 'opsional';
+        lbl.appendChild(optBadge);
+      }
+      head.appendChild(lbl);
+      wrap.appendChild(head);
+
+      var fieldType = cfg.type || 'textarea';
+      var val = currentValue !== undefined && currentValue !== null ? String(currentValue) : String(cfg.defaultValue || '');
+
+      if (fieldType === 'chips' && Array.isArray(cfg.options) && cfg.options.length > 0) {
+        var chipsWrap = document.createElement('div');
+        chipsWrap.className = 'chip-group';
+        chipsWrap.setAttribute('data-dyn-chips-key', cfg.key);
+        cfg.options.forEach(function (opt) {
+          var optStr = String(opt);
+          var chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'opt-chip' + (val === optStr ? ' selected' : '');
+          chip.setAttribute('data-dyn-chip-val', optStr);
+          chip.textContent = optStr;
+          chip.addEventListener('click', function () {
+            Array.prototype.forEach.call(chipsWrap.querySelectorAll('.opt-chip'), function (b) {
+              b.classList.toggle('selected', b === chip);
+            });
+            onChangeCb(optStr);
+          });
+          chipsWrap.appendChild(chip);
+        });
+        wrap.appendChild(chipsWrap);
+      } else if (fieldType === 'select' && Array.isArray(cfg.options) && cfg.options.length > 0) {
+        var sel = document.createElement('select');
+        sel.id = inputId;
+        sel.className = 'dyn-select';
+        cfg.options.forEach(function (opt) {
+          var oEl = document.createElement('option');
+          oEl.value = String(opt);
+          oEl.textContent = String(opt);
+          if (val === String(opt)) oEl.selected = true;
+          sel.appendChild(oEl);
+        });
+        sel.addEventListener('change', function () { onChangeCb(sel.value); });
+        wrap.appendChild(sel);
+      } else if (fieldType === 'text') {
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.id = inputId;
+        inp.className = 'text-field';
+        inp.maxLength = 350;
+        inp.placeholder = cfg.placeholder || '';
+        inp.value = val;
+        inp.addEventListener('input', function () { onChangeCb(inp.value); });
+        wrap.appendChild(inp);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.id = inputId;
+        ta.className = 'text-field';
+        ta.rows = 2;
+        ta.maxLength = 380;
+        ta.placeholder = cfg.placeholder || '';
+        ta.value = val;
+        ta.addEventListener('input', function () { onChangeCb(ta.value); });
+        wrap.appendChild(ta);
+      }
+
+      if (cfg.hint) {
+        var hint = document.createElement('span');
+        hint.className = 'adv-field-hint';
+        hint.textContent = cfg.hint;
+        wrap.appendChild(hint);
+      }
+
+      return wrap;
+    }
+
+    function renderDynamicForm(applyVideoDefaults) {
+      var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var fields = schema.fields || {};
+      var controls = schema.controls || {};
+      var customFields = Array.isArray(schema.customFields) ? schema.customFields : [];
+
+      if (applyVideoDefaults) {
+        if (controls.format && controls.format.locked && controls.format.default) {
+          state.format = controls.format.default;
+        } else if (!state.userTouchedFormat && controls.format && controls.format.default) {
+          state.format = controls.format.default;
+        }
+        if (controls.clipDuration && controls.clipDuration.default) {
+          state.clipDuration = Number(controls.clipDuration.default) || 10;
+        }
+        if (controls.bgSheetMode && controls.bgSheetMode.default) {
+          state.bgSheetMode = controls.bgSheetMode.default;
+        }
+        if (controls.generationMode && controls.generationMode.default) {
+          state.generationMode = controls.generationMode.default;
+        } else {
+          state.generationMode = 'image_to_video';
+        }
+        if (controls.voAudioPlacement && controls.voAudioPlacement.default) {
+          state.voAudioPlacement = controls.voAudioPlacement.default;
+        } else {
+          state.voAudioPlacement = 'separate_sfx_only';
+        }
+      }
+
+      if (controls.voice && controls.voice.allowNoVo === false && String(state.voice || '').indexOf('Tanpa VO') === 0) {
+        state.voice = controls.voice.default || 'Hangat dan santai';
+      }
+
+      // Update Step 2 primary field
+      var pCfg = fields.primary || { key: 'topic', label: 'Topik', sublabel: 'bebas, 1 kalimat singkat', placeholder: 'Contoh: kenapa langit warnanya biru...' };
+      if (primaryFieldLabel) primaryFieldLabel.textContent = '2. ' + (pCfg.label || 'Topik');
+      if (primaryFieldSublabel) primaryFieldSublabel.textContent = pCfg.sublabel || (pCfg.required ? 'wajib diisi' : 'opsional');
+      if (topicInput) topicInput.placeholder = pCfg.placeholder || 'Tulis topik atau ide utama...';
+
+      // Clear previous dynamic main cards
+      if (step2FieldsLayout) {
+        Array.prototype.forEach.call(step2FieldsLayout.querySelectorAll('[data-dyn-main="1"]'), function (el) {
+          el.parentNode.removeChild(el);
+        });
+      }
+
+      var mainSecondaryCount = 0;
+      var cCfg = fields.characters || {};
+      var lCfg = fields.locations || {};
+
+      if (cCfg.enabled !== false && cCfg.placement === 'main' && step2FieldsLayout) {
+        mainSecondaryCount++;
+        step2FieldsLayout.appendChild(buildDynamicFieldElement({
+          key: 'characters',
+          label: cCfg.label || 'Karakter / Pemeran',
+          placeholder: cCfg.placeholder || 'Deskripsikan karakter yang muncul...',
+          type: 'textarea',
+          placement: 'main'
+        }, state.characters, function (val) {
+          state.characters = val;
+          state.detailsAutoFilled = false;
+          if (extraCharactersInput) extraCharactersInput.value = val;
+          updatePromptCard();
+        }));
+      }
+
+      if (lCfg.enabled !== false && lCfg.placement === 'main' && step2FieldsLayout) {
+        mainSecondaryCount++;
+        step2FieldsLayout.appendChild(buildDynamicFieldElement({
+          key: 'locations',
+          label: lCfg.label || 'Background / Latar Tempat',
+          placeholder: lCfg.placeholder || 'Deskripsikan latar tempat atau studio...',
+          type: 'textarea',
+          placement: 'main'
+        }, state.locations, function (val) {
+          state.locations = val;
+          state.detailsAutoFilled = false;
+          if (extraLocationsInput) extraLocationsInput.value = val;
+          updatePromptCard();
+        }));
+      }
+
+      customFields.forEach(function (cf) {
+        if (!cf || !cf.key) return;
+        if (cf.placement === 'main' && step2FieldsLayout) {
+          mainSecondaryCount++;
+          var curVal = state.fieldValues[cf.key] !== undefined ? state.fieldValues[cf.key] : (cf.defaultValue || '');
+          state.fieldValues[cf.key] = curVal;
+          step2FieldsLayout.appendChild(buildDynamicFieldElement(cf, curVal, function (val) {
+            state.fieldValues[cf.key] = val;
+            state.detailsAutoFilled = false;
+            updatePromptCard();
+          }));
+        }
+      });
+
+      if (step2FieldsLayout) {
+        var totalMainCards = 1 + mainSecondaryCount;
+        step2FieldsLayout.classList.toggle('has-multi-main', mainSecondaryCount > 0);
+        step2FieldsLayout.classList.toggle('cols-2', totalMainCards === 2 || totalMainCards === 4);
+      }
+
+      var isDirectSheet = schema.compileMode === 'direct_template' || schema.archetype === 'direct_sheet';
+      if (btnRandomIdea) btnRandomIdea.classList.remove('d-none');
+      if (btnStep2AiFill) btnStep2AiFill.classList.toggle('d-none', isDirectSheet);
+      if (mainIdeaActionsRow) mainIdeaActionsRow.classList.toggle('d-none', isDirectSheet);
+
+      // Step 4 controls visibility & locking
+      var formatEnabled = !(controls.format && controls.format.enabled === false);
+      var formatLocked = Boolean(controls.format && controls.format.locked === true);
+      if (formatFieldBlock) formatFieldBlock.classList.toggle('d-none', !formatEnabled);
+      if (formatLockedNote) formatLockedNote.classList.toggle('d-none', !formatLocked);
+      document.querySelectorAll('#formatChips .opt-chip').forEach(function (chip) {
+        var is169 = chip.getAttribute('data-format') === (controls.format && controls.format.default ? controls.format.default : 'YouTube 16:9');
+        chip.disabled = formatLocked && !is169;
+        chip.style.opacity = (formatLocked && !is169) ? '0.42' : '';
+      });
+
+      var durEnabled = !(controls.totalDuration && controls.totalDuration.enabled === false);
+      if (durationFieldBlock) durationFieldBlock.classList.toggle('d-none', !durEnabled);
+
+      var voiceEnabled = !(controls.voice && controls.voice.enabled === false);
+      if (voiceFieldBlock) voiceFieldBlock.classList.toggle('d-none', !voiceEnabled);
+      if (voiceOptNoVo) voiceOptNoVo.classList.toggle('d-none', Boolean(controls.voice && controls.voice.allowNoVo === false));
+
+      // Advanced accordion blocks
+      var showAdvChars = (cCfg.enabled !== false) && cCfg.placement !== 'main';
+      var showAdvLocs = (lCfg.enabled !== false) && lCfg.placement !== 'main';
+      if (advCharactersBlock) advCharactersBlock.classList.toggle('d-none', !showAdvChars);
+      if (advLocationsBlock) advLocationsBlock.classList.toggle('d-none', !showAdvLocs);
+
+      if (advCustomFieldsMount) {
+        advCustomFieldsMount.innerHTML = '';
+        var advCustoms = customFields.filter(function (cf) { return cf && cf.key && cf.placement !== 'main'; });
+        advCustoms.forEach(function (cf) {
+          var curVal = state.fieldValues[cf.key] !== undefined ? state.fieldValues[cf.key] : (cf.defaultValue || '');
+          state.fieldValues[cf.key] = curVal;
+          advCustomFieldsMount.appendChild(buildDynamicFieldElement(cf, curVal, function (val) {
+            state.fieldValues[cf.key] = val;
+            state.detailsAutoFilled = false;
+            updatePromptCard();
+          }, null));
+        });
+        advCustomFieldsMount.classList.toggle('d-none', advCustoms.length === 0);
+      }
+
+      var showClipDur = !(controls.clipDuration && controls.clipDuration.enabled === false);
+      var showBgMode = !(controls.bgSheetMode && controls.bgSheetMode.enabled === false);
+      var showGenMode = !(controls.generationMode && controls.generationMode.enabled === false);
+      var showVoMode = !(controls.voAudioPlacement && controls.voAudioPlacement.enabled === false);
+      var showOmni = controls.omniRevision !== false;
+
+      if (clipDurationBlock) clipDurationBlock.classList.toggle('d-none', !showClipDur);
+      if (bgSheetModeBlock) bgSheetModeBlock.classList.toggle('d-none', !showBgMode);
+      if (generationModeBlock) generationModeBlock.classList.toggle('d-none', !showGenMode);
+      if (voAudioPlacementBlock) voAudioPlacementBlock.classList.toggle('d-none', !showVoMode);
+      if (omniRevisionBlock) omniRevisionBlock.classList.toggle('d-none', !showOmni);
+
+      if (advAccordion) advAccordion.classList.toggle('d-none', isDirectSheet && !showAdvChars && !showAdvLocs && !showClipDur && !showGenMode);
+
+      setDurationSeconds(state.durationSeconds, false);
+      updateClipDurationHint();
+      syncChipSelections();
+    }
+
     function buildAssembledPrompt() {
       var vid = findVideoById(state.selectedVideoId);
       var sty = findStyleById(state.selectedStyleId);
@@ -3113,8 +3713,13 @@
           topic: state.topic,
           characters: state.characters,
           locations: state.locations,
+          fieldValues: state.fieldValues,
           generationMode: state.generationMode,
+          voAudioPlacement: state.voAudioPlacement,
+          bgSheetMode: state.bgSheetMode,
           format: state.format,
+          durationSeconds: state.durationSeconds,
+          clipDuration: state.clipDuration,
           duration: state.duration,
           voice: state.voice,
           targetMode: state.targetMode,
@@ -3187,12 +3792,27 @@
 
     function renderPrePasteChecklist(vid, sty) {
       if (!prePasteChecklist) return;
-      var tips = [
-        'Siapkan foto-foto <strong>produk / karakter / background</strong> <em>(jika ada)</em> sebelum mulai.',
-        '<strong>Upload foto produk / karakter / background</strong> tersebut bersamaan saat Anda menempel prompt ini ke <strong>ChatGPT / Gemini</strong>.',
-        'Setelah AI membuat prompt adegan, salin satu per satu ke website generate gambar dan video (<strong>Flow / Muse / Nexabot / dll.</strong>).',
-        'Seluruh detail video yang kamu masukkan sudah ikut disuntikkan otomatis ke dalam racikan.'
-      ];
+      var schema = getActiveSchema(vid);
+      var tips;
+      if (schema.compileMode === 'direct_template' || schema.archetype === 'direct_sheet') {
+        tips = [
+          'Langsung tempel prompt di atas ke generator gambar (<strong>Flow / Imagen / Midjourney / ChatGPT Image</strong>) dengan rasio <strong>16:9</strong>.',
+          'Hasil gambar berformat <strong>3-panel abu-abu polos tanpa bayangan</strong> — simpan sebagai referensi wajah &amp; kostum tetap.',
+          '<strong>1 Karakter = 1 Sheet Terpisah</strong> agar tidak tercampur saat dipakai untuk video adegan.'
+        ];
+      } else if (schema.archetype === 'product_affiliate') {
+        tips = [
+          'Siapkan foto asli <strong>produk yang dijual</strong> dan foto referensi karakter/ruangan (jika ada).',
+          '<strong>Upload foto produk tersebut</strong> bersamaan saat menempel prompt ini ke <strong>ChatGPT / Gemini</strong>.',
+          'Generate dahulu <strong>Character Sheet (16:9 3-panel abu-abu polos)</strong> &amp; <strong>Background Sheet</strong> sesuai urutan output, lalu pakai untuk adegan video (' + (state.generationMode === 'text_to_video' ? '<strong>Mode Text to Video</strong>' : '<strong>Mode Image to Video</strong>') + ').'
+        ];
+      } else {
+        tips = [
+          'Siapkan foto referensi <strong>karakter / produk / background</strong> <em>(jika ada)</em> sebelum menempel prompt ini.',
+          'Tempel prompt lengkap ini 1 kali ke <strong>ChatGPT / Gemini</strong> terlebih dahulu.',
+          'Generate <strong>Character Sheet (1 karakter = 1 sheet 3-panel)</strong> &amp; <strong>Background Sheet</strong> terlebih dahulu sebelum menempel prompt adegan ke <strong>Flow / Seedance / Kling / Nexabot</strong>.'
+        ];
+      }
 
       prePasteChecklist.innerHTML = '';
       var head = document.createElement('div');
@@ -3426,18 +4046,70 @@
       }
     }
 
+    function renderVideoCategoryFilterBar() {
+      if (!videoCategoryFilterBar) return;
+      var filters = Array.isArray(catalog.VIDEO_CATEGORY_FILTERS) && catalog.VIDEO_CATEGORY_FILTERS.length > 0
+        ? catalog.VIDEO_CATEGORY_FILTERS
+        : [
+            { id: 'ALL', label: 'Semua' },
+            { id: 'Cerita & Keluarga', label: 'Cerita & Keluarga' },
+            { id: 'Komedi & Hiburan', label: 'Komedi & Hiburan' },
+            { id: 'Dakwah & Renungan', label: 'Dakwah & Renungan' },
+            { id: 'Edukasi & Pengetahuan', label: 'Edukasi & Pengetahuan' },
+            { id: 'Affiliate & UMKM', label: 'Affiliate & UMKM' },
+            { id: 'Podcast & Interaksi', label: 'Podcast & Interaksi' },
+            { id: 'Character Sheet', label: 'Character Sheet' }
+          ];
+      videoCategoryFilterBar.innerHTML = '';
+      filters.forEach(function (f) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'filter-tab' + (state.videoCategoryFilter === f.id ? ' active' : '');
+        b.setAttribute('data-video-cat', f.id);
+        b.textContent = f.label;
+        videoCategoryFilterBar.appendChild(b);
+      });
+    }
+
+    function renderStyleGroupFilterBar() {
+      if (!styleGroupFilterBar) return;
+      var groups = Array.isArray(catalog.STYLE_GROUPS) && catalog.STYLE_GROUPS.length > 0
+        ? catalog.STYLE_GROUPS
+        : [
+            { id: 'ALL', label: 'Semua Gaya (35)' },
+            { id: 'EXISTING', label: 'Gaya Klasik Asdos (10)' },
+            { id: 'A', label: 'Viral 3D & Tactile (6)' },
+            { id: 'B', label: 'Storybook & Craft (5)' },
+            { id: 'C', label: '2D, Komik & Editorial (5)' },
+            { id: 'D', label: 'Retro, Game & Sketsa (5)' },
+            { id: 'E', label: 'Sinematik & Nusantara (4)' }
+          ];
+      styleGroupFilterBar.innerHTML = '';
+      groups.forEach(function (g) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'filter-tab' + (state.styleGroupFilter === g.id ? ' active' : '');
+        b.setAttribute('data-style-group', g.id);
+        b.textContent = g.label;
+        styleGroupFilterBar.appendChild(b);
+      });
+    }
+
     function renderVideoTypeRow() {
       videoTypeRow.innerHTML = '';
       var filtered = state.videoList.filter(function (v) {
-        if (state.videoFilter === 'official') return v.tier !== 'community';
-        if (state.videoFilter === 'community') return v.tier === 'community';
+        if (state.videoFilter === 'official' && v.tier === 'community') return false;
+        if (state.videoFilter === 'community' && v.tier !== 'community') return false;
+        if (state.videoCategoryFilter !== 'ALL' && getVideoStudioCategory(v) !== state.videoCategoryFilter) return false;
         return true;
       });
 
       if (filtered.length === 0) {
         var empV = document.createElement('div');
         empV.className = 'empty-tier-note';
-        empV.textContent = 'Belum ada jenis video dari Komunitas saat ini. Kamu bisa pakai prompt Resmi Asdos atau admin dapat menambahkan kiriman Komunitas di Panel Admin.';
+        empV.textContent = state.videoFilter === 'community'
+          ? 'Belum ada jenis video dari Komunitas saat ini. Kamu bisa pakai prompt Resmi Asdos atau admin dapat menambahkan kiriman Komunitas di Panel Admin.'
+          : 'Tidak ada jenis video di kategori ini. Coba pilih tab "Semua".';
         videoTypeRow.appendChild(empV);
       }
 
@@ -3476,9 +4148,11 @@
         frame.appendChild(badge);
         btn.appendChild(frame);
 
+        var vTitleParts = splitCardTitle(item.title);
+        btn.title = vTitleParts.full;
         var ttl = document.createElement('div');
         ttl.className = 'poster-title';
-        ttl.textContent = item.title;
+        ttl.textContent = vTitleParts.main;
         btn.appendChild(ttl);
 
         videoTypeRow.appendChild(btn);
@@ -3510,8 +4184,9 @@
       styleGalleryRow.innerHTML = '';
       var filtered = state.styleList.filter(function (s) {
         if (s.isDefault) return true;
-        if (state.styleFilter === 'official') return s.tier !== 'community';
-        if (state.styleFilter === 'community') return s.tier === 'community';
+        if (state.styleFilter === 'official' && s.tier === 'community') return false;
+        if (state.styleFilter === 'community' && s.tier !== 'community') return false;
+        if (state.styleGroupFilter !== 'ALL' && (s.group || 'EXISTING') !== state.styleGroupFilter) return false;
         return true;
       });
 
@@ -3554,16 +4229,48 @@
           badge.className = 'origin-badge ' + (s.tier === 'community' ? 'is-new' : 'is-official');
           badge.textContent = s.tier === 'community' ? 'KOMUNITAS' : 'ASDOS';
           frame.appendChild(badge);
+          if (s.badge) {
+            var subB = document.createElement('span');
+            subB.className = 'style-sub-badge';
+            subB.textContent = s.badge;
+            frame.appendChild(subB);
+          }
         }
 
         btn.appendChild(frame);
 
+        var sTitleParts = splitCardTitle(s.title);
+        btn.title = s.fullTitle || s.title;
         var lbl = document.createElement('div');
         lbl.className = 'poster-title';
-        lbl.textContent = s.title;
+        lbl.textContent = sTitleParts.main;
         btn.appendChild(lbl);
 
         styleGalleryRow.appendChild(btn);
+      }
+
+      if (selectedStyleInfo) {
+        var curSty = findStyleById(state.selectedStyleId);
+        selectedStyleInfo.innerHTML = '';
+        if (curSty) {
+          var styLeft = document.createElement('span');
+          var styStrong = document.createElement('strong');
+          styStrong.textContent = curSty.isDefault ? 'Ikut Gaya Bawaan Prompt' : curSty.title;
+          styLeft.appendChild(styStrong);
+          var styDesc = curSty.isDefault
+            ? 'Gaya visual mengikuti karakter & standar bawaan dari Jenis Video yang dipilih.'
+            : (curSty.shortSummary || curSty.badge || 'Gaya visual resmi Asdos siap pakai.');
+          styLeft.appendChild(document.createTextNode(' — ' + styDesc));
+          selectedStyleInfo.appendChild(styLeft);
+          if (curSty.tier === 'community' && curSty.authorNote) {
+            var styRef = document.createElement('span');
+            styRef.style.fontSize = '11px';
+            styRef.style.fontWeight = '750';
+            styRef.style.color = '#8A5300';
+            styRef.textContent = 'Kontribusi: ' + curSty.authorNote;
+            selectedStyleInfo.appendChild(styRef);
+          }
+        }
       }
       if (styleGalleryRow._syncArrows) requestAnimationFrame(styleGalleryRow._syncArrows);
     }
@@ -3683,11 +4390,15 @@
         topic: state.topic,
         format: state.format,
         durationSeconds: state.durationSeconds,
+        clipDuration: state.clipDuration,
         duration: state.duration,
+        bgSheetMode: state.bgSheetMode,
         voice: state.voice,
         characters: state.characters,
         locations: state.locations,
+        fieldValues: Object.assign({}, state.fieldValues),
         generationMode: state.generationMode,
+        voAudioPlacement: state.voAudioPlacement,
         targetMode: state.targetMode,
         includeOmniRevision: state.includeOmniRevision,
         savedAt: new Date().toISOString()
@@ -3698,21 +4409,31 @@
       if (!rec) return;
       if (rec.videoId && findVideoById(rec.videoId)) state.selectedVideoId = rec.videoId;
       if (rec.styleId && findStyleById(rec.styleId)) state.selectedStyleId = rec.styleId;
+      var schema = getActiveSchema();
+      var controls = schema.controls || {};
       state.topic = rec.topic || '';
-      state.format = rec.format || 'Shorts / Reels 9:16';
+      state.format = rec.format || (controls.format && controls.format.default) || 'Shorts / Reels 9:16';
       var parsedSec = Number(rec.durationSeconds) || parseInt(String(rec.duration || ''), 10) || 30;
-      setDurationSeconds(parsedSec, false);
+      state.clipDuration = Number(rec.clipDuration) || (controls.clipDuration && controls.clipDuration.default) || 10;
+      state.bgSheetMode = rec.bgSheetMode === 'grid' ? 'grid' : 'separate';
       state.voice = rec.voice || 'Hangat dan santai';
       state.characters = rec.characters || rec.extraSubject || '';
       state.locations = rec.locations || '';
-      state.generationMode = rec.generationMode === 'image_to_video' ? 'image_to_video' : 'text_to_video';
-      state.targetMode = (rec.targetMode === 'direct_flow' && state.durationSeconds < 15) ? 'direct_flow' : 'chatgpt_flow';
+      state.fieldValues = (rec.fieldValues && typeof rec.fieldValues === 'object') ? Object.assign({}, rec.fieldValues) : {};
+      state.topicIsFromRandom = false;
+      state.detailsAutoFilled = false;
+      state.generationMode = rec.generationMode === 'text_to_video' ? 'text_to_video' : 'image_to_video';
+      state.voAudioPlacement = rec.voAudioPlacement === 'inline_in_video' ? 'inline_in_video' : ((controls.voAudioPlacement && controls.voAudioPlacement.default) || 'separate_sfx_only');
       state.includeOmniRevision = Boolean(rec.includeOmniRevision);
 
       topicInput.value = state.topic;
       if (extraCharactersInput) extraCharactersInput.value = state.characters;
       if (extraLocationsInput) extraLocationsInput.value = state.locations;
       chkOmniRevision.checked = state.includeOmniRevision;
+
+      renderDynamicForm(false);
+      setDurationSeconds(parsedSec, false);
+      state.targetMode = (rec.targetMode === 'direct_flow' && state.durationSeconds < 15) ? 'direct_flow' : 'chatgpt_flow';
       syncTargetFlowVisibility();
       syncChipSelections();
       renderVideoTypeRow();
@@ -3799,13 +4520,22 @@
 
     function formatDurationSummary(sec) {
       var s = Math.max(5, Math.min(600, Math.round(Number(sec) || 30)));
-      if (s < 15) return s + ' detik (1 klip tunggal)';
-      var scenes = Math.max(2, Math.round(s / 10));
-      return s + ' detik (~' + scenes + ' adegan)';
+      var schema = getActiveSchema();
+      var clipSec = Math.max(5, Number(state.clipDuration) || (schema.controls && schema.controls.clipDuration && schema.controls.clipDuration.default) || 10);
+      var fixed = schema.controls && schema.controls.fixedSceneCount ? Number(schema.controls.fixedSceneCount) : null;
+      if (fixed && fixed > 0) {
+        return s + ' detik (' + fixed + ' babak/adegan tetap)';
+      }
+      var scenes = (adaptedEngine && adaptedEngine.calculateSceneCount)
+        ? adaptedEngine.calculateSceneCount(s, clipSec, null)
+        : (s <= clipSec ? 1 : Math.ceil(s / clipSec));
+      if (s <= clipSec) return s + ' detik (1 klip @ ' + s + ' dtk)';
+      return s + ' detik (' + scenes + ' adegan @ ' + clipSec + ' dtk)';
     }
 
     function syncTargetFlowVisibility() {
-      var allowDirect = state.durationSeconds < 15;
+      var schema = getActiveSchema();
+      var allowDirect = schema.compileMode !== 'direct_template' && state.durationSeconds < 15;
       if (targetFlowBlock) {
         targetFlowBlock.classList.toggle('d-none', !allowDirect);
       }
@@ -3814,7 +4544,7 @@
       }
       if (directFlowHint) {
         directFlowHint.textContent = allowDirect
-          ? 'Opsional untuk video 5–10 detik: aktifkan tombol di atas bila ingin 1 prompt ringkas langsung ke Google Flow (tanpa lewat ChatGPT/Gemini).'
+          ? 'Opsional untuk video pendek (< 15 dtk): aktifkan tombol di atas bila ingin 1 prompt ringkas langsung ke Google Flow (tanpa lewat ChatGPT/Gemini).'
           : '';
       }
     }
@@ -3840,28 +4570,33 @@
     }
 
     function syncChipSelections() {
-      var fChips = document.querySelectorAll('#formatChips .opt-chip');
-      for (var i = 0; i < fChips.length; i++) {
-        fChips[i].classList.toggle('selected', fChips[i].getAttribute('data-format') === state.format);
-      }
-      var vChips = document.querySelectorAll('#voiceChips .opt-chip');
-      for (var k = 0; k < vChips.length; k++) {
-        vChips[k].classList.toggle('selected', vChips[k].getAttribute('data-voice') === state.voice);
-      }
-      var tChips = document.querySelectorAll('#targetChips .opt-chip');
-      for (var t = 0; t < tChips.length; t++) {
-        tChips[t].classList.toggle('selected', tChips[t].getAttribute('data-target') === state.targetMode);
-      }
-      var gChips = document.querySelectorAll('#generationModeChips .opt-chip');
-      for (var g = 0; g < gChips.length; g++) {
-        gChips[g].classList.toggle('selected', gChips[g].getAttribute('data-genmode') === state.generationMode);
-      }
+      document.querySelectorAll('#formatChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-format') === state.format);
+      });
+      document.querySelectorAll('#voiceChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-voice') === state.voice);
+      });
+      document.querySelectorAll('#targetChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-target') === state.targetMode);
+      });
+      document.querySelectorAll('#clipDurationChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', Number(el.getAttribute('data-clipsec')) === Number(state.clipDuration));
+      });
+      document.querySelectorAll('#bgSheetModeChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-bgmode') === state.bgSheetMode);
+      });
+      document.querySelectorAll('#generationModeChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-genmode') === state.generationMode);
+      });
+      document.querySelectorAll('#voAudioPlacementChips .opt-chip').forEach(function (el) {
+        el.classList.toggle('selected', el.getAttribute('data-vomode') === state.voAudioPlacement);
+      });
     }
 
     function syncFilterTabUi(selector, value) {
       var btns = document.querySelectorAll(selector + ' .filter-tab');
       for (var i = 0; i < btns.length; i++) {
-        var attr = btns[i].getAttribute('data-video-filter') || btns[i].getAttribute('data-style-filter');
+        var attr = btns[i].getAttribute('data-video-filter') || btns[i].getAttribute('data-style-filter') || btns[i].getAttribute('data-video-cat') || btns[i].getAttribute('data-style-group');
         btns[i].classList.toggle('active', attr === value);
       }
     }
@@ -3874,18 +4609,29 @@
       var matchedVid = findVideoByNameMatch(idea.recommendedVideo);
       if (matchedVid) {
         state.videoFilter = 'all';
+        state.videoCategoryFilter = 'ALL';
         state.selectedVideoId = matchedVid.id;
       }
       var matchedSty = findStyleByNameMatch(idea.recommendedStyle);
       if (matchedSty) {
         state.styleFilter = 'all';
+        state.styleGroupFilter = 'ALL';
         state.selectedStyleId = matchedSty.id;
       }
 
+      var curSchema = getActiveSchema();
+      var pk = (curSchema.fields && curSchema.fields.primary && curSchema.fields.primary.key) || 'topic';
+      state.fieldValues[pk] = state.topic;
+      state.topicIsFromRandom = false;
+      state.detailsAutoFilled = false;
+
       syncFilterTabUi('#videoFilterBar', 'all');
+      syncFilterTabUi('#videoCategoryFilterBar', 'ALL');
       syncFilterTabUi('#styleFilterBar', 'all');
+      syncFilterTabUi('#styleGroupFilterBar', 'ALL');
       renderVideoTypeRow();
       renderStyleGalleryRow();
+      renderDynamicForm(true);
       updatePromptCard();
       showToast('Ide diterapkan ke Studio!');
     }
@@ -3930,10 +4676,12 @@
 
     function resetStudio() {
       state.topic = '';
+      state.topicIsFromRandom = false;
+      state.detailsAutoFilled = false;
       state.characters = '';
       state.locations = '';
-      state.generationMode = 'text_to_video';
-      state.format = 'Shorts / Reels 9:16';
+      state.fieldValues = {};
+      state.userTouchedFormat = false;
       state.voice = 'Hangat dan santai';
       state.targetMode = 'chatgpt_flow';
       state.includeOmniRevision = false;
@@ -3943,6 +4691,7 @@
       if (extraCharactersInput) extraCharactersInput.value = '';
       if (extraLocationsInput) extraLocationsInput.value = '';
       chkOmniRevision.checked = false;
+      renderDynamicForm(true);
       setDurationSeconds(30, false);
       renderStyleGalleryRow();
       updatePromptCard();
@@ -3965,6 +4714,8 @@
 
     function validateTopSelectionForAiMode() {
       var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var primaryLabel = (schema.fields && schema.fields.primary && schema.fields.primary.label) || 'Topik';
       var cleanTopic = String(topicInput ? topicInput.value : state.topic || '').trim();
       if (!vid) {
         showToast('Pilih 1. Jenis Video di atas dulu ya agar Mode AI relevan!');
@@ -3977,7 +4728,7 @@
         return false;
       }
       if (cleanTopic.length < 4) {
-        showToast('Isi 2. Topik di atas dulu ya (min. 4 huruf) agar saran Mode AI nyambung!');
+        showToast('Isi 2. ' + primaryLabel + ' di atas dulu ya (min. 4 huruf) agar saran Mode AI nyambung!');
         var tEl = document.getElementById('tourTargetTopic');
         if (tEl) {
           tEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -4140,6 +4891,16 @@
       renderVideoTypeRow();
     });
 
+    if (videoCategoryFilterBar) {
+      videoCategoryFilterBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-video-cat]');
+        if (!btn) return;
+        state.videoCategoryFilter = btn.getAttribute('data-video-cat') || 'ALL';
+        syncFilterTabUi('#videoCategoryFilterBar', state.videoCategoryFilter);
+        renderVideoTypeRow();
+      });
+    }
+
     document.getElementById('styleFilterBar').addEventListener('click', function (e) {
       var btn = e.target.closest('.filter-tab');
       if (!btn) return;
@@ -4148,13 +4909,57 @@
       renderStyleGalleryRow();
     });
 
+    if (styleGroupFilterBar) {
+      styleGroupFilterBar.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-style-group]');
+        if (!btn) return;
+        state.styleGroupFilter = btn.getAttribute('data-style-group') || 'ALL';
+        syncFilterTabUi('#styleGroupFilterBar', state.styleGroupFilter);
+        renderStyleGalleryRow();
+      });
+    }
+
+    function selectManualVideoType(nextId) {
+      if (!nextId) return;
+      var changedVideo = nextId !== state.selectedVideoId;
+      var prevSchema = changedVideo ? getActiveSchema() : null;
+      var prevPk = (prevSchema && prevSchema.fields && prevSchema.fields.primary && prevSchema.fields.primary.key) || 'topic';
+
+      if (changedVideo) {
+        if (state.topicIsFromRandom === true) {
+          state.topic = '';
+          if (topicInput) topicInput.value = '';
+          if (state.fieldValues) delete state.fieldValues[prevPk];
+          if (state.detailsAutoFilled === true) {
+            state.characters = '';
+            state.locations = '';
+            state.fieldValues = {};
+            if (extraCharactersInput) extraCharactersInput.value = '';
+            if (extraLocationsInput) extraLocationsInput.value = '';
+          }
+          state.topicIsFromRandom = false;
+          state.detailsAutoFilled = false;
+        }
+      }
+
+      state.selectedVideoId = nextId;
+      state.useOriginalRaw = false;
+
+      if (changedVideo && !state.topicIsFromRandom && String(state.topic || '').trim()) {
+        var nextSchema = getActiveSchema();
+        var nextPk = (nextSchema.fields && nextSchema.fields.primary && nextSchema.fields.primary.key) || 'topic';
+        state.fieldValues[nextPk] = state.topic;
+      }
+
+      renderVideoTypeRow();
+      renderDynamicForm(true);
+      updatePromptCard();
+    }
+
     videoTypeRow.addEventListener('click', function (e) {
       var card = e.target.closest('[data-pick-video]');
       if (!card) return;
-      state.selectedVideoId = card.getAttribute('data-pick-video');
-      state.useOriginalRaw = false;
-      renderVideoTypeRow();
-      updatePromptCard();
+      selectManualVideoType(card.getAttribute('data-pick-video'));
     });
 
     styleGalleryRow.addEventListener('click', function (e) {
@@ -4167,26 +4972,95 @@
 
     topicInput.addEventListener('input', function () {
       state.topic = topicInput.value;
+      state.topicIsFromRandom = false;
+      var s = getActiveSchema();
+      var pk = (s.fields && s.fields.primary && s.fields.primary.key) || 'topic';
+      state.fieldValues[pk] = topicInput.value;
       updatePromptCard();
     });
 
     extraCharactersInput.addEventListener('input', function () {
       state.characters = extraCharactersInput.value;
+      state.detailsAutoFilled = false;
+      var mainCharEl = document.getElementById('dyn_main_characters');
+      if (mainCharEl && mainCharEl.value !== state.characters) mainCharEl.value = state.characters;
       updatePromptCard();
     });
 
     extraLocationsInput.addEventListener('input', function () {
       state.locations = extraLocationsInput.value;
+      state.detailsAutoFilled = false;
+      var mainLocEl = document.getElementById('dyn_main_locations');
+      if (mainLocEl && mainLocEl.value !== state.locations) mainLocEl.value = state.locations;
+      updatePromptCard();
+    });
+
+    document.getElementById('clipDurationChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-clipsec]');
+      if (!c) return;
+      state.clipDuration = Number(c.getAttribute('data-clipsec')) || 10;
+      updateClipDurationHint();
+      setDurationSeconds(state.durationSeconds, true);
+    });
+
+    document.getElementById('bgSheetModeChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-bgmode]');
+      if (!c) return;
+      state.bgSheetMode = c.getAttribute('data-bgmode') === 'grid' ? 'grid' : 'separate';
+      syncChipSelections();
       updatePromptCard();
     });
 
     document.getElementById('generationModeChips').addEventListener('click', function (e) {
       var c = e.target.closest('[data-genmode]');
       if (!c) return;
-      state.generationMode = c.getAttribute('data-genmode') || 'text_to_video';
+      state.generationMode = c.getAttribute('data-genmode') === 'text_to_video' ? 'text_to_video' : 'image_to_video';
       syncChipSelections();
       updatePromptCard();
     });
+
+    document.getElementById('voAudioPlacementChips').addEventListener('click', function (e) {
+      var c = e.target.closest('[data-vomode]');
+      if (!c) return;
+      state.voAudioPlacement = c.getAttribute('data-vomode') === 'inline_in_video' ? 'inline_in_video' : 'separate_sfx_only';
+      syncChipSelections();
+      updatePromptCard();
+    });
+
+    function syncAllDynamicFieldInputs(schemaObj) {
+      if (extraCharactersInput && extraCharactersInput.value !== state.characters) {
+        extraCharactersInput.value = state.characters;
+      }
+      var mainCharEl = document.getElementById('dyn_main_characters');
+      if (mainCharEl && mainCharEl.value !== state.characters) {
+        mainCharEl.value = state.characters;
+      }
+      if (extraLocationsInput && extraLocationsInput.value !== state.locations) {
+        extraLocationsInput.value = state.locations;
+      }
+      var mainLocEl = document.getElementById('dyn_main_locations');
+      if (mainLocEl && mainLocEl.value !== state.locations) {
+        mainLocEl.value = state.locations;
+      }
+      var s = schemaObj || getActiveSchema();
+      var cfs = Array.isArray(s.customFields) ? s.customFields : [];
+      for (var i = 0; i < cfs.length; i++) {
+        var cf = cfs[i];
+        if (!cf || !cf.key) continue;
+        var val = state.fieldValues[cf.key] !== undefined ? String(state.fieldValues[cf.key]) : '';
+        var safeKey = String(cf.key).replace(/[^a-zA-Z0-9_-]/g, '_');
+        var el = document.getElementById('dyn_main_' + safeKey) || document.getElementById('dyn_adv_' + safeKey);
+        if (el && el.value !== val) {
+          el.value = val;
+        }
+        var chipsGroup = document.querySelector('[data-dyn-chips-key="' + cf.key.replace(/"/g, '\\"') + '"]');
+        if (chipsGroup) {
+          Array.prototype.forEach.call(chipsGroup.querySelectorAll('.opt-chip'), function (b) {
+            b.classList.toggle('selected', b.getAttribute('data-dyn-chip-val') === val);
+          });
+        }
+      }
+    }
 
     function getStudioAiIdentity() {
       try {
@@ -4205,65 +5079,96 @@
       }
     }
 
+    function getFallbackValueForCustomField(cf, currentVal) {
+      if (!cf || !cf.key) return '';
+      if (Array.isArray(cf.options) && cf.options.length > 0) {
+        return currentVal && cf.options.indexOf(currentVal) !== -1 ? currentVal : cf.options[0];
+      }
+      var presetsMap = catalog.CUSTOM_FIELD_FALLBACK_PRESETS || {};
+      var pool = presetsMap[cf.key];
+      if (Array.isArray(pool) && pool.length > 0) {
+        return pickNextFromList(pool, currentVal);
+      }
+      var ph = String(cf.placeholder || '').replace(/^Contoh\s*:\s*/i, '').trim();
+      return ph || '';
+    }
+
     function applyContextualFallback(target, customMsg) {
+      var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var fields = schema.fields || {};
       var changed = false;
-      if (target === 'both' || target === 'characters') {
+
+      if ((target === 'all' || target === 'both' || target === 'characters') && !(fields.characters && fields.characters.enabled === false)) {
         var cPool = getContextualDetailPool('characters');
         var cPick = pickNextFromList(cPool, state.characters);
         if (cPick) {
           state.characters = cPick;
-          if (extraCharactersInput) extraCharactersInput.value = cPick;
           changed = true;
         }
       }
-      if (target === 'both' || target === 'locations') {
+      if ((target === 'all' || target === 'both' || target === 'locations') && !(fields.locations && fields.locations.enabled === false)) {
         var lPool = getContextualDetailPool('locations');
         var lPick = pickNextFromList(lPool, state.locations);
         if (lPick) {
           state.locations = lPick;
-          if (extraLocationsInput) extraLocationsInput.value = lPick;
           changed = true;
         }
       }
-      if (changed) updatePromptCard();
-      showToast(customMsg || 'Saran kontekstual diterapkan!');
+      if (target === 'all' && Array.isArray(schema.customFields)) {
+        for (var i = 0; i < schema.customFields.length; i++) {
+          var cf = schema.customFields[i];
+          if (!cf || !cf.key) continue;
+          var fbVal = getFallbackValueForCustomField(cf, state.fieldValues[cf.key] || '');
+          if (fbVal) {
+            state.fieldValues[cf.key] = fbVal;
+            changed = true;
+          }
+        }
+      }
+      syncAllDynamicFieldInputs(schema);
+      if (changed) {
+        if (state.topicIsFromRandom === true) state.detailsAutoFilled = true;
+        updatePromptCard();
+      }
+      showToast(customMsg || 'Detail pendukung dilengkapi dari preset lokal!');
       return changed;
     }
 
     function setAiButtonsLoading(isLoading) {
-      var btnMain = document.getElementById('btnRandomAdvanced');
-      var btnChar = document.getElementById('btnRandomCharacters');
-      var btnLoc = document.getElementById('btnRandomLocations');
-      if (btnMain) {
-        btnMain.classList.toggle('is-loading', isLoading);
-        btnMain.disabled = isLoading;
-        var spanMain = btnMain.querySelector('span');
-        if (spanMain) spanMain.textContent = isLoading ? 'Meracik AI...' : 'Mode AI';
-      }
-      [btnChar, btnLoc].forEach(function (b) {
-        if (!b) return;
-        b.classList.toggle('is-loading', isLoading);
-        b.disabled = isLoading;
-        var sp = b.querySelector('span');
-        if (sp) sp.textContent = isLoading ? 'Meracik...' : 'Saran AI';
-      });
+      if (!btnStep2AiFill) return;
+      btnStep2AiFill.classList.toggle('is-loading', isLoading);
+      btnStep2AiFill.disabled = isLoading;
+      var lblEl = btnStep2AiFill.querySelector('.btn-step2-ai-label');
+      if (lblEl) lblEl.textContent = isLoading ? 'Sedang Melengkapi AI...' : 'Lengkapi Detail (AI)';
     }
 
     async function requestAiDetails(target) {
+      target = target || 'all';
       if (isGuestUser()) {
         promptGuestUpgrade(
-          'Mode AI Pelengkap Karakter & Latar',
-          'Fitur otomatis peracik karakter & latar berbasis AI ini khusus untuk member kelas agar kuota AI tetap cepat dan lancar.'
+          'Lengkapi Detail Otomatis (AI)',
+          'Fitur otomatis pelengkap karakter, latar & kolom detail berbasis AI ini khusus untuk member kelas agar kuota AI tetap cepat dan lancar.'
         );
         return false;
       }
       if (!validateTopSelectionForAiMode()) return false;
       if (state.aiBusy) {
-        showToast('Mode AI sedang meracik saran...');
+        showToast('AI sedang melengkapi detail...');
         return false;
       }
 
-      if (target === 'both') {
+      var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var fields = schema.fields || {};
+      var customFields = Array.isArray(schema.customFields) ? schema.customFields : [];
+
+      var hasAdvFieldsToFill =
+        ((!fields.characters || fields.characters.enabled !== false) && (!fields.characters || fields.characters.placement !== 'main')) ||
+        ((!fields.locations || fields.locations.enabled !== false) && (!fields.locations || fields.locations.placement !== 'main')) ||
+        customFields.some(function (cf) { return cf && cf.key && cf.placement !== 'main'; });
+
+      if (hasAdvFieldsToFill) {
         var acc = document.getElementById('advAccordion');
         if (acc && !acc.classList.contains('open')) {
           acc.classList.add('open');
@@ -4272,16 +5177,31 @@
         }
       }
 
-      var vid = findVideoById(state.selectedVideoId);
       var sty = findStyleById(state.selectedStyleId);
       var cleanTopic = String(topicInput ? topicInput.value : state.topic || '').trim();
       var identity = getStudioAiIdentity();
+      var customContextParts = [];
+      var customFieldsMeta = [];
+      for (var i = 0; i < customFields.length; i++) {
+        var cf = customFields[i];
+        if (!cf || !cf.key) continue;
+        customFieldsMeta.push({
+          key: cf.key,
+          label: cf.label || cf.key,
+          placeholder: cf.placeholder || '',
+          type: cf.type || 'textarea',
+          options: Array.isArray(cf.options) ? cf.options : undefined
+        });
+        if (state.fieldValues[cf.key]) {
+          customContextParts.push((cf.label || cf.key) + ': ' + state.fieldValues[cf.key]);
+        }
+      }
 
       state.aiBusy = true;
       setAiButtonsLoading(true);
 
       var controller = typeof AbortController === 'function' ? new AbortController() : null;
-      var timerId = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+      var timerId = controller ? setTimeout(function () { controller.abort(); }, 13000) : null;
 
       try {
         var authToken = '';
@@ -4294,7 +5214,7 @@
           }
         }
         if (!authToken) {
-          applyContextualFallback(target, 'Fitur saran AI khusus Member — pakai saran kontekstual lokal dulu ya! Login member untuk pakai AI live.');
+          applyContextualFallback(target, 'Detail dilengkapi otomatis dari preset lokal (login member untuk AI live).');
           return false;
         }
         var resp = await fetch(STUDIO_AI_ENDPOINT, {
@@ -4307,6 +5227,10 @@
           body: JSON.stringify({
             videoTitle: vid ? vid.title : 'Video Animasi AI',
             videoSummary: vid && vid.shortSummary ? vid.shortSummary : '',
+            archetype: schema.archetype || 'topic_explainer',
+            primaryLabel: (fields.primary && fields.primary.label) || 'Topik',
+            customContext: customContextParts.join('; ').slice(0, 240),
+            customFieldsMeta: customFieldsMeta,
             topic: cleanTopic,
             styleTitle: sty ? (sty.fullTitle || sty.title) : 'Ikut Bawaan',
             target: target,
@@ -4324,31 +5248,38 @@
         if (!resp.ok || !data || data.ok !== true) {
           var fbMsg = (data && data.rateLimited && data.error)
             ? String(data.error)
-            : 'AI sedang padat — pakai saran kontekstual lokal dulu ya!';
+            : 'AI sedang padat — detail dilengkapi dari preset lokal dulu ya!';
           applyContextualFallback(target, fbMsg);
           return false;
         }
 
-        if ((target === 'both' || target === 'characters') && data.characters) {
+        if ((target === 'all' || target === 'both' || target === 'characters') && data.characters && !(fields.characters && fields.characters.enabled === false)) {
           state.characters = String(data.characters);
-          if (extraCharactersInput) extraCharactersInput.value = state.characters;
         }
-        if ((target === 'both' || target === 'locations') && data.locations) {
+        if ((target === 'all' || target === 'both' || target === 'locations') && data.locations && !(fields.locations && fields.locations.enabled === false)) {
           state.locations = String(data.locations);
-          if (extraLocationsInput) extraLocationsInput.value = state.locations;
         }
+        if (target === 'all' && customFields.length > 0) {
+          var aiCfMap = (data.customFields && typeof data.customFields === 'object') ? data.customFields : {};
+          for (var k = 0; k < customFields.length; k++) {
+            var cItem = customFields[k];
+            if (!cItem || !cItem.key) continue;
+            var aiVal = typeof aiCfMap[cItem.key] === 'string' ? aiCfMap[cItem.key].trim() : '';
+            if (aiVal) {
+              state.fieldValues[cItem.key] = aiVal;
+            } else if (!String(state.fieldValues[cItem.key] || '').trim()) {
+              var localVal = getFallbackValueForCustomField(cItem, '');
+              if (localVal) state.fieldValues[cItem.key] = localVal;
+            }
+          }
+        }
+        syncAllDynamicFieldInputs(schema);
+        if (state.topicIsFromRandom === true) state.detailsAutoFilled = true;
         updatePromptCard();
-
-        if (target === 'characters') {
-          showToast('Karakter dari Mode AI diterapkan!');
-        } else if (target === 'locations') {
-          showToast('Latar tempat dari Mode AI diterapkan!');
-        } else {
-          showToast('Mode AI: Karakter & Latar disesuaikan dengan topik!');
-        }
+        showToast('Semua detail pendukung berhasil dilengkapi AI!');
         return true;
       } catch (err) {
-        applyContextualFallback(target, 'Koneksi terganggu — pakai saran kontekstual lokal dulu ya!');
+        applyContextualFallback(target, 'Koneksi terganggu — detail dilengkapi dari preset lokal dulu ya!');
         return false;
       } finally {
         if (timerId) clearTimeout(timerId);
@@ -4357,17 +5288,11 @@
       }
     }
 
-    document.getElementById('btnRandomCharacters').addEventListener('click', function () {
-      requestAiDetails('characters');
-    });
-
-    document.getElementById('btnRandomLocations').addEventListener('click', function () {
-      requestAiDetails('locations');
-    });
-
-    document.getElementById('btnRandomAdvanced').addEventListener('click', function () {
-      requestAiDetails('both');
-    });
+    if (btnStep2AiFill) {
+      btnStep2AiFill.addEventListener('click', function () {
+        requestAiDetails('all');
+      });
+    }
 
     chkOmniRevision.addEventListener('change', function () {
       state.includeOmniRevision = chkOmniRevision.checked;
@@ -4376,8 +5301,9 @@
 
     document.getElementById('formatChips').addEventListener('click', function (e) {
       var c = e.target.closest('[data-format]');
-      if (!c) return;
+      if (!c || c.disabled) return;
       state.format = c.getAttribute('data-format');
+      state.userTouchedFormat = true;
       syncChipSelections();
       updatePromptCard();
     });
@@ -4430,10 +5356,26 @@
     });
 
     document.getElementById('btnRandomIdea').addEventListener('click', function () {
-      var ideas = catalog.IDEA_BANK || [];
-      if (ideas.length === 0) return;
-      var pick = ideas[Math.floor(Math.random() * ideas.length)];
-      applyIdeaObject(pick);
+      var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var byVid = catalog.RANDOM_PRIMARY_IDEAS_BY_VIDEO || {};
+      var byArch = catalog.RANDOM_PRIMARY_IDEAS_BY_ARCHETYPE || {};
+      var pool = (vid && Array.isArray(byVid[vid.id]) && byVid[vid.id].length > 0)
+        ? byVid[vid.id]
+        : (Array.isArray(byArch[schema.archetype]) && byArch[schema.archetype].length > 0
+          ? byArch[schema.archetype]
+          : (catalog.IDEA_BANK || []).map(function (it) { return it.topic || it.title; }).filter(Boolean));
+      if (!pool || pool.length === 0) return;
+      var nextText = pickNextFromList(pool, state.topic);
+      if (!nextText) return;
+      state.topic = nextText;
+      state.topicIsFromRandom = true;
+      if (topicInput) topicInput.value = nextText;
+      var pk = (schema.fields && schema.fields.primary && schema.fields.primary.key) || 'topic';
+      state.fieldValues[pk] = nextText;
+      updatePromptCard();
+      var vidShort = vid ? splitCardTitle(vid.title).main : 'jenis video ini';
+      showToast('Ide acak sesuai ' + vidShort + ' diterapkan!');
     });
 
     document.getElementById('btnJumpIdeaBank').addEventListener('click', function () {
@@ -4578,18 +5520,20 @@
         var ukind = useBtn.getAttribute('data-cat-kind');
         if (ukind === 'style') {
           state.styleFilter = 'all';
+          state.styleGroupFilter = 'ALL';
           state.selectedStyleId = uid;
           syncFilterTabUi('#styleFilterBar', 'all');
+          syncFilterTabUi('#styleGroupFilterBar', 'ALL');
           renderStyleGalleryRow();
         } else if (ukind === 'revisi') {
           state.includeOmniRevision = true;
           chkOmniRevision.checked = true;
         } else {
           state.videoFilter = 'all';
-          state.selectedVideoId = uid;
-          state.useOriginalRaw = false;
+          state.videoCategoryFilter = 'ALL';
           syncFilterTabUi('#videoFilterBar', 'all');
-          renderVideoTypeRow();
+          syncFilterTabUi('#videoCategoryFilterBar', 'ALL');
+          selectManualVideoType(uid);
         }
         updatePromptCard();
         modalAllPrompts.classList.remove('open');
@@ -4640,21 +5584,21 @@
       },
       {
         target: '#tourTargetTopic',
-        title: '2. Isi Topik atau Klik Acak',
-        desc: 'Ketik 1 kalimat ide topikmu di sini. Kalau masih bingung mau bikin apa, tekan tombol Acak atau klik "Kasih ide dari Bank Ide" di bawahnya.',
+        title: '2. Isi Topik, Acak, atau Lengkapi AI',
+        desc: 'Ketik 1 kalimat ide atau klik tombol Acak untuk contoh yang langsung sesuai jenis videomu (tanpa ganti jenis video). Setelah topik terisi, klik "Lengkapi Detail (AI)" untuk mengisi karakter, latar, dan kolom detail lain sekaligus dalam 1 klik!',
         ctaLabel: 'Lanjut \u2192'
       },
       {
         target: '#tourTargetStyleAndFormat',
         title: '3. Pilih Gaya Visual, Format & Durasi',
-        desc: 'Geser Galeri Gaya untuk memilih tampilan animasi favorit (seperti Pixar 3D, Diorama, Anime, atau Papercut), lalu atur Format, Durasi, dan Suara VO.',
+        desc: 'Geser Galeri Gaya untuk memilih tampilan animasi atau gaya realistis natural favoritmu, lalu atur Format, Durasi, dan Suara VO.',
         ctaLabel: 'Lanjut \u2192'
       },
       {
         target: '#advAccordion',
         openAdv: true,
         title: '4. Atur Detail Lanjutan (Opsional)',
-        desc: 'Di sini kamu bisa mengisi lebih dari 1 Karakter, lebih dari 1 Latar Tempat, memilih mode Text to Video / Image to Video, atau langsung klik Mode AI setelah isi topik.',
+        desc: 'Di sini kamu bisa mengatur Durasi per Adegan (5/8/10/15 dtk), Mode Background (Pisah atau Hemat Kredit Grid), Mode Generasi (Image/Text to Video), dan penempatan VO.',
         ctaLabel: 'Lanjut \u2192'
       },
       {
@@ -4949,8 +5893,11 @@
       var initialPrompts = (window.LMS_DB && window.LMS_DB.getPrompts) ? window.LMS_DB.getPrompts() : [];
       classifyOfficialPrompts(initialPrompts);
       applyUrlPresets();
+      renderVideoCategoryFilterBar();
+      renderStyleGroupFilterBar();
       renderVideoTypeRow();
       renderStyleGalleryRow();
+      renderDynamicForm(true);
       updatePromptCard();
 
       // Auto-jalankan panduan interaktif 1x untuk member baru (bukan tamu pratinjau, kecuali ?tour=1)
@@ -4970,8 +5917,11 @@
           if (Array.isArray(cloudPrompts) && cloudPrompts.length > 0) {
             classifyOfficialPrompts(cloudPrompts);
             applyUrlPresets();
+            renderVideoCategoryFilterBar();
+            renderStyleGroupFilterBar();
             renderVideoTypeRow();
             renderStyleGalleryRow();
+            renderDynamicForm(false);
             updatePromptCard();
           }
           window.LMS_DB.getGlobalSettingFromSupabase('info');

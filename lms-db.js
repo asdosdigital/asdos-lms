@@ -25,6 +25,12 @@
     'Prompt Video',
     'Prompt Revisi',
     'Karakter & Skrip',
+    'Affiliate & UMKM',
+    'Cerita & Keluarga',
+    'Komedi & Hiburan',
+    'Dakwah & Renungan',
+    'Edukasi & Pengetahuan',
+    'Podcast & Interaksi',
     'Voice Over / Audio',
     'Lainnya'
   ];
@@ -167,6 +173,7 @@
       id: 'prompt-1',
       title: 'Prompt Day 1 — Gambar Kucing di Taman (Rasio 9:16)',
       targetTool: 'Google Flow',
+      isHidden: true,
       description: 'Gunakan ini di Google Flow untuk membuat gambar pertama yang tajam dan nyaman di layar HP.',
       promptText: 'Seekor kucing oren duduk santai di taman kecil penuh bunga warna-warni. Cahaya matahari pagi yang hangat, warna cerah dan bersih, gaya animasi 3D lembut, rasio vertikal 9:16, resolusi tinggi.'
     },
@@ -174,6 +181,7 @@
       id: 'prompt-2',
       title: 'Prompt Day 2 — Karakter Konsisten (Character Sheet 3 Sudut)',
       targetTool: 'Google Flow',
+      isHidden: true,
       description: 'Format acuan paten agar tokoh animasi tidak berubah bentuk wajahnya di setiap adegan.',
       promptText: 'Professional 3D character turnaround sheet of an Indonesian boy named Budi, 9 years old, wearing green t-shirt and dark jeans. Showing 3 angles: front view, side view, and 3/4 view. Clean white studio background, neutral lighting, consistent proportions, high resolution, 9:16.'
     },
@@ -181,6 +189,7 @@
       id: 'prompt-3',
       title: 'Prompt Day 4 — Skrip Fakta Unik 3 Adegan (ChatGPT)',
       targetTool: 'ChatGPT',
+      isHidden: true,
       description: 'Kirimkan perintah ini ke ChatGPT untuk merumuskan fakta menarik + prompt visual Flow sekaligus.',
       promptText: 'Tolong buatkan 1 skrip video fakta unik tentang lebah madu yang terdiri dari 3 adegan pendek (masing-masing 3-4 detik). Untuk tiap adegan, sertakan: 1 kalimat narasi suara dan 1 deskripsi prompt visual dalam bahasa Inggris untuk dibuat di Flow dengan format vertikal 9:16.'
     },
@@ -188,6 +197,7 @@
       id: 'prompt-4',
       title: 'Prompt Day 7 — Formula Eksplorasi Karya Lanjutan',
       targetTool: 'Flow & ChatGPT',
+      isHidden: true,
       description: 'Rumus membuat tema animasi baru setelah menyelesaikan kelas fundamental 7 hari.',
       promptText: '[Subjek Karakter] + [Aktivitas Utama] + [Latar Tempat & Suasana] + [Pencahayaan & Warna] + [Gaya Visual 3D Halus] + [Format 9:16]'
     }
@@ -2066,6 +2076,8 @@
   // ==========================================================================
   // PROMPTS BANK MANAGEMENT
   // ==========================================================================
+  const LEGACY_HIDDEN_SEED_IDS = new Set(['prompt-1', 'prompt-2', 'prompt-3', 'prompt-4']);
+
   function getPrompts() {
     try {
       const raw = localStorage.getItem(KEY_PROMPTS);
@@ -2073,7 +2085,16 @@
         localStorage.setItem(KEY_PROMPTS, JSON.stringify(DEFAULT_PROMPTS));
         return DEFAULT_PROMPTS;
       }
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed.map(p => {
+          if (p && LEGACY_HIDDEN_SEED_IDS.has(String(p.id || '')) && p.isHidden === undefined && p.promptTextEditedInAdmin !== true) {
+            return Object.assign({}, p, { isHidden: true });
+          }
+          return p;
+        });
+      }
+      return DEFAULT_PROMPTS;
     } catch(e) {
       return DEFAULT_PROMPTS;
     }
@@ -2149,32 +2170,86 @@
   function mergeStudioCatalogPrompts(existingList, catalogItems) {
     const base = Array.isArray(existingList) ? existingList.slice() : [];
     const extras = Array.isArray(catalogItems) ? catalogItems : [];
-    const existingIds = new Set(base.map(p => String(p && p.id || '').trim()).filter(Boolean));
-    const existingTitles = new Set(base.map(p => String(p && p.title || '').toLowerCase().trim()).filter(Boolean));
+    const indexById = new Map();
+    base.forEach((p, idx) => {
+      const pid = String((p && p.id) || '').trim();
+      if (pid && !indexById.has(pid)) indexById.set(pid, idx);
+    });
+    const existingIds = new Set(indexById.keys());
+    const existingTitles = new Set(base.map(p => String((p && p.title) || '').toLowerCase().trim()).filter(Boolean));
     let addedCount = 0;
+    let updatedCount = 0;
 
     extras.forEach(item => {
       if (!item || !item.id || !item.title) return;
       const cid = String(item.id).trim();
       const cTitle = String(item.title).toLowerCase().trim();
+
+      if (indexById.has(cid)) {
+        const idx = indexById.get(cid);
+        const ex = base[idx] || {};
+        const patch = {};
+        let changed = false;
+
+        const metaKeys = ['group', 'groupLabel', 'badge', 'styleLock', 'previewBg', 'previewBadge', 'previewTag', 'studioCategory'];
+        metaKeys.forEach(k => {
+          if (item[k] !== undefined && (ex[k] === undefined || ex[k] === '')) {
+            patch[k] = item[k];
+            changed = true;
+          }
+        });
+        if (item.formSchema && !ex.formSchema) {
+          patch.formSchema = item.formSchema;
+          changed = true;
+        }
+
+        const adminLocked = ex.promptTextEditedInAdmin === true;
+        if (item.upgradeLegacy === true && !adminLocked) {
+          if (ex.title !== item.title) { patch.title = item.title; changed = true; }
+          if (item.category && ex.category !== item.category) { patch.category = item.category; changed = true; }
+          if (item.studioCategory && ex.studioCategory !== item.studioCategory) { patch.studioCategory = item.studioCategory; changed = true; }
+          if (item.shortSummary && ex.shortSummary !== item.shortSummary) { patch.shortSummary = item.shortSummary; changed = true; }
+          if (item.description && ex.description !== item.description) { patch.description = item.description; changed = true; }
+          if (item.promptText && ex.promptText !== item.promptText) { patch.promptText = item.promptText; changed = true; }
+          if (item.imageUrl && ex.imageUrl !== item.imageUrl) { patch.imageUrl = item.imageUrl; changed = true; }
+          if (item.styleLock && ex.styleLock !== item.styleLock) { patch.styleLock = item.styleLock; changed = true; }
+          if (item.group && ex.group !== item.group) { patch.group = item.group; changed = true; }
+          if (item.groupLabel && ex.groupLabel !== item.groupLabel) { patch.groupLabel = item.groupLabel; changed = true; }
+          if (item.badge && ex.badge !== item.badge) { patch.badge = item.badge; changed = true; }
+          if (item.formSchema && JSON.stringify(ex.formSchema || null) !== JSON.stringify(item.formSchema)) {
+            patch.formSchema = item.formSchema;
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          base[idx] = Object.assign({}, ex, patch);
+          updatedCount++;
+        }
+        return;
+      }
+
       if (existingIds.has(cid) || existingTitles.has(cTitle)) return;
-      base.push(Object.assign({}, item, {
+      const cloned = Object.assign({}, item, {
         tier: item.tier === 'community' ? 'community' : 'official',
         studioRole: item.studioRole || getPromptStudioRole(item),
         isHidden: !!item.isHidden
-      }));
+      });
+      delete cloned.upgradeLegacy;
+      base.push(cloned);
+      indexById.set(cid, base.length - 1);
       existingIds.add(cid);
       existingTitles.add(cTitle);
       addedCount++;
     });
 
-    return { list: base, addedCount: addedCount };
+    return { list: base, addedCount: addedCount, updatedCount: updatedCount };
   }
 
   function syncStudioCatalogToCloud(catalogItems) {
     const current = getPrompts();
     const res = mergeStudioCatalogPrompts(current, catalogItems);
-    if (res.addedCount > 0) {
+    if (res.addedCount > 0 || res.updatedCount > 0) {
       savePrompts(res.list);
     }
     return res;

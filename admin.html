@@ -1261,6 +1261,160 @@
       }
     }
 
+    /* Zero-Code Form Builder Studio 2.0 */
+    .admin-zc-box {
+      border: 1.5px solid #A8CFD7;
+      border-radius: 14px;
+      background: #F4FAFB;
+      padding: 10px 12px;
+      margin: 10px 0 12px;
+    }
+    .admin-zc-box > summary {
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 850;
+      color: var(--brand-dark);
+      user-select: none;
+    }
+    .admin-zc-box > summary::-webkit-details-marker { display: none; }
+    .admin-zc-summary-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #BCDCE2;
+      color: var(--brand-dark);
+    }
+    .admin-zc-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #B9D8DF;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .admin-zc-arch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .admin-zc-arch-btn {
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .admin-zc-arch-btn.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+    .admin-zc-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .admin-zc-controls-grid { grid-template-columns: 1fr; }
+    }
+    .admin-zc-controls-grid label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: block;
+    }
+    .admin-zc-controls-grid select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--line);
+      background: #FFFFFF;
+    }
+    .admin-zc-custom-card {
+      background: #FFFFFF;
+      border: 1.5px solid #D5E5E9;
+      border-radius: 11px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .admin-zc-custom-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.9fr;
+      gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .admin-zc-custom-row { grid-template-columns: 1fr; }
+    }
+    .admin-zc-custom-card input[type="text"],
+    .admin-zc-custom-card select {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+    .admin-zc-custom-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .admin-zc-mini-btn {
+      border: 1px solid var(--line);
+      background: #FAF6EE;
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 3px 8px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .admin-zc-mini-btn.is-danger {
+      color: #9A2A1C;
+      border-color: #E7B8B0;
+      background: #FDF1EF;
+    }
+    .admin-zc-pills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .admin-zc-token-pill {
+      border: 1px solid #BCDCE2;
+      background: #E9F4F6;
+      color: var(--brand-dark);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .admin-zc-token-pill:hover {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
     /* Ulasan & Saran Siswa Admin Panel */
     .admin-rv-metrics {
       display: grid;
@@ -2748,13 +2902,13 @@
         <div>
           <div class="form-group">
             <label for="inPromptTitle">Judul Prompt:</label>
-            <input type="text" id="inPromptTitle" placeholder="misal: Gaya Animasi 3D Modular Lego" oninput="updateAdminPromptLivePreview()" required>
+            <input type="text" id="inPromptTitle" placeholder="misal: Gaya Animasi 3D Dunia Balok Plastik" oninput="updateAdminPromptLivePreview()" required>
           </div>
 
           <div class="form-row">
             <div>
               <label for="inPromptCategory">Klasifikasi Prompt:</label>
-              <select id="inPromptCategory" onchange="updateAdminPromptLivePreview()"></select>
+              <select id="inPromptCategory" onchange="toggleAdminZeroCodeVisibility(); updateAdminPromptLivePreview()"></select>
             </div>
             <div>
               <label for="inPromptTool">Target Tool:</label>
@@ -2772,7 +2926,7 @@
             </div>
             <div>
               <label for="inPromptStudioRole">Peran di Asdos Prompt:</label>
-              <select id="inPromptStudioRole" onchange="updateAdminPromptLivePreview()">
+              <select id="inPromptStudioRole" onchange="toggleAdminZeroCodeVisibility(); updateAdminPromptLivePreview()">
                 <option value="auto">Otomatis (Ikut Klasifikasi)</option>
                 <option value="video">Jenis Video (Langkah 1)</option>
                 <option value="style">Gaya Visual (Langkah 3)</option>
@@ -2788,7 +2942,7 @@
 
           <div class="form-group">
             <label for="inPromptSummary">Teks Simpel Kartu Depan (Maks 1-2 Baris):</label>
-            <input type="text" id="inPromptSummary" placeholder="misal: Ubah adegan animasimu menjadi dunia blok lego 3D sinematik" oninput="updateAdminPromptLivePreview()">
+            <input type="text" id="inPromptSummary" placeholder="misal: Ubah adegan animasimu menjadi dunia balok plastik 3D sinematik" oninput="updateAdminPromptLivePreview()">
           </div>
 
           <div class="form-group">
@@ -2801,11 +2955,85 @@
             <textarea id="inPromptExample" rows="2" placeholder="misal: Cocok digabung dengan karakter kucing oranye rasio 9:16..."></textarea>
           </div>
 
+          <details id="adminZeroCodeSection" class="admin-zc-box">
+            <summary>
+              <span>Pengaturan Form Studio (Zero-Code)</span>
+              <span class="admin-zc-summary-badge" id="adminZcSummaryBadge">Topic / Explainer</span>
+            </summary>
+            <div class="admin-zc-body">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--muted);margin-bottom:5px">1-Klik Preset Archetype Form di Halaman Siswa:</div>
+                <div class="admin-zc-arch-row" id="adminZcArchButtons">
+                  <button type="button" class="admin-zc-arch-btn" data-admin-archetype="topic_explainer" onclick="applyAdminArchetypePreset('topic_explainer')">Topic / Explainer</button>
+                  <button type="button" class="admin-zc-arch-btn" data-admin-archetype="product_affiliate" onclick="applyAdminArchetypePreset('product_affiliate')">Produk / Affiliate</button>
+                  <button type="button" class="admin-zc-arch-btn" data-admin-archetype="story_character" onclick="applyAdminArchetypePreset('story_character')">Cerita / Karakter</button>
+                  <button type="button" class="admin-zc-arch-btn" data-admin-archetype="dialogue_podcast" onclick="applyAdminArchetypePreset('dialogue_podcast')">Podcast / Dialog</button>
+                  <button type="button" class="admin-zc-arch-btn" data-admin-archetype="direct_sheet" onclick="applyAdminArchetypePreset('direct_sheet')">Character / BG Sheet</button>
+                </div>
+              </div>
+
+              <div class="admin-zc-controls-grid">
+                <div>
+                  <label for="inSchemaClipDuration">Durasi Default per Adegan:</label>
+                  <select id="inSchemaClipDuration" onchange="syncAdminSchemaQuickControls()">
+                    <option value="5">5 detik (Hook Cepat)</option>
+                    <option value="8">8 detik (Flow Native)</option>
+                    <option value="10" selected>10 detik (Default A)</option>
+                    <option value="15">15 detik (Default B)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inSchemaCompileMode">Mode Output Prompt:</label>
+                  <select id="inSchemaCompileMode" onchange="syncAdminSchemaQuickControls()">
+                    <option value="engine_with_brief">Ikut Brief (Engine + DATA PROYEK SAYA)</option>
+                    <option value="direct_template">Template Langsung (Hanya ganti {{...}})</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inSchemaGenMode">Default Mode Generasi:</label>
+                  <select id="inSchemaGenMode" onchange="syncAdminSchemaQuickControls()">
+                    <option value="image_to_video">Image to Video (Default)</option>
+                    <option value="text_to_video">Text to Video (Master Override)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inSchemaVoPlacement">Default Penempatan Audio/VO:</label>
+                  <select id="inSchemaVoPlacement" onchange="syncAdminSchemaQuickControls()">
+                    <option value="separate_sfx_only">VO Terpisah / SFX-Only (Recommended)</option>
+                    <option value="inline_in_video">Generate Narasi di Generator Video</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inSchemaBgMode">Default Background Sheet:</label>
+                  <select id="inSchemaBgMode" onchange="syncAdminSchemaQuickControls()">
+                    <option value="separate">Pisah per Lokasi (1 Lokasi = 1 Gambar)</option>
+                    <option value="grid">Gabung 1 Grid (Hemat Kredit)</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:flex-end">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:750;color:var(--brand-dark);cursor:pointer;margin:0 0 6px">
+                    <input type="checkbox" id="inSchemaUseAdminPrompt" style="width:15px;height:15px;accent-color:var(--brand)">
+                    <span>Pakai teks Editor Admin ini (jangan ditimpa adaptasi bawaan)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px">
+                  <span style="font-size:11.5px;font-weight:800;color:var(--brand-dark)">Custom Field Form Tambahan:</span>
+                  <button type="button" class="admin-zc-mini-btn" id="btnAddCustomSchemaField" onclick="addAdminCustomSchemaField()">+ Tambah Kolom Form</button>
+                </div>
+                <div id="adminCustomFieldsList" style="display:flex;flex-direction:column;gap:7px"></div>
+              </div>
+            </div>
+          </details>
+
           <div class="form-group" style="margin-bottom:0">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
               <label for="inPromptText" style="margin:0">Teks Prompt Lengkap (Disalin tombol Salin):</label>
               <span id="inPromptCharCount" style="font-size:11px;font-weight:750;color:var(--muted)">0 karakter</span>
             </div>
+            <div id="adminPlaceholderPills" class="admin-zc-pills-bar" title="Klik pill untuk menyisipkan placeholder ke isi prompt"></div>
             <textarea id="inPromptText" rows="5" placeholder="Tuliskan teks prompt lengkap yang langsung disalin siswa..." oninput="updateAdminPromptCharInfo()" required style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px"></textarea>
           </div>
         </div>
@@ -2886,10 +3114,11 @@
 <div id="modKebabBackdrop" onclick="closeAllModuleKebabMenus()"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="lms-security.js?v=20261217-sec1"></script>
-<script src="lms-db.js?v=20261217-sec1"></script>
-<script src="lms-core.js?v=20261217-sec1"></script>
-<script src="studio-prompt-catalog.js?v=20261213-st2"></script>
+<script src="lms-security.js?v=20261218-ps22"></script>
+<script src="lms-db.js?v=20261218-ps22"></script>
+<script src="lms-core.js?v=20261218-ps22"></script>
+<script src="studio-prompt-catalog.js?v=20261218-ps22"></script>
+<script src="studio-prompts-adapted.js?v=20261218-ps22"></script>
 <script>
 // ==========================================================================
 // 1. ADMIN AUTHENTICATION (SUPABASE AUTH JWT + public.admin_users)
@@ -4606,12 +4835,258 @@ function clearAdminPromptImage() {
   updateAdminPromptImgPreview('');
 }
 
+let adminEditingSchema = null;
+let adminInitialPromptText = '';
+
+function toAdminFieldKeySlug(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 32) || 'custom_field';
+}
+
+function getEffectiveEditorStudioRole() {
+  const roleVal = document.getElementById('inPromptStudioRole')?.value || 'auto';
+  if (roleVal === 'video' || roleVal === 'style' || roleVal === 'revision') return roleVal;
+  const cat = String(document.getElementById('inPromptCategory')?.value || '').toLowerCase();
+  if (cat.indexOf('revisi') !== -1) return 'revision';
+  if (cat.indexOf('gaya') !== -1) return 'style';
+  return 'video';
+}
+
+function toggleAdminZeroCodeVisibility() {
+  const sec = document.getElementById('adminZeroCodeSection');
+  const pills = document.getElementById('adminPlaceholderPills');
+  const isVideo = getEffectiveEditorStudioRole() === 'video';
+  if (sec) sec.style.display = isVideo ? '' : 'none';
+  if (pills) pills.style.display = isVideo ? 'flex' : 'none';
+}
+
+function applyAdminArchetypePreset(archId) {
+  const eng = window.ASDOS_ADAPTED_PROMPTS;
+  const fresh = (eng && eng.buildSchemaFromArchetype)
+    ? eng.buildSchemaFromArchetype(archId)
+    : { version: 1, archetype: archId || 'topic_explainer', compileMode: archId === 'direct_sheet' ? 'direct_template' : 'engine_with_brief', controls: {}, fields: {}, customFields: [] };
+  const prevCustom = Array.isArray(adminEditingSchema && adminEditingSchema.customFields) ? adminEditingSchema.customFields : [];
+  if (!Array.isArray(fresh.customFields)) fresh.customFields = [];
+  if (fresh.customFields.length === 0 && prevCustom.length > 0 && archId !== 'direct_sheet') {
+    fresh.customFields = prevCustom;
+  }
+  adminEditingSchema = fresh;
+  populateAdminZeroCodeInputs();
+}
+
+function populateAdminZeroCodeInputs() {
+  const s = adminEditingSchema || { archetype: 'topic_explainer', compileMode: 'engine_with_brief', controls: {}, customFields: [] };
+  const controls = s.controls || {};
+  const archLabels = {
+    topic_explainer: 'Topic / Explainer',
+    product_affiliate: 'Produk / Affiliate',
+    story_character: 'Cerita / Karakter',
+    dialogue_podcast: 'Podcast / Dialog',
+    direct_sheet: 'Character / BG Sheet'
+  };
+  const badge = document.getElementById('adminZcSummaryBadge');
+  if (badge) badge.textContent = archLabels[s.archetype] || s.archetype;
+
+  document.querySelectorAll('#adminZcArchButtons [data-admin-archetype]').forEach(btn => {
+    btn.classList.toggle('is-active', btn.getAttribute('data-admin-archetype') === s.archetype);
+  });
+
+  const clipSel = document.getElementById('inSchemaClipDuration');
+  if (clipSel) clipSel.value = String((controls.clipDuration && controls.clipDuration.default) || 10);
+
+  const compSel = document.getElementById('inSchemaCompileMode');
+  if (compSel) compSel.value = s.compileMode === 'direct_template' ? 'direct_template' : 'engine_with_brief';
+
+  const genSel = document.getElementById('inSchemaGenMode');
+  if (genSel) genSel.value = (controls.generationMode && controls.generationMode.default) === 'text_to_video' ? 'text_to_video' : 'image_to_video';
+
+  const voSel = document.getElementById('inSchemaVoPlacement');
+  if (voSel) voSel.value = (controls.voAudioPlacement && controls.voAudioPlacement.default) === 'inline_in_video' ? 'inline_in_video' : 'separate_sfx_only';
+
+  const bgSel = document.getElementById('inSchemaBgMode');
+  if (bgSel) bgSel.value = (controls.bgSheetMode && controls.bgSheetMode.default) === 'grid' ? 'grid' : 'separate';
+
+  renderAdminCustomFieldsList();
+  renderAdminPlaceholderPills();
+}
+
+function syncAdminSchemaQuickControls() {
+  if (!adminEditingSchema) applyAdminArchetypePreset('topic_explainer');
+  const s = adminEditingSchema;
+  s.controls = s.controls || {};
+  s.controls.clipDuration = Object.assign({}, s.controls.clipDuration || { enabled: true, options: [5, 8, 10, 15] }, {
+    default: Number(document.getElementById('inSchemaClipDuration')?.value || 10)
+  });
+  s.compileMode = document.getElementById('inSchemaCompileMode')?.value === 'direct_template' ? 'direct_template' : 'engine_with_brief';
+  s.controls.generationMode = Object.assign({}, s.controls.generationMode || { enabled: true }, {
+    default: document.getElementById('inSchemaGenMode')?.value === 'text_to_video' ? 'text_to_video' : 'image_to_video'
+  });
+  s.controls.voAudioPlacement = Object.assign({}, s.controls.voAudioPlacement || { enabled: true, options: ['separate_sfx_only', 'inline_in_video'] }, {
+    default: document.getElementById('inSchemaVoPlacement')?.value === 'inline_in_video' ? 'inline_in_video' : 'separate_sfx_only'
+  });
+  s.controls.bgSheetMode = Object.assign({}, s.controls.bgSheetMode || { enabled: true, options: ['separate', 'grid'] }, {
+    default: document.getElementById('inSchemaBgMode')?.value === 'grid' ? 'grid' : 'separate'
+  });
+}
+
+function renderAdminCustomFieldsList() {
+  const box = document.getElementById('adminCustomFieldsList');
+  if (!box) return;
+  const list = Array.isArray(adminEditingSchema && adminEditingSchema.customFields) ? adminEditingSchema.customFields : [];
+  if (list.length === 0) {
+    box.innerHTML = '<div style="font-size:11.5px;color:var(--muted);padding:6px 8px;border:1px dashed #B9D8DF;border-radius:9px;background:#fff">Belum ada custom field tambahan. Klik <strong>+ Tambah Kolom Form</strong> untuk menambah input khusus (misal Target Audiens, Gaya Bahasa, USP, CTA).</div>';
+    return;
+  }
+  box.innerHTML = list.map((cf, idx) => {
+    const typeVal = cf.type || 'text';
+    const placeVal = cf.placement === 'main' ? 'main' : 'advanced';
+    const optsVal = Array.isArray(cf.options) ? cf.options.join(', ') : '';
+    const showOpts = typeVal === 'chips' || typeVal === 'select';
+    return `
+      <div class="admin-zc-custom-card">
+        <div class="admin-zc-custom-row">
+          <input type="text" value="${escPrompt(cf.label || '')}" placeholder="Label kolom (mis. Target Audiens)" oninput="updateAdminCustomSchemaField(${idx}, 'label', this.value)">
+          <input type="text" value="${escPrompt(cf.key || '')}" placeholder="key_slug" oninput="updateAdminCustomSchemaField(${idx}, 'key', this.value)" title="Key placeholder">
+          <select onchange="updateAdminCustomSchemaField(${idx}, 'type', this.value)">
+            <option value="text" ${typeVal === 'text' ? 'selected' : ''}>Teks 1 baris</option>
+            <option value="textarea" ${typeVal === 'textarea' ? 'selected' : ''}>Paragraf (Textarea)</option>
+            <option value="chips" ${typeVal === 'chips' ? 'selected' : ''}>Tombol Chips</option>
+            <option value="select" ${typeVal === 'select' ? 'selected' : ''}>Dropdown Select</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <select onchange="updateAdminCustomSchemaField(${idx}, 'placement', this.value)">
+            <option value="main" ${placeVal === 'main' ? 'selected' : ''}>Posisi: Layar Utama (Langkah 2)</option>
+            <option value="advanced" ${placeVal === 'advanced' ? 'selected' : ''}>Posisi: Detail Lanjutan</option>
+          </select>
+          <input type="text" value="${escPrompt(cf.placeholder || '')}" placeholder="Placeholder contoh..." oninput="updateAdminCustomSchemaField(${idx}, 'placeholder', this.value)">
+        </div>
+        ${showOpts ? `<input type="text" value="${escPrompt(optsVal)}" placeholder="Opsi dipisah koma (contoh: Ibu Rumah Tangga, Gen Z, Pebisnis)" oninput="updateAdminCustomSchemaField(${idx}, 'options', this.value)">` : ''}
+        <div class="admin-zc-custom-foot">
+          <label style="display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:750;cursor:pointer">
+            <input type="checkbox" ${cf.required ? 'checked' : ''} onchange="updateAdminCustomSchemaField(${idx}, 'required', this.checked)">
+            <span>Wajib diisi</span>
+          </label>
+          <div style="display:inline-flex;gap:5px">
+            <button type="button" class="admin-zc-mini-btn" onclick="moveAdminCustomSchemaField(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Naik">&uarr;</button>
+            <button type="button" class="admin-zc-mini-btn" onclick="moveAdminCustomSchemaField(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} title="Turun">&darr;</button>
+            <button type="button" class="admin-zc-mini-btn is-danger" onclick="removeAdminCustomSchemaField(${idx})">Hapus</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addAdminCustomSchemaField() {
+  if (!adminEditingSchema) applyAdminArchetypePreset('topic_explainer');
+  if (!Array.isArray(adminEditingSchema.customFields)) adminEditingSchema.customFields = [];
+  const nextNum = adminEditingSchema.customFields.length + 1;
+  adminEditingSchema.customFields.push({
+    key: 'kolom_tambahan_' + nextNum,
+    label: 'Kolom Tambahan ' + nextNum,
+    briefLabel: 'Kolom Tambahan ' + nextNum,
+    type: 'text',
+    placeholder: 'Contoh isi...',
+    options: [],
+    required: false,
+    defaultValue: '',
+    placement: 'advanced',
+    _autoKey: true
+  });
+  renderAdminCustomFieldsList();
+  renderAdminPlaceholderPills();
+}
+
+function updateAdminCustomSchemaField(idx, prop, val) {
+  if (!adminEditingSchema || !Array.isArray(adminEditingSchema.customFields) || !adminEditingSchema.customFields[idx]) return;
+  const cf = adminEditingSchema.customFields[idx];
+  if (prop === 'label') {
+    cf.label = val;
+    cf.briefLabel = val;
+    if (cf._autoKey || !cf.key || /^kolom_tambahan_\d+$/.test(cf.key)) {
+      cf.key = toAdminFieldKeySlug(val);
+      cf._autoKey = true;
+    }
+    renderAdminPlaceholderPills();
+  } else if (prop === 'key') {
+    cf.key = toAdminFieldKeySlug(val);
+    cf._autoKey = false;
+    renderAdminPlaceholderPills();
+  } else if (prop === 'type') {
+    cf.type = val;
+    renderAdminCustomFieldsList();
+  } else if (prop === 'placement') {
+    cf.placement = val === 'main' ? 'main' : 'advanced';
+  } else if (prop === 'placeholder') {
+    cf.placeholder = val;
+  } else if (prop === 'options') {
+    cf.options = String(val || '').split(',').map(x => x.trim()).filter(Boolean);
+  } else if (prop === 'required') {
+    cf.required = Boolean(val);
+  }
+}
+
+function moveAdminCustomSchemaField(idx, dir) {
+  if (!adminEditingSchema || !Array.isArray(adminEditingSchema.customFields)) return;
+  const list = adminEditingSchema.customFields;
+  const target = idx + dir;
+  if (target < 0 || target >= list.length) return;
+  const item = list.splice(idx, 1)[0];
+  list.splice(target, 0, item);
+  renderAdminCustomFieldsList();
+  renderAdminPlaceholderPills();
+}
+
+function removeAdminCustomSchemaField(idx) {
+  if (!adminEditingSchema || !Array.isArray(adminEditingSchema.customFields)) return;
+  adminEditingSchema.customFields.splice(idx, 1);
+  renderAdminCustomFieldsList();
+  renderAdminPlaceholderPills();
+}
+
+function renderAdminPlaceholderPills() {
+  const bar = document.getElementById('adminPlaceholderPills');
+  if (!bar) return;
+  const tokens = ['TOPIC', 'PRODUCT', 'CHARACTERS', 'LOCATIONS', 'CLIP_DURATION', 'SCENE_COUNT'];
+  const customs = Array.isArray(adminEditingSchema && adminEditingSchema.customFields) ? adminEditingSchema.customFields : [];
+  customs.forEach(cf => {
+    if (cf && cf.key) {
+      const up = String(cf.key).trim().toUpperCase();
+      if (up && tokens.indexOf(up) === -1) tokens.push(up);
+    }
+  });
+  bar.innerHTML = tokens.map(t =>
+    `<button type="button" class="admin-zc-token-pill" onclick="insertAdminPromptToken('${escPrompt(t)}')">{{${escPrompt(t)}}}</button>`
+  ).join('');
+}
+
+function insertAdminPromptToken(tokenName) {
+  const ta = document.getElementById('inPromptText');
+  if (!ta) return;
+  const insertText = '{{' + tokenName + '}}';
+  const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+  const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+  ta.value = ta.value.slice(0, start) + insertText + ta.value.slice(end);
+  ta.focus();
+  try { ta.setSelectionRange(start + insertText.length, start + insertText.length); } catch (e) {}
+  updateAdminPromptCharInfo();
+}
+
 function updateAdminPromptCharInfo() {
   const txt = document.getElementById('inPromptText')?.value || '';
   const el = document.getElementById('inPromptCharCount');
-  if (!el) return;
-  const varMatches = txt.match(/\[[^\[\]\n]{1,60}\]/g) || [];
-  el.textContent = `${txt.length} karakter` + (varMatches.length ? ` • ${varMatches.length} variabel [...]` : '');
+  if (el) {
+    const varMatches = txt.match(/\[[^\[\]\n]{1,60}\]|\{\{[A-Z0-9_]{1,40}\}\}/g) || [];
+    el.textContent = `${txt.length} karakter` + (varMatches.length ? ` • ${varMatches.length} variabel` : '');
+  }
+  const useAdminChk = document.getElementById('inSchemaUseAdminPrompt');
+  if (useAdminChk && txt !== adminInitialPromptText) {
+    useAdminChk.checked = true;
+  }
 }
 
 function updateAdminPromptLivePreview() {
@@ -4668,8 +5143,11 @@ function handleSyncStudioCatalogToCloud() {
   if (window.LMS_DB && window.LMS_DB.syncStudioCatalogToCloud) {
     const res = window.LMS_DB.syncStudioCatalogToCloud(catalogItems);
     renderAdminPrompts();
-    window.showToast(res.addedCount > 0
-      ? (res.addedCount + ' template Resmi Asdos berhasil disimpan ke Cloud!')
+    const parts = [];
+    if (res.addedCount > 0) parts.push(res.addedCount + ' baru ditambahkan');
+    if (res.updatedCount > 0) parts.push(res.updatedCount + ' diperbarui');
+    window.showToast(parts.length > 0
+      ? ('Sinkronisasi Studio 2.0 ke Cloud selesai (' + parts.join(', ') + ')!')
       : 'Semua template Studio sudah sinkron di Cloud.');
   }
 }
@@ -4716,10 +5194,11 @@ function renderAdminPrompts() {
   const commBadge = document.getElementById('adminCommunityCountBadge');
   if (!box) return;
 
+  const pendingSyncTotal = (mergedState.addedCount || 0) + (mergedState.updatedCount || 0);
   if (syncBanner) {
-    syncBanner.style.display = mergedState.addedCount > 0 ? 'flex' : 'none';
-    if (syncMsg && mergedState.addedCount > 0) {
-      syncMsg.textContent = mergedState.addedCount + ' template Studio yang dipindahkan ke Resmi Asdos siap disinkronkan ke Supabase.';
+    syncBanner.style.display = pendingSyncTotal > 0 ? 'flex' : 'none';
+    if (syncMsg && pendingSyncTotal > 0) {
+      syncMsg.textContent = pendingSyncTotal + ' template Studio 2.0 (baru/upgrade anti-copyright & Zero-Code) siap disinkronkan ke Supabase.';
     }
   }
 
@@ -4849,6 +5328,8 @@ function openPromptEditorModal(id = '') {
   const modal = document.getElementById('modalAdminPromptEditor');
   const heading = document.getElementById('promptModalHeading');
   const btnSubmit = document.getElementById('btnSubmitPrompt');
+  const useAdminChk = document.getElementById('inSchemaUseAdminPrompt');
+  const zcSection = document.getElementById('adminZeroCodeSection');
   if (!modal) return;
 
   if (id) {
@@ -4874,19 +5355,31 @@ function openPromptEditorModal(id = '') {
     document.getElementById('inPromptDesc').value = p.description || '';
     document.getElementById('inPromptExample').value = p.exampleNote || '';
     document.getElementById('inPromptText').value = p.promptText || '';
+    adminInitialPromptText = p.promptText || '';
     const hidChk = document.getElementById('inPromptIsHidden');
     if (hidChk) hidChk.checked = !!p.isHidden;
     updateAdminPromptImgPreview(p.imageUrl || '');
+
+    const eng = window.ASDOS_ADAPTED_PROMPTS;
+    adminEditingSchema = (eng && eng.resolvePromptSchema) ? eng.resolvePromptSchema(p) : null;
+    if (useAdminChk) {
+      useAdminChk.checked = Boolean(
+        p.promptTextEditedInAdmin === true ||
+        (p.formSchema && p.formSchema.useAdaptedOverride === false) ||
+        !(eng && eng.ADAPTED_OFFICIAL_PROMPTS && eng.ADAPTED_OFFICIAL_PROMPTS[p.id])
+      );
+    }
 
     if (heading) heading.textContent = 'Edit Prompt: ' + (p.title || '');
     if (btnSubmit) btnSubmit.textContent = 'Simpan Perubahan';
   } else {
     const cats = getAdminPromptCategories();
-    syncAdminPromptCategoryDropdowns(cats[0]);
+    const defaultNewCat = cats.find(c => /prompt\s*video/i.test(c)) || cats[0];
+    syncAdminPromptCategoryDropdowns(defaultNewCat);
 
     document.getElementById('editPromptId').value = '';
     document.getElementById('inPromptTitle').value = '';
-    document.getElementById('inPromptCategory').value = cats[0];
+    document.getElementById('inPromptCategory').value = defaultNewCat;
     document.getElementById('inPromptTier').value = 'official';
     document.getElementById('inPromptStudioRole').value = 'auto';
     document.getElementById('inPromptAuthorNote').value = '';
@@ -4896,14 +5389,22 @@ function openPromptEditorModal(id = '') {
     document.getElementById('inPromptDesc').value = '';
     document.getElementById('inPromptExample').value = '';
     document.getElementById('inPromptText').value = '';
+    adminInitialPromptText = '';
     const hidChk = document.getElementById('inPromptIsHidden');
     if (hidChk) hidChk.checked = false;
     updateAdminPromptImgPreview('');
+
+    const eng = window.ASDOS_ADAPTED_PROMPTS;
+    adminEditingSchema = (eng && eng.buildSchemaFromArchetype) ? eng.buildSchemaFromArchetype('topic_explainer') : null;
+    if (useAdminChk) useAdminChk.checked = true;
 
     if (heading) heading.textContent = 'Tambah Prompt Baru ke Gallery';
     if (btnSubmit) btnSubmit.textContent = 'Simpan ke Prompt Gallery';
   }
 
+  if (zcSection) zcSection.open = false;
+  populateAdminZeroCodeInputs();
+  toggleAdminZeroCodeVisibility();
   updateAdminPromptCharInfo();
   updateAdminPromptLivePreview();
   const modalBox = modal.querySelector('.admin-modal-box');
@@ -4933,6 +5434,11 @@ function handleSavePromptModal() {
   const exampleNote = document.getElementById('inPromptExample').value.trim();
   const text = document.getElementById('inPromptText').value.trim();
 
+  const effectiveRole = getEffectiveEditorStudioRole();
+  const useAdminChecked = document.getElementById('inSchemaUseAdminPrompt')?.checked;
+  const textChanged = text !== adminInitialPromptText.trim();
+  const promptEditedFlag = Boolean(useAdminChecked || textChanged || !editId);
+
   const payload = {
     title: title,
     category: category,
@@ -4947,6 +5453,23 @@ function handleSavePromptModal() {
     promptText: text,
     isHidden: document.getElementById('inPromptIsHidden') ? document.getElementById('inPromptIsHidden').checked : false
   };
+
+  if (effectiveRole === 'video') {
+    syncAdminSchemaQuickControls();
+    if (adminEditingSchema) {
+      const cleanedSchema = JSON.parse(JSON.stringify(adminEditingSchema));
+      cleanedSchema.useAdaptedOverride = !promptEditedFlag;
+      if (Array.isArray(cleanedSchema.customFields)) {
+        cleanedSchema.customFields = cleanedSchema.customFields.map(cf => {
+          const copy = Object.assign({}, cf);
+          delete copy._autoKey;
+          return copy;
+        });
+      }
+      payload.formSchema = cleanedSchema;
+    }
+    payload.promptTextEditedInAdmin = promptEditedFlag;
+  }
 
   if (editId && window.LMS_DB.updatePrompt) {
     window.LMS_DB.updatePrompt(editId, payload);
