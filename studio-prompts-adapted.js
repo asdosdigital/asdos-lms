@@ -1128,7 +1128,7 @@
                   ],
                   "default": 10
               },
-              "fixedSceneCount": 3,
+              "fixedSceneCount": null,
               "bgSheetMode": {
                   "enabled": true,
                   "default": "separate",
@@ -1583,6 +1583,30 @@
                   "defaultValue": "",
                   "placement": "main",
                   "hint": ""
+              },
+              {
+                  "key": "product_usp",
+                  "label": "Keunggulan Produk (Opsional)",
+                  "briefLabel": "Keunggulan Utama Produk",
+                  "type": "text",
+                  "placeholder": "Contoh: Anti-lengket aman, cepat panas merata & mudah dilap",
+                  "options": [],
+                  "required": false,
+                  "defaultValue": "",
+                  "placement": "advanced",
+                  "hint": ""
+              },
+              {
+                  "key": "cta",
+                  "label": "Ajakan / CTA Penutup (Opsional)",
+                  "briefLabel": "Kalimat Ajakan / CTA",
+                  "type": "text",
+                  "placeholder": "Contoh: Cek keranjang kuning kiri bawah mumpung promo!",
+                  "options": [],
+                  "required": false,
+                  "defaultValue": "",
+                  "placement": "advanced",
+                  "hint": ""
               }
           ],
           "version": 1,
@@ -1689,6 +1713,125 @@
       }
   };
 
+  var DEFAULT_STYLE_BY_VIDEO_MAP = {
+      "prompt-1796648620733": {
+          "labelId": "Kartun 3D Ekspresif Hangat",
+          "promptEn": "Warm expressive 3D cartoon animation style, charming rounded proportions, lifelike cloth weave, warm cinematic lighting, family-friendly story look"
+      },
+      "prompt-1796648124428": {
+          "labelId": "Edukasi 3D Bersih & Jelas",
+          "promptEn": "Clean stylized 3D educational animation, bright friendly studio daylight, clear readable silhouettes and visual props, smooth shading"
+      },
+      "prompt-1796647788013": {
+          "labelId": "Edukasi Pop 3D Visual Cerah",
+          "promptEn": "Vibrant clean 3D curiosity illustration style, engaging close-ups, crisp softbox lighting, rich color contrast for mobile viewing"
+      },
+      "prompt-1796648291020": {
+          "labelId": "Realistis Natural (UGC Komersial Hangat)",
+          "promptEn": "Ultra realistic photorealistic natural daylight UGC video aesthetic, true-to-life Indonesian skin texture, authentic indoor lighting, clean commercial color grading"
+      },
+      "prompt-1796648202588": {
+          "labelId": "Kartun 3D Studio Podcast Hangat",
+          "promptEn": "Expressive 3D cartoon studio look, cozy warm amber key light, soft rim glow, clean microphone tabletop details, clear facial lip-sync clarity"
+      },
+      "prompt-1796648429436": {
+          "labelId": "Kartun 3D Benda Hidup Lucu",
+          "promptEn": "Charming 3D anthropomorphic cartoon object style, glossy tactile materials, big expressive eyes and clean mouth shapes, warm cozy tabletop light"
+      },
+      "prompt-1796441706359": {
+          "labelId": "Kartun 3D Komedi Ekspresif",
+          "promptEn": "Playful expressive 3D cartoon comedy animation, lively exaggerated facial expressions, warm sunlit home palette, sharp comedic timing"
+      },
+      "prompt-1796441553711": {
+          "labelId": "Kartun 3D Bersih Standar Studio",
+          "promptEn": "Clean high-detail 3D animated character turnaround style, crisp fabric textures, balanced proportions, flat even neutral-grey studio lighting"
+      },
+      "draft-vid-explainer-3d": {
+          "labelId": "3D Penampang Edukasi (Curiosity Cutaway)",
+          "promptEn": "Clean 3D educational cutaway cross-section aesthetic, crisp studio lighting, smooth tactile materials, sharp visual clarity"
+      },
+      "draft-vid-micro-drama": {
+          "labelId": "Kartun 3D Sinematik Emosional",
+          "promptEn": "Warm emotional 3D cinematic cartoon aesthetic, expressive nuanced eyes, golden-hour dramatic mood, shallow depth of field"
+      },
+      "draft-vid-commercial-ad": {
+          "labelId": "Sinematik Komersial Produk Premium",
+          "promptEn": "High-end photorealistic commercial studio look, crisp hero product specular highlights, soft natural daylight & creamy bokeh, clean commercial grading"
+      },
+      "draft-vid-quick-charsheet": {
+          "labelId": "Kartun 3D Bersih Standar Studio",
+          "promptEn": "Clean high-detail 3D animated character turnaround style, crisp textures, balanced proportions, flat even studio illumination"
+      },
+      "draft-vid-hybrid-affiliate-3s": {
+          "labelId": "Realistis Natural / 3D Hook Bersih",
+          "promptEn": "Photorealistic bright Indonesian home aesthetic (natural window light, realistic fabric and interior textures) that blends smoothly into smartphone UGC footage"
+      },
+      "draft-vid-pov-immersive": {
+          "labelId": "Sinematik First-Person POV Imersif",
+          "promptEn": "Warm immersive cinematic visual look, realistic atmospheric depth, tactile foreground surfaces, gentle natural lens warmth"
+      },
+      "draft-vid-asmr-miniature": {
+          "labelId": "Makro Miniatur Tilt-Shift Hangat",
+          "promptEn": "100mm macro tilt-shift miniature photography look, shallow depth of field, warm tabletop studio key light, hyper-tactile tiny textures"
+      },
+      "draft-vid-dongeng-anak": {
+          "labelId": "Buku Cerita 3D Hangat Ramah Anak",
+          "promptEn": "Gentle warm storybook 3D animation look, soft pastel harmony, cozy ambient glow, cute comforting character shapes"
+      },
+      "draft-vid-debat-2karakter": {
+          "labelId": "Kartun 3D Komedi Ekspresif",
+          "promptEn": "Crisp vibrant 3D cartoon duo comedy style, high contrast distinct outfits, clear expressive mouth/eyebrow shapes for rapid banter"
+      },
+      "draft-vid-compare-ab": {
+          "labelId": "Realistis Natural Review Jujur",
+          "promptEn": "Clean daylight photorealistic UGC honest-review aesthetic, bright clear side-by-side detail clarity, zero over-processed filters"
+      },
+      "draft-vid-before-after-safe": {
+          "labelId": "HomeTok Realistis Rapi & Terang",
+          "promptEn": "Bright airy photorealistic home interior daylight aesthetic, crisp clean surfaces, locked eye-level architectural framing"
+      },
+      "draft-vid-mini-doc-whatif": {
+          "labelId": "Dokumenter Sinematik Epik",
+          "promptEn": "Sweeping photorealistic historical documentary cinema look, volumetric sunlight, period-authentic textures, rich filmic contrast"
+      },
+      "draft-vid-resep-tips": {
+          "labelId": "Overhead Dapur Hangat & Menggugah Selera",
+          "promptEn": "Warm appetizing culinary studio look, crisp kitchen natural daylight, fresh vibrant food textures, cozy Indonesian home kitchen"
+      },
+      "draft-vid-curhat-storytime": {
+          "labelId": "Ilustrasi Emosional Hangat (Golden Hour)",
+          "promptEn": "Warm heartfelt cinematic animation aesthetic, soft golden-hour reflection, gentle comforting color palette"
+      },
+      "draft-vid-kuis-3detik": {
+          "labelId": "Visual Cerah Kontras Tinggi (Mobile Pop)",
+          "promptEn": "Bright clean high-contrast 3D stylized look with clean unobstructed upper negative space for overlay timers & readable central focal object"
+      },
+      "draft-vid-maskot-umkm": {
+          "labelId": "3D Maskot Lucu & Kemasan Cerah",
+          "promptEn": "Playful polished 3D mascot animation style, glossy vibrant packaging colors, charming big expressive eyes, studio tabletop lighting"
+      },
+      "draft-vid-cerita-komedi": {
+          "labelId": "Kartun 3D Komedi Keluarga",
+          "promptEn": "Lively expressive 3D family cartoon comedy look, warm sunlit colors, exaggerated funny poses and facial reactions"
+      },
+      "draft-vid-standup-comedy": {
+          "labelId": "Kartun 3D Panggung Stand-Up Hangat",
+          "promptEn": "Expressive 3D cartoon stage comedy look, warm overhead spotlight & bokeh fairy lights on brick backdrop, sharp facial lip-sync clarity"
+      },
+      "draft-vid-sketsa-parodi": {
+          "labelId": "Kartun 3D Parodi Indonesia Cerah",
+          "promptEn": "Lively expressive 3D cartoon neighborhood comedy look, sunlit warm tropical porch light, clear exaggerated facial banter"
+      },
+      "draft-vid-dakwah-singkat": {
+          "labelId": "3D Sinematik Teduh Golden Hour Nusantara",
+          "promptEn": "Serene warm golden-hour 3D cinematic aesthetic, peaceful Nusantara architecture & soft volumetric sunlight, tranquil spiritual warmth"
+      },
+      "draft-vid-renungan-motivasi": {
+          "labelId": "Anime Poetic Hangat Matahari Terbit",
+          "promptEn": "Soothing painterly anime-inspired sunrise look, gentle golden water reflections, soft morning mist, calm contemplative atmosphere"
+      }
+  };
+
   var ADAPTED_OFFICIAL_PROMPTS = {
       "prompt-1796441553711": {
           "title": "Prompt Character Sheet",
@@ -1718,7 +1861,7 @@
       "prompt-1796648291020": {
           "title": "Asdos Affiliate",
           "mode": "engine_with_brief",
-          "promptText": "# PERAN: ASDOS AFFILIATE UGC\nKamu berperan sebagai **Asdos Affiliate UGC**, asisten produksi khusus untuk membuat paket lengkap promosi **{{PRODUCT}}** yang natural, patuh aturan AIGC, dan konversi tinggi.\n\n# ALUR EKSEKUSI (SEAMLESS DARI DATA PROYEK)\n- Baca langsung seluruh informasi pada blok **DATA PROYEK SAYA** di bawah: **Produk / Barang ({{PRODUCT}})**, **Karakter / Pemeran ({{CHARACTERS}})**, **Background / Latar Tempat ({{LOCATIONS}})**, Keunggulan Produk (`{{PRODUCT_USP}}`), CTA (`{{CTA}}`), Gaya Visual, Format Rasio, Durasi Total, **Durasi per Adegan ({{CLIP_DURATION}} detik)**, **Jumlah Adegan ({{SCENE_COUNT}} adegan)**, Mode Background, Mode Generasi, dan Penempatan Audio/VO. **JANGAN** mengulang kuesioner pembuka.\n- Secara default subjek adalah **orang Indonesia** dan latar berada di **Indonesia** (kecuali diminta lain).\n- **Aturan Gaya Visual:** Jika di DATA PROYEK SAYA tertulis *Ikut Bawaan*, gunakan gaya visual UGC realistis hangat (`ultra realistic, photorealistic, highly detailed, natural daylight, realistic skin texture, cinematic commercial quality`). Jika user memilih Gaya Visual spesifik (misal Kartun 3D Ekspresif / Claymation / Dunia Balok Plastik / lainnya), terapkan gaya tersebut secara konsisten dari Character Sheet hingga Video.\n- Pertahankan bentuk, kemasan, warna, dan identitas **{{PRODUCT}}** asli tanpa mengarang klaim palsu atau overclaim medis/instan.\n\n# STRUKTUR OUTPUT WAJIB (RINGKAS, SIAP COPY-PASTE)\n1. **Naskah Full VO / Hook–Benefit–CTA** dalam 1 codeblock (Bahasa Indonesia ramah, sesuai batas kata WPM untuk **{{CLIP_DURATION}} detik** per adegan).\n2. **Prompt Character Sheet Universal** *(dalam codeblock Bahasa Inggris)*:\n   - **WAJIB 1 Karakter = 1 Sheet Terpisah** (jika ada lebih dari 1 pemeran, buat 1 codeblock per pemeran — dilarang digabung).\n   - Format **WAJIB** mengikuti standar studio universal: **Landscape 16:9 canvas split into 3 equal vertical panels** dengan garis divider hitam tipis (**Left:** Wide Shot Full Body Front View, **Center:** Close-Up Portrait Chest Up, **Right:** Wide Shot Full Body Back View).\n   - **Background:** pure solid neutral flat grey background (abu-abu polos rata, tanpa objek, tanpa lantai, tanpa gradien).\n   - **Lighting:** flat uniform studio lighting, **zero cast shadow, zero drop shadow, zero facial shadow**.\n3. **Prompt Background Sheet** *(dalam codeblock Bahasa Inggris)*:\n   - Deskripsikan latar tempat promosi **{{LOCATIONS}}** tanpa manusia/karakter sesuai **Mode Background Sheet** (Default: Pisah 1 Lokasi = 1 Gambar; atau Gabung 1 Grid bila dipilih user).\n4. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} detik per adegan):**\n   - Patuhi **Mode Generasi** di DATA PROYEK SAYA:\n     * Jika **Image to Video (Default):** Keluarkan **Prompt Gambar Awal / Storyboard Panel** (EN, <= 1.300 kar, tampilkan interaksi alami dengan produk) + **Prompt Video Gerakan** (EN, <= 1.300 kar, fokus delta gerakan, beat aksi {{CLIP_DURATION}} detik, kamera & audio/SFX tanpa mengulang baju/latar statis).\n     * Jika **Text to Video (MASTER OVERRIDE):** Hapus/tidak perlu keluarkan Prompt Gambar/Storyboard terpisah — lebur identitas karakter, detail **{{PRODUCT}}**, latar, & aksi menjadi **Prompt Video mandiri**.\n   - Patuhi **Penempatan Audio / VO** di DATA PROYEK SAYA (VO Terpisah SFX-only vs Narasi Langsung di Video)."
+          "promptText": "# PERAN: ASDOS AFFILIATE UGC\nKamu berperan sebagai **Asdos Affiliate UGC**, asisten produksi khusus untuk membuat paket lengkap promosi **{{PRODUCT}}** yang natural, patuh aturan AIGC, dan konversi tinggi.\n\n# ALUR EKSEKUSI (SEAMLESS DARI DATA PROYEK)\n- Baca langsung seluruh informasi pada blok **DATA PROYEK SAYA** di bawah: **Produk / Barang ({{PRODUCT}})**, **Karakter / Pemeran ({{CHARACTERS}})**, **Background / Latar Tempat ({{LOCATIONS}})**, Keunggulan Produk (`{{PRODUCT_USP}}`), CTA (`{{CTA}}`), Gaya Visual, Format Rasio, Durasi Total, **Durasi per Adegan ({{CLIP_DURATION}} detik)**, **Jumlah Adegan ({{SCENE_COUNT}} adegan)**, Mode Background, Mode Generasi, dan Penempatan Audio/VO. **JANGAN** mengulang kuesioner pembuka.\n- Secara default subjek adalah **orang Indonesia** dan latar berada di **Indonesia** (kecuali diminta lain).\n- **Aturan Gaya Visual:** Patuhi Gaya Visual pada DATA PROYEK SAYA (jika *Ikut Bawaan*, gunakan gaya UGC realistis hangat sesuai panduan Ikut Bawaan di bawah; jika user memilih Gaya Visual spesifik seperti Kartun 3D Ekspresif / Claymation / Boneka Wol / lainnya, terapkan gaya tersebut secara konsisten dari Character Sheet hingga Video).\n- Pertahankan bentuk, kemasan, warna, dan identitas **{{PRODUCT}}** asli tanpa mengarang klaim palsu atau overclaim medis/instan.\n\n# STRUKTUR OUTPUT WAJIB (RINGKAS, SIAP COPY-PASTE)\n1. **Naskah Full VO / Hook–Benefit–CTA** dalam 1 codeblock (Bahasa Indonesia ramah, sesuai batas kata WPM untuk **{{CLIP_DURATION}} detik** per adegan).\n2. **Prompt Character Sheet Universal** *(dalam codeblock Bahasa Inggris)*:\n   - **WAJIB 1 Karakter = 1 Sheet Terpisah** (jika ada lebih dari 1 pemeran, buat 1 codeblock per pemeran — dilarang digabung).\n   - Format **WAJIB** mengikuti standar studio universal: **Landscape 16:9 canvas split into 3 equal vertical panels** dengan garis divider hitam tipis (**Left:** Wide Shot Full Body Front View, **Center:** Close-Up Portrait Chest Up, **Right:** Wide Shot Full Body Back View).\n   - **Background:** pure solid neutral flat grey background (abu-abu polos rata, tanpa objek, tanpa lantai, tanpa gradien).\n   - **Lighting:** flat uniform studio lighting, **zero cast shadow, zero drop shadow, zero facial shadow**.\n3. **Prompt Background Sheet** *(dalam codeblock Bahasa Inggris)*:\n   - Deskripsikan latar tempat promosi **{{LOCATIONS}}** tanpa manusia/karakter sesuai **Mode Background Sheet** (Default: Pisah 1 Lokasi = 1 Gambar; atau Gabung 1 Grid bila dipilih user).\n4. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} detik per adegan):**\n   - Patuhi **Mode Generasi** di DATA PROYEK SAYA:\n     * Jika **Image to Video (Default):** Keluarkan **Prompt Gambar Awal / Storyboard Panel** (EN, <= 1.300 kar, tampilkan interaksi alami dengan produk) + **Prompt Video Gerakan** (EN, <= 1.300 kar, fokus delta gerakan, beat aksi {{CLIP_DURATION}} detik, kamera & audio/SFX tanpa mengulang baju/latar statis).\n     * Jika **Text to Video (MASTER OVERRIDE):** Hapus/tidak perlu keluarkan Prompt Gambar/Storyboard terpisah — lebur identitas karakter, detail **{{PRODUCT}}**, latar, & aksi menjadi **Prompt Video mandiri**.\n   - Patuhi **Penempatan Audio / VO** di DATA PROYEK SAYA (VO Terpisah SFX-only vs Narasi Langsung di Video)."
       },
       "prompt-1796648429436": {
           "title": "Asdos Object Talk",
@@ -1738,11 +1881,18 @@
       "prompt-1796855690026": {
           "title": "Prompt Revisi Video Khusus Prompt Omni 1.2",
           "mode": "addon_rules",
-          "promptText": "## ATURAN TAMBAHAN OPTIMASI GEMINI OMNI 1.2\nPastikan seluruh **Prompt Video** yang dihasilkan langsung memenuhi standar Gemini Omni 1.2:\n- **Pertahankan referensi & identitas:** Acu dengan jelas aset referensi gambar (subjek, produk, atau background) agar konsisten penuh sepanjang durasi klip.\n- **Rapikan dialog & lip-sync:** Pisahkan tegas siapa yang berbicara beserta ekspresinya agar suara tidak tertukar atau terpotong sebelum klip selesai.\n- **Selaraskan gerak & durasi:** Atur ritme gerakan kamera dan aksi subjek agar mulus dan koheren dalam satu tarikan durasi klip.\n- **Lengkapi audio & SFX:** Sertakan arahan suara, emosi pengucapan, dan efek suara (*sound effects*) yang selaras dengan tekstur visual adegan."
+          "promptText": "## ATURAN WAJIB OPTIMASI OMNI 1.2 (KUNCI DIALOG VERBATIM & ANTI-NGARANG)\nTERAPKAN ATURAN KETAT BERIKUT PADA SETIAP **PROMPT VIDEO (EN)** YANG DIHASILKAN AGAR OMNI 1.2 TIDAK MENGARANG DIALOG ATAU MENUKAR SUARA:\n1. **STRICT DIALOGUE LOCK (VERBATIM — ZERO IMPROVISATION):**\n   - Setiap kalimat yang diucapkan karakter WAJIB ditulis persis apa adanya di dalam tanda kutip dengan format blok ini di dalam Prompt Video:\n     `SPEAKER: [Nama + ciri visual singkat, misal Ibu Sari teal apron] | VOICE: [profil suara tetap, misal Warm clear Indonesian female, calm pitch] | EXACT VERBATIM LINE (Indonesian): \"[teks persis dari Naskah sesuai batas kata durasi klip]\"`\n   - DILARANG menyuruh generator berimprovisasi atau meringkas dialog — AI video WAJIB mengucapkan 100% persis kata demi kata di dalam tanda kutip.\n2. **LIP-SYNC & SILENT-LISTENER LOCK (WAJIB UNTUK 2+ KARAKTER):**\n   - Nyatakan dengan tegas **SIAPA** yang mulutnya berbicara dan **SIAPA** yang mulutnya tertutup rapat diam mendengarkan:\n     `ONLY [Pembicara] opens mouth and speaks cleanly. [Karakter lain di layar] keeps mouth COMPLETELY CLOSED, silently listening with subtle eye contact or nod only.`\n   - Maksimal **1 pembicara aktif** per timestamp beat. Jika bergantian dalam 1 klip, pisah dengan timestamp ketat (`[0-5s] ONLY A speaks \"...\" while B mouth closed -> [5-10s] ONLY B replies \"...\" while A mouth closed`).\n3. **ANTI-RAMBLE ENDING & DURASI PAS:**\n   - Hitung kata dialog secara ketat (~2.0–2.3 kata/detik + jeda napas akhir) dan tambahkan wajib di ekor setiap Prompt Video:\n     `Ending Audio: Speaker finishes exact sentence cleanly with 0.8s breathing pause and keeps mouth closed until clip ends. Ambient SFX only.`\n4. **AUDIO NEGATIVE GUARDRAIL (WAJIB TEMPEL DI TIAP PROMPT VIDEO):**\n   - Akhiri setiap Prompt Video dengan baris persis ini:\n     `Audio Guardrail: Speak ONLY the exact quoted Indonesian words. Zero ad-libbing, zero extra filler words, zero paraphrasing, zero gibberish, zero overlapping voices, zero unprompted background chatter.`"
       }
   };
 
   var OMNI_12_REVISION_TEXT = ADAPTED_OFFICIAL_PROMPTS['prompt-1796855690026'].promptText;
+
+  var OMNI_12_NO_VO_TEXT = [
+    '## ATURAN WAJIB OPTIMASI OMNI 1.2 (MODE TANPA VO — ZERO SPEECH LOCK)',
+    '- **STRICT NO-SPEECH LOCK:** Mode **Tanpa VO** sedang aktif. Pada SETIAP Prompt Video (EN), WAJIB sertakan instruksi tegas:',
+    '  `Audio Lock: ZERO spoken words, ZERO narration, ZERO human speech, ZERO mouth/lip talking movement. Strictly crisp realistic SFX & natural ambient sound only.`',
+    '- **Anti-Halusinasi Suara:** Pastikan karakter tetap berekspresi alami tanpa membuka mulut berbicara agar Omni 1.2 tidak mengarang suara manusia sendiri.'
+  ].join('\n');
 
   function cloneJson(obj) {
     try {
@@ -1861,33 +2011,96 @@
     return rawText;
   }
 
+  function computeScenePlan(totalSec, preferredClipSec) {
+    var total = Math.max(5, Math.min(600, Math.round(Number(totalSec) || 30)));
+    var clip = Math.max(5, Math.min(15, Math.round(Number(preferredClipSec) || 10)));
+    var durations = [];
+
+    if (total <= clip) {
+      durations = [total];
+    } else {
+      var fullCount = Math.floor(total / clip);
+      var rem = total % clip;
+      for (var i = 0; i < fullCount; i++) durations.push(clip);
+      if (rem > 0) {
+        if (rem < 5 && durations.length > 0) {
+          var lastDur = durations.pop();
+          var combined = lastDur + rem;
+          var partA = Math.ceil(combined / 2);
+          var partB = combined - partA;
+          if (partA <= 15 && partB >= 4) {
+            durations.push(partA, partB);
+          } else {
+            durations.push(lastDur + rem);
+          }
+        } else {
+          durations.push(rem);
+        }
+      }
+    }
+
+    var sceneCount = durations.length;
+    var firstD = durations[0];
+    var uniform = durations.every(function (d) { return d === firstD; });
+
+    function wpmForDuration(d) {
+      var minW = Math.max(6, Math.round(d * 1.8));
+      var maxW = Math.max(minW + 2, Math.round(d * 2.4));
+      var beats = d <= 5 ? '1-Beat tunggal' : (d <= 8 ? '1 aksi + 1 reaksi' : (d <= 10 ? '2-Beat' : '3-Beat'));
+      return 'maks ' + minW + '-' + maxW + ' kata ID (' + beats + ')';
+    }
+
+    var breakdownParts = durations.map(function (d, idx) {
+      return 'Adegan ' + (idx + 1) + ': ' + d + ' dtk';
+    });
+
+    var badgeText = uniform
+      ? (total + ' detik (' + sceneCount + ' adegan @ ' + firstD + ' dtk)')
+      : (total + ' detik (' + breakdownParts.join(' + ') + ')');
+
+    var breakdownText = uniform
+      ? (sceneCount + ' adegan @ ' + firstD + ' dtk = tepat ' + total + ' dtk')
+      : (sceneCount + ' adegan (' + breakdownParts.join(' + ') + ' = tepat ' + total + ' dtk)');
+
+    var perSceneRules = durations.map(function (d, idx) {
+      var flowSplitNote = d >= 10
+        ? (' + wajib [Opsi Pecah Google Flow 8 dtk]: Pass 1 (0-8s) -> Extend/Pass 2 (8-' + d + 's)')
+        : '';
+      return '  * Adegan ' + (idx + 1) + ' (' + d + ' dtk): ' + wpmForDuration(d) + flowSplitNote + '.';
+    });
+
+    return {
+      totalSec: total,
+      preferredClipSec: clip,
+      sceneCount: sceneCount,
+      durations: durations,
+      uniform: uniform,
+      badgeText: badgeText,
+      breakdownText: breakdownText,
+      perSceneRules: perSceneRules
+    };
+  }
+
+  function formatScenePlanBadge(totalSec, preferredClipSec) {
+    return computeScenePlan(totalSec, preferredClipSec).badgeText;
+  }
+
   function calculateSceneCount(totalSec, clipSec, fixedSceneCount) {
     if (fixedSceneCount && Number(fixedSceneCount) > 0) {
       return Math.round(Number(fixedSceneCount));
     }
-    var total = Math.max(5, Math.min(600, Math.round(Number(totalSec) || 30)));
-    var clip = Math.max(5, Math.round(Number(clipSec) || 10));
-    if (total <= clip) return 1;
-    return Math.ceil(total / clip);
+    return computeScenePlan(totalSec, clipSec).sceneCount;
   }
 
-  function buildAdaptiveDurationRuleBlock(clipSec, totalSec, sceneCount, fixedSceneCount) {
+  function buildAdaptiveDurationRuleBlock(scenePlan) {
     var rules = Array.isArray(CORE_STUDIO_RULES.ADAPTIVE_CLIP_DURATION_RULES)
       ? CORE_STUDIO_RULES.ADAPTIVE_CLIP_DURATION_RULES.slice()
       : [];
-    var c = Math.max(5, Math.round(Number(clipSec) || 10));
-    var wpmGuide = c <= 5
-      ? 'Maks 10-12 kata/adegan (~65-75 kar) | Struktur 1-Beat aksi tunggal + resting endpoint.'
-      : (c <= 8
-        ? 'Maks 15-18 kata/adegan (~100-115 kar) | Struktur 1 aksi utama + 1 micro-reaksi.'
-        : (c <= 10
-          ? 'Maks 20-24 kata/adegan (~130-145 kar) | Struktur 2-Beat berurutan ([0-5s] -> [5-10s]) + wajib sertakan [Opsi Pecah Google Flow 8 dtk].'
-          : 'Maks 30-36 kata/adegan (~190-215 kar) | Struktur 3-Beat dalam 1 lokasi ([0-5s] -> [5-10s] -> [10-15s]) + wajib sertakan [Opsi Pecah Google Flow 8 dtk].'));
-
-    rules.push('- KONFIGURASI AKTIF PROYEK INI: Total ' + totalSec + ' dtk = ' + sceneCount + (fixedSceneCount ? ' babak/adegan tetap' : ' adegan') + ' @ ' + c + ' dtk/adegan (' + wpmGuide + ').');
-    if (c >= 10) {
-      rules.push('- [Opsi Pecah Google Flow 8 dtk] WAJIB ditulis ringkas 1 baris di bawah tiap adegan (Pass 1: 0-8s, Extend/Pass 2: 8-' + c + 's).');
-    }
+    rules.push('- KONFIGURASI DURASI PASTI PROYEK INI (JUMLAH HARUS TEPAT = ' + scenePlan.totalSec + ' DETIK): ' + scenePlan.breakdownText + '.');
+    rules.push('- RINCIAN DURASI & BATAS KATA TIAP ADEGAN:');
+    scenePlan.perSceneRules.forEach(function (line) {
+      rules.push(line);
+    });
     return rules.join('\n');
   }
 
@@ -1940,8 +2153,8 @@
     var clipDefault = (controls.clipDuration && controls.clipDuration.default) ? controls.clipDuration.default : GLOBAL_STUDIO_DEFAULTS.defaultClipDuration;
     var clipSec = Math.max(5, Math.round(Number(opts.clipDuration) || clipDefault || 10));
     var totalSec = Math.max(5, Math.min(600, Math.round(Number(opts.durationSeconds) || parseInt(String(opts.duration || ''), 10) || (controls.totalDuration && controls.totalDuration.default) || 30)));
-    var fixedSceneCount = controls.fixedSceneCount || null;
-    var sceneCount = calculateSceneCount(totalSec, clipSec, fixedSceneCount);
+    var scenePlan = computeScenePlan(totalSec, clipSec);
+    var sceneCount = scenePlan.sceneCount;
 
     var bgDefault = (controls.bgSheetMode && controls.bgSheetMode.default) || GLOBAL_STUDIO_DEFAULTS.bgSheetMode || 'separate';
     var bgSheetMode = opts.bgSheetMode === 'grid' || opts.bgSheetMode === 'separate' ? opts.bgSheetMode : bgDefault;
@@ -1953,14 +2166,21 @@
     var voAudioPlacement = opts.voAudioPlacement === 'inline_in_video' || opts.voAudioPlacement === 'separate_sfx_only' ? opts.voAudioPlacement : voDefault;
 
     var voiceText = String(opts.voice || (controls.voice && controls.voice.default) || 'Hangat dan santai');
+    var isNoVo = /^tanpa\s*vo/i.test(voiceText.trim());
     var targetMode = opts.targetMode || 'chatgpt_flow';
     var includeOmni = Boolean(opts.includeOmniRevision) && controls.omniRevision !== false;
     var useOriginalRaw = Boolean(opts.useOriginalRaw);
 
+    var defaultStyleObj = (vid && vid.defaultStyleGuidance && vid.defaultStyleGuidance.promptEn)
+      ? vid.defaultStyleGuidance
+      : ((vid && vid.id && DEFAULT_STYLE_BY_VIDEO_MAP[vid.id])
+        ? DEFAULT_STYLE_BY_VIDEO_MAP[vid.id]
+        : { labelId: 'Kartun 3D Ekspresif Standar Asdos', promptEn: '3D animated cartoon style, expressive charming proportions, smooth stylized textures, crisp clean studio lighting' });
+
     var hasExplicitStyle = Boolean(sty && !sty.isDefault && sty.promptText);
     var styleClause = hasExplicitStyle
       ? (sty.title + ' — ' + String(sty.promptText || '').trim())
-      : '3D animated cartoon style, expressive charming proportions, smooth stylized textures, crisp clean studio lighting';
+      : (defaultStyleObj.labelId + ' — ' + defaultStyleObj.promptEn);
 
     var customFieldLines = [];
     var tokenMap = {
@@ -1975,8 +2195,9 @@
       LATAR: locationsText || '(bebas tentukan latar tempat yang paling serasi oleh AI)',
       FORMAT: formatText,
       TOTAL_DURATION: String(totalSec),
-      CLIP_DURATION: String(clipSec),
+      CLIP_DURATION: String(scenePlan.durations[0] || clipSec),
       SCENE_COUNT: String(sceneCount),
+      SCENE_BREAKDOWN: scenePlan.breakdownText,
       VOICE: voiceText,
       KARAKTER_ATAU_TOPIK: [primaryText, charactersText].filter(Boolean).join(' — ') || 'Karakter anak Indonesia ceria usia 8 tahun memakai jaket kasual warna teal & celana krem',
       GAYA_VISUAL_CS: styleClause
@@ -2011,41 +2232,43 @@
     if (targetMode === 'direct_flow') {
       var dfStyle = hasExplicitStyle
         ? String(sty.promptText || '').trim()
-        : 'Expressive clean 3D cartoon animation style, warm lighting, high detail';
-      var dfVoiceDir = voAudioPlacement === 'separate_sfx_only'
-        ? 'Audio Direction: SFX & ambient environmental sound only (no narrator voiceover inside clip; leave clean audio bed for external VO).'
-        : ('Audio / Voice Direction: Natural Indonesian speech/VO (' + voiceText + ') synchronized cleanly with character movement & SFX.');
+        : defaultStyleObj.promptEn;
+      var dfVoiceDir = isNoVo
+        ? 'Audio Lock: ZERO spoken words, ZERO narration, ZERO lip talking movement. Crisp SFX & natural ambient environmental sound only.'
+        : (voAudioPlacement === 'separate_sfx_only'
+          ? 'Audio Direction: SFX & ambient environmental sound only (no narrator voiceover inside clip; leave clean audio bed for external VO).'
+          : ('Audio / Voice Direction: Natural Indonesian speech/VO (' + voiceText + ') synchronized cleanly with character movement & SFX.'));
 
       return [
-        vid ? ('[' + vid.title + ' — Direct Flow Clip @ ' + clipSec + 's]') : ('[Direct Flow Clip @ ' + clipSec + 's]'),
+        vid ? ('[' + vid.title + ' — Direct Flow Clip @ ' + totalSec + 's]') : ('[Direct Flow Clip @ ' + totalSec + 's]'),
         'Create 1 crisp AI video scene focused on ' + (primaryCfg.briefLabel || primaryCfg.label || 'Topic') + ': "' + (primaryText || primaryFallback) + '".',
         charactersText ? ((charsCfg.briefLabel || 'Characters') + ': ' + charactersText + '.') : '',
         locationsText ? ((locsCfg.briefLabel || 'Setting / Locations') + ': ' + locationsText + '.') : '',
         customFieldLines.length > 0 ? customFieldLines.join(' | ') : '',
         'Visual Style: ' + dfStyle,
-        'Aspect Ratio: ' + formatText + ' | Clip Duration: ' + clipSec + ' seconds | Tone: ' + voiceText + ' | Workflow: ' + (generationMode === 'text_to_video' ? 'Text to Video' : 'Image to Video') + '.',
+        'Aspect Ratio: ' + formatText + ' | Clip Duration: ' + totalSec + ' seconds | Tone: ' + voiceText + ' | Workflow: ' + (generationMode === 'text_to_video' ? 'Text to Video' : 'Image to Video') + '.',
         dfVoiceDir,
         'Smooth single-pass camera movement, strong visual identity consistency, clear motion endpoint, no watermark, no random text.'
       ].filter(Boolean).join('\n\n');
     }
 
-    // MODE C: Standard Studio 2.0 Master Prompt (engine_with_brief)
+    // MODE C: Standard Studio 2.1 Zero-Conflict Master Prompt (engine_with_brief)
     var baseBody = resolveEffectivePromptBody(vid, useOriginalRaw);
     baseBody = replaceAllTokens(baseBody, tokenMap);
 
     var styleBrief = hasExplicitStyle
-      ? (sty.title + (sty.styleLock ? (' — ' + sty.styleLock) : '') + '\n  Detail Gaya Visual (EN): ' + String(sty.promptText || '').trim())
-      : 'Ikut Bawaan (gunakan gaya terbaik yang selaras dengan template & jaga konsisten dari Character Sheet hingga seluruh adegan)';
+      ? (sty.title + ' [PILIHAN EKSPLISIT USER — KALAHKAN GAYA DEFAULT TEMPLATE]' + (sty.styleLock ? (' — ' + sty.styleLock) : '') + '\n  Detail Gaya Visual (EN): ' + String(sty.promptText || '').trim())
+      : ('Ikut Bawaan (' + defaultStyleObj.labelId + ')\n  Detail Gaya Visual Bawaan (EN): ' + defaultStyleObj.promptEn);
 
     var projectLines = [
       '==================================================',
-      'DATA PROYEK SAYA (LANGSUNG EKSEKUSI — JANGAN TANYA ULANG)',
+      'DATA PROYEK SAYA (SUMBER KEBENARAN TERTINGGI — LANGSUNG EKSEKUSI)',
       '==================================================',
       '- ' + (primaryCfg.briefLabel || primaryCfg.label || 'Topik / Ide Utama') + ': ' + (primaryText || primaryFallback)
     ];
 
     if (charsCfg.enabled !== false) {
-      projectLines.push('- ' + (charsCfg.briefLabel || charsCfg.label || 'Karakter') + ': ' + (charactersText || '(belum diisi — AI silakan ciptakan karakter paling cocok)'));
+      projectLines.push('- ' + (charsCfg.briefLabel || charsCfg.label || 'Karakter') + ': ' + (charactersText || '(belum diisi — AI silakan ciptakan karakter paling cocok bila jenis video memakai tokoh)'));
     }
     if (locsCfg.enabled !== false) {
       projectLines.push('- ' + (locsCfg.briefLabel || locsCfg.label || 'Latar Tempat') + ': ' + (locationsText || '(belum diisi — AI silakan tentukan latar paling sesuai)'));
@@ -2055,42 +2278,79 @@
     }
 
     projectLines.push('- Format Rasio: ' + formatText);
-    projectLines.push('- Target Durasi Total: ' + totalSec + ' detik');
-    projectLines.push('- Durasi per Adegan / Klip: ' + clipSec + ' detik');
-    projectLines.push('- Jumlah Adegan Target: ' + sceneCount + ' adegan' + (fixedSceneCount ? ' (struktur babak tetap)' : ' (@ ' + clipSec + ' dtk)'));
+    projectLines.push('- Target Durasi Total: ' + totalSec + ' detik (WAJIB TEPAT)');
+    projectLines.push('- Durasi Klip Maksimum Pilihan User: ' + clipSec + ' detik');
+    projectLines.push('- Rencana Pembagian Adegan Pasti: ' + scenePlan.breakdownText);
     projectLines.push('- Mode Background Sheet: ' + (bgSheetMode === 'grid' ? 'Gabung 1 Grid (Hemat Kredit)' : 'Pisah per Lokasi (1 Lokasi = 1 Gambar — Default)'));
     projectLines.push('- Mode Generasi Video: ' + (generationMode === 'text_to_video'
       ? 'Text to Video (MASTER OVERRIDE — Character & BG Sheet TETAP ADA, Prompt Gambar/Storyboard adegan DIHAPUS/DILEBUR ke Prompt Video mandiri)'
       : 'Image to Video (Default — Character Sheet + BG Sheet + Prompt Gambar Adegan + Prompt Video Delta Gerak)'));
-    projectLines.push('- Penempatan Audio / Narasi VO: ' + (voAudioPlacement === 'inline_in_video'
-      ? 'Generate Narasi / Dialog Langsung di Generator Video'
-      : 'Terpisah untuk VO Eksternal / SFX-Only di Prompt Video (Default — Recommended)'));
 
-    if (!controls.voice || controls.voice.enabled !== false) {
-      projectLines.push('- Nada Suara / VO: ' + voiceText);
+    if (isNoVo) {
+      projectLines.push('- Mode Suara / VO: TANPA VO / TANPA NARASI LISAN (100% Visual, Ekspresi & SFX/Ambient Only)');
+    } else {
+      projectLines.push('- Penempatan Audio / Narasi VO: ' + (voAudioPlacement === 'inline_in_video'
+        ? 'Generate Narasi / Dialog Langsung di Generator Video'
+        : 'Terpisah untuk VO Eksternal / SFX-Only di Prompt Video (Default — Recommended)'));
+      if (!controls.voice || controls.voice.enabled !== false) {
+        projectLines.push('- Nada Suara / VO: ' + voiceText);
+      }
+      projectLines.push('- Bahasa Narasi / Dialog: Bahasa Indonesia natural');
     }
-    projectLines.push('- Bahasa Narasi / Dialog: Bahasa Indonesia natural');
     projectLines.push('- Gaya Visual: ' + styleBrief);
+
+    var hierarchyHeader = [
+      '# ATURAN HIERARKI KEBENARAN TERTINGGI (ZERO-CONFLICT PRIORITY)',
+      '- Jika terdapat instruksi contoh atau angka default pada deskripsi template di atas yang bertentangan dengan pengaturan user di **DATA PROYEK SAYA**, **SELALU MENANGKAN DATA PROYEK SAYA & ATURAN TERPADU DI BAWAH INI** (termasuk Durasi Total tepat ' + totalSec + ' dtk = ' + scenePlan.breakdownText + ', Mode Suara/VO, Gaya Visual, dan Mode Generasi).'
+    ].join('\n');
+
+    var charSheetRules = CORE_STUDIO_RULES.UNIVERSAL_CHARACTER_SHEET_RULE.slice();
+    charSheetRules.push('- Pengecualian Video Tanpa Karakter / POV Murni: Jika video bersifat First-Person POV atau pemandangan/benda tanpa tokoh berbicara, lewati Character Sheet dan fokus ke Background Sheet; namun bila ada 1 atau lebih karakter/benda berbicara terlihat, aturan **1 Karakter = 1 Sheet abu-abu polos tanpa shadow** wajib berlaku.');
+    charSheetRules.push('- Hirarki Pencahayaan Gaya Visual: Aturan *flat studio lighting, zero shadow* KHUSUS berlaku pada lembar referensi Character Sheet. Efek cahaya dramatis/noir/bayangan dari Gaya Visual tetap diterapkan penuh pada adegan video.');
+
+    var audioOverrideRule = isNoVo
+      ? [
+          '# MASTER OVERRIDE AUDIO: TANPA VO (ZERO NARRATION / SFX & ASMR ONLY)',
+          '- PERHATIAN: User memilih **Tanpa VO**. ABAIKAN instruksi Naskah Voiceover / Narasi Full pada template di atas.',
+          '- JANGAN membuat blok Naskah VO, dialog lisan, atau suara pembicara manusia.',
+          '- Fokuskan penceritaan 100% pada ekspresi wajah, bahasa tubuh, aksi visual, dan deskripsi kaya `SFX:` serta `Ambient sound:` di setiap adegan.'
+        ].join('\n')
+      : (CORE_STUDIO_RULES.VO_AUDIO_PLACEMENT_RULES[voAudioPlacement] || CORE_STUDIO_RULES.VO_AUDIO_PLACEMENT_RULES.separate_sfx_only).join('\n');
+
+    var styleHierarchyRule = hasExplicitStyle
+      ? [
+          '# HIERARKI GAYA VISUAL (PILIHAN EKSPLISIT USER MENANG)',
+          '- User memilih secara sadar Gaya Visual: **' + sty.title + '**.',
+          '- ABAIKAN kata gaya visual default bawaan template (seperti 3D, photorealistic, macro tilt-shift, UGC realistis, dsb.) dan terapkan **100% gaya visual pilihan user di atas** secara konsisten di seluruh Character Sheet (bentuk/material), Background Sheet, dan adegan.'
+        ].join('\n')
+      : [
+          '# PANDUAN GAYA VISUAL IKUT BAWAAN (' + defaultStyleObj.labelId.toUpperCase() + ')',
+          '- User memilih **Ikut Bawaan** — gunakan gaya visual default terpasang ini secara seragam dari aset referensi hingga seluruh adegan: `' + defaultStyleObj.promptEn + '`.'
+        ].join('\n');
 
     var unifiedRulesBlock = [
       '==================================================',
       'ATURAN TERPADU STUDIO 2.0 (WAJIB DIPATUHI)',
       '==================================================',
-      CORE_STUDIO_RULES.UNIVERSAL_CHARACTER_SHEET_RULE.join('\n'),
+      hierarchyHeader,
+      '',
+      styleHierarchyRule,
+      '',
+      charSheetRules.join('\n'),
       '',
       (CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES[bgSheetMode] || CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES.separate).join('\n'),
       '',
       (CORE_STUDIO_RULES.GENERATION_MODE_RULES[generationMode] || CORE_STUDIO_RULES.GENERATION_MODE_RULES.image_to_video).join('\n'),
       '',
-      (CORE_STUDIO_RULES.VO_AUDIO_PLACEMENT_RULES[voAudioPlacement] || CORE_STUDIO_RULES.VO_AUDIO_PLACEMENT_RULES.separate_sfx_only).join('\n'),
+      audioOverrideRule,
       '',
-      buildAdaptiveDurationRuleBlock(clipSec, totalSec, sceneCount, fixedSceneCount)
+      buildAdaptiveDurationRuleBlock(scenePlan)
     ].join('\n');
 
     var blocks = [baseBody, projectLines.join('\n'), unifiedRulesBlock];
 
-    if (includeOmni && OMNI_12_REVISION_TEXT) {
-      blocks.push(OMNI_12_REVISION_TEXT);
+    if (includeOmni) {
+      blocks.push(isNoVo ? OMNI_12_NO_VO_TEXT : OMNI_12_REVISION_TEXT);
     }
 
     return blocks.filter(Boolean).join('\n\n');
@@ -2099,7 +2359,9 @@
   global.ASDOS_ADAPTED_PROMPTS = {
     MAP: ADAPTED_OFFICIAL_PROMPTS,
     ADAPTED_OFFICIAL_PROMPTS: ADAPTED_OFFICIAL_PROMPTS,
+    DEFAULT_STYLE_BY_VIDEO_MAP: DEFAULT_STYLE_BY_VIDEO_MAP,
     OMNI_12_REVISION_TEXT: OMNI_12_REVISION_TEXT,
+    OMNI_12_NO_VO_TEXT: OMNI_12_NO_VO_TEXT,
     GLOBAL_STUDIO_DEFAULTS: GLOBAL_STUDIO_DEFAULTS,
     CORE_STUDIO_RULES: CORE_STUDIO_RULES,
     FORM_ARCHETYPES: FORM_ARCHETYPES,
@@ -2108,6 +2370,8 @@
     inferFormSchema: inferFormSchema,
     resolvePromptSchema: resolvePromptSchema,
     resolveEffectivePromptBody: resolveEffectivePromptBody,
+    computeScenePlan: computeScenePlan,
+    formatScenePlanBadge: formatScenePlanBadge,
     calculateSceneCount: calculateSceneCount,
     assembleSeamlessPrompt: assembleSeamlessPrompt
   };

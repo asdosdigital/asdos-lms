@@ -250,7 +250,11 @@
               "archetype": "story_character",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Cerita: susun Naskah Full, Character Sheet terpisah per tokoh (16:9 3-panel abu-abu polos tanpa shadow), Background Sheet, dan breakdown adegan lengkap sesuai DATA PROYEK SAYA."
+          "promptText": "Asisten produksi Asdos Cerita: susun Naskah Full, Character Sheet terpisah per tokoh (16:9 3-panel abu-abu polos tanpa shadow), Background Sheet, dan breakdown adegan lengkap sesuai DATA PROYEK SAYA.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Ekspresif Hangat",
+              "promptEn": "Warm expressive 3D cartoon animation style, charming rounded proportions, lifelike cloth weave, warm cinematic lighting, family-friendly story look"
+          }
       },
       {
           "id": "prompt-1796648124428",
@@ -369,7 +373,11 @@
               "archetype": "topic_explainer",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Video Edukasi: ubah topik di DATA PROYEK SAYA menjadi Naskah Edukasi Full, Character Sheet & Background Sheet standar universal, lalu pecah menjadi adegan visual berurutan yang mudah diikuti."
+          "promptText": "Asisten produksi Asdos Video Edukasi: ubah topik di DATA PROYEK SAYA menjadi Naskah Edukasi Full, Character Sheet & Background Sheet standar universal, lalu pecah menjadi adegan visual berurutan yang mudah diikuti.",
+          "defaultStyleGuidance": {
+              "labelId": "Edukasi 3D Bersih & Jelas",
+              "promptEn": "Clean stylized 3D educational animation, bright friendly studio daylight, clear readable silhouettes and visual props, smooth shading"
+          }
       },
       {
           "id": "prompt-1796647788013",
@@ -472,7 +480,11 @@
               "archetype": "topic_explainer",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Fakta Unik: kemas topik fakta di DATA PROYEK SAYA menjadi Naskah Narasi Full, aset Character & Background Sheet standar universal, serta adegan visual menarik perhatian."
+          "promptText": "Asisten produksi Asdos Fakta Unik: kemas topik fakta di DATA PROYEK SAYA menjadi Naskah Narasi Full, aset Character & Background Sheet standar universal, serta adegan visual menarik perhatian.",
+          "defaultStyleGuidance": {
+              "labelId": "Edukasi Pop 3D Visual Cerah",
+              "promptEn": "Vibrant clean 3D curiosity illustration style, engaging close-ups, crisp softbox lighting, rich color contrast for mobile viewing"
+          }
       },
       {
           "id": "prompt-1796648291020",
@@ -599,7 +611,11 @@
               "archetype": "product_affiliate",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Affiliate: hasilkan Naskah Hook-Benefit-CTA untuk {{PRODUCT}}, Character Sheet per karakter, Background Sheet, dan adegan promosi natural yang menjaga bentuk asli produk."
+          "promptText": "Asisten produksi Asdos Affiliate: hasilkan Naskah Hook-Benefit-CTA untuk {{PRODUCT}}, Character Sheet per karakter, Background Sheet, dan adegan promosi natural yang menjaga bentuk asli produk.",
+          "defaultStyleGuidance": {
+              "labelId": "Realistis Natural (UGC Komersial Hangat)",
+              "promptEn": "Ultra realistic photorealistic natural daylight UGC video aesthetic, true-to-life Indonesian skin texture, authentic indoor lighting, clean commercial color grading"
+          }
       },
       {
           "id": "prompt-1796648202588",
@@ -714,7 +730,11 @@
               "archetype": "dialogue_podcast",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Podcast: buat Naskah Dialog/Kutipan Podcast, 1 Character Sheet terpisah per pembicara, Background Sheet Studio Podcast bermikrofon, dan breakdown adegan dengan arah bicara tegas agar lip-sync tidak tertukar."
+          "promptText": "Asisten produksi Asdos Podcast: buat Naskah Dialog/Kutipan Podcast, 1 Character Sheet terpisah per pembicara, Background Sheet Studio Podcast bermikrofon, dan breakdown adegan dengan arah bicara tegas agar lip-sync tidak tertukar.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Studio Podcast Hangat",
+              "promptEn": "Expressive 3D cartoon studio look, cozy warm amber key light, soft rim glow, clean microphone tabletop details, clear facial lip-sync clarity"
+          }
       },
       {
           "id": "prompt-1796648429436",
@@ -829,7 +849,11 @@
               "archetype": "dialogue_podcast",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Object Talk: rancang dialog lucu objek antropomorfik, 1 Character Sheet terpisah per objek berbicara (16:9 3-panel abu-abu polos tanpa shadow), Background Sheet, dan adegan lip-sync ekspresif."
+          "promptText": "Asisten produksi Asdos Object Talk: rancang dialog lucu objek antropomorfik, 1 Character Sheet terpisah per objek berbicara (16:9 3-panel abu-abu polos tanpa shadow), Background Sheet, dan adegan lip-sync ekspresif.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Benda Hidup Lucu",
+              "promptEn": "Charming 3D anthropomorphic cartoon object style, glossy tactile materials, big expressive eyes and clean mouth shapes, warm cozy tabletop light"
+          }
       },
       {
           "id": "prompt-1796441706359",
@@ -950,13 +974,41 @@
                       "defaultValue": "",
                       "placement": "main",
                       "hint": ""
+                  },
+                  {
+                      "key": "product_usp",
+                      "label": "Keunggulan Produk (Opsional)",
+                      "briefLabel": "Keunggulan Utama Produk",
+                      "type": "text",
+                      "placeholder": "Contoh: Anti-lengket aman, cepat panas merata & mudah dilap",
+                      "options": [],
+                      "required": false,
+                      "defaultValue": "",
+                      "placement": "advanced",
+                      "hint": ""
+                  },
+                  {
+                      "key": "cta",
+                      "label": "Ajakan / CTA Penutup (Opsional)",
+                      "briefLabel": "Kalimat Ajakan / CTA",
+                      "type": "text",
+                      "placeholder": "Contoh: Cek keranjang kuning kiri bawah mumpung promo!",
+                      "options": [],
+                      "required": false,
+                      "defaultValue": "",
+                      "placement": "advanced",
+                      "hint": ""
                   }
               ],
               "version": 1,
               "archetype": "story_character",
               "useAdaptedOverride": true
           },
-          "promptText": "Asisten produksi Asdos Story Ads: ubah premis cerita komedi & {{PRODUCT}} menjadi Naskah Full, Character & Background Sheet standar universal, dan adegan lucu menuju CTA alami."
+          "promptText": "Asisten produksi Asdos Story Ads: ubah premis cerita komedi & {{PRODUCT}} menjadi Naskah Full, Character & Background Sheet standar universal, dan adegan lucu menuju CTA alami.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Komedi Ekspresif",
+              "promptEn": "Playful expressive 3D cartoon comedy animation, lively exaggerated facial expressions, warm sunlit home palette, sharp comedic timing"
+          }
       },
       {
           "id": "prompt-1796441553711",
@@ -1042,7 +1094,11 @@
               "archetype": "direct_sheet",
               "useAdaptedOverride": true
           },
-          "promptText": "# DESKRIPSI KARAKTER\n{{KARAKTER_ATAU_TOPIK}}\n\n# STYLE / GAYA VISUAL\n{{GAYA_VISUAL_CS}}\n\n---\n\nCreate a professional character reference sheet of the single character described above in the specified visual style.\n## Character Consistency\n- Strictly 1 character per sheet only. Preserve every detail from the character description across all 3 panels.\n- Identical facial features, hairstyle/hijab, body proportions, clothing, colors, and accessories in every view.\n\n## Layout (16:9 Universal 3-Panel Turnaround)\n- Landscape 16:9 canvas split cleanly into 3 equal vertical panels separated by thin black divider lines.\n- Left Panel: Wide Shot — Full Body Front View (head to toe visible).\n- Center Panel: Close-Up Portrait — Chest Up facing directly forward.\n- Right Panel: Wide Shot — Full Body Back View (head to toe visible).\n\n## Background & Lighting\n- Pure solid flat neutral grey background. No gradient, no floor, no props, no environment.\n- Flat uniform studio lighting with zero cast shadows, zero drop shadows, zero facial shadows, and zero ambient occlusion.\n\n## Output\n- Output ONLY 1 clean copy-paste English prompt codeblock ready for image generator (no watermark, no text, no labels)."
+          "promptText": "# DESKRIPSI KARAKTER\n{{KARAKTER_ATAU_TOPIK}}\n\n# STYLE / GAYA VISUAL\n{{GAYA_VISUAL_CS}}\n\n---\n\nCreate a professional character reference sheet of the single character described above in the specified visual style.\n## Character Consistency\n- Strictly 1 character per sheet only. Preserve every detail from the character description across all 3 panels.\n- Identical facial features, hairstyle/hijab, body proportions, clothing, colors, and accessories in every view.\n\n## Layout (16:9 Universal 3-Panel Turnaround)\n- Landscape 16:9 canvas split cleanly into 3 equal vertical panels separated by thin black divider lines.\n- Left Panel: Wide Shot — Full Body Front View (head to toe visible).\n- Center Panel: Close-Up Portrait — Chest Up facing directly forward.\n- Right Panel: Wide Shot — Full Body Back View (head to toe visible).\n\n## Background & Lighting\n- Pure solid flat neutral grey background. No gradient, no floor, no props, no environment.\n- Flat uniform studio lighting with zero cast shadows, zero drop shadows, zero facial shadows, and zero ambient occlusion.\n\n## Output\n- Output ONLY 1 clean copy-paste English prompt codeblock ready for image generator (no watermark, no text, no labels).",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Bersih Standar Studio",
+              "promptEn": "Clean high-detail 3D animated character turnaround style, crisp fabric textures, balanced proportions, flat even neutral-grey studio lighting"
+          }
       },
       {
           "id": "draft-vid-explainer-3d",
@@ -1158,7 +1214,11 @@
               "archetype": "topic_explainer",
               "useAdaptedOverride": true
           },
-          "promptText": "# PERAN & TUJUAN\nKamu adalah sutradara video edukasi 3D singkat bergaya explainer visual (curiosity loop) lintas generator video AI.\nTugasmu mengubah 1 topik (beserta objek penampang bila diisi: {{CUTAWAY_FOCUS}}) menjadi skrip visual padat yang mudah dipahami pemula dengan durasi {{CLIP_DURATION}} detik per adegan ({{SCENE_COUNT}} adegan).\n\n# ALUR OUTPUT WAJIB\n1. **Hook 2 Detik Pertama:** 1 kalimat pertanyaan atau fakta mengejutkan Bahasa Indonesia santai.\n2. **Aset Referensi Universal:** WAJIB keluarkan Character Sheet (1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow, bila ada pemandu/karakter) & Background Sheet sesuai Mode Background.\n3. **Pecah Menjadi {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} dtk):**\n   Ikuti Mode Generasi & Penempatan Audio/VO di DATA PROYEK SAYA:\n   - **Narasi / Hook VO (Bahasa Indonesia):** Patuhi batas kata WPM sesuai {{CLIP_DURATION}} detik.\n   - **Prompt Gambar (jika Image to Video):** Fokus visual cutaway/cross-section atau zoom makro yang konsisten.\n   - **Prompt Video (EN, <= 1.300 kar):** 1 gerakan kamera halus + beat aksi terukur tanpa transisi patah-patah.\n4. **Penutup Penasaran:** 1 kalimat penutup singkat yang memancing penonton komentar atau simpan video.\n\n# ATURAN KONSISTENSI\n- Jaga palet warna, pencahayaan, dan gaya visual seragam dari Adegan 1 sampai akhir.\n- Hindari teks panjang di dalam gambar AI agar tidak berantakan."
+          "promptText": "# PERAN & TUJUAN\nKamu adalah sutradara video edukasi singkat bergaya explainer visual (curiosity loop) lintas generator video AI.\nTugasmu mengubah 1 topik (beserta objek penampang bila diisi: {{CUTAWAY_FOCUS}}) menjadi skrip visual padat yang mudah dipahami pemula dalam total {{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}}).\n\n# ALUR OUTPUT WAJIB\n1. **Hook Pembuka:** 1 kalimat pertanyaan atau fakta mengejutkan Bahasa Indonesia santai (patuhi mode audio pada DATA PROYEK SAYA).\n2. **Aset Referensi Universal:** Ikuti aturan Character Sheet (bila ada pemandu/karakter) & Background Sheet sesuai DATA PROYEK SAYA.\n3. **Breakdown {{SCENE_COUNT}} Adegan ({{SCENE_BREAKDOWN}}):**\n   Ikuti Mode Generasi, Gaya Visual, Audio/VO, serta batas kata tiap durasi adegan pada DATA PROYEK SAYA:\n   - Gunakan visual cutaway / cross-section atau zoom makro yang selaras dengan Gaya Visual pilihan user (jika Ikut Bawaan, pakai penampang 3D edukasi bersih).\n4. **Penutup Penasaran:** 1 visual/kalimat penutup singkat yang memancing penonton komentar atau simpan video.\n\n# ATURAN KONSISTENSI\n- Jaga palet warna, pencahayaan, dan gaya visual seragam dari adegan awal sampai akhir.\n- Hindari teks panjang di dalam gambar AI agar tidak berantakan.",
+          "defaultStyleGuidance": {
+              "labelId": "3D Penampang Edukasi (Curiosity Cutaway)",
+              "promptEn": "Clean 3D educational cutaway cross-section aesthetic, crisp studio lighting, smooth tactile materials, sharp visual clarity"
+          }
       },
       {
           "id": "draft-vid-micro-drama",
@@ -1273,7 +1333,11 @@
               "archetype": "story_character",
               "useAdaptedOverride": true
           },
-          "promptText": "# PERAN & TUJUAN\nKamu adalah penulis skenario micro-drama animasi sinematik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} dtk) dengan kontinuitas karakter yang ketat.\n\n# ALUR OUTPUT WAJIB\n1. **Aset Referensi Universal:** Keluarkan **1 Prompt Character Sheet terpisah untuk setiap karakter** (16:9 3-panel abu-abu polos tanpa shadow) & **Prompt Background Sheet** sesuai Mode Background (Pisah atau Grid).\n2. **Struktur 3 Babak Emosional ({{SCENE_COUNT}} Adegan Total):**\n   - Bagi rata seluruh {{SCENE_COUNT}} adegan menjadi alur mengalir: **Babak Pembuka (Setup)** situasi sehari-hari -> **Babak Konflik/Twist** ({{CONFLICT_TWIST}}) -> **Babak Resolusi/Pesan Hangat** yang membekas.\n3. **Format Setiap Adegan:**\n   - Patuhi Mode Generasi (Image to Video vs Master Override Text to Video), Penempatan VO/Dialog, dan batas kata WPM sesuai {{CLIP_DURATION}} detik.\n   - Ulangi Identity Anchor karakter secara lengkap di setiap prompt agar wajah & kostum tidak berubah."
+          "promptText": "# PERAN & TUJUAN\nKamu adalah penulis skenario micro-drama sinematik selama {{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}}) dengan kontinuitas karakter yang ketat.\n\n# ALUR OUTPUT WAJIB\n1. **Aset Referensi Universal:** Keluarkan **1 Prompt Character Sheet terpisah untuk setiap karakter** (16:9 3-panel abu-abu polos tanpa shadow) & **Prompt Background Sheet** sesuai Mode Background (Pisah atau Grid).\n2. **Alur Emosional Mengalir ({{SCENE_BREAKDOWN}}):**\n   - Bagi {{SCENE_COUNT}} adegan tersebut secara alami: **Fase Pembuka (Setup)** situasi sehari-hari -> **Fase Konflik/Twist** ({{CONFLICT_TWIST}}) -> **Fase Resolusi/Pesan Hangat** yang membekas.\n3. **Format Setiap Adegan:**\n   - Patuhi Gaya Visual, Mode Generasi (I2V default vs Master Override Text to Video), Audio/VO, dan batas kata WPM tepat sesuai durasi tiap adegan.\n   - Ulangi Identity Anchor karakter secara lengkap di setiap prompt agar wajah & kostum tidak berubah.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Sinematik Emosional",
+              "promptEn": "Warm emotional 3D cinematic cartoon aesthetic, expressive nuanced eyes, golden-hour dramatic mood, shallow depth of field"
+          }
       },
       {
           "id": "draft-vid-commercial-ad",
@@ -1285,8 +1349,8 @@
           "targetTool": "ChatGPT / Gemini -> Flow / Muse / Nexabot",
           "isNewDraft": false,
           "upgradeLegacy": true,
-          "shortSummary": "Blueprint iklan produk profesional 3 babak: Hook, Hero Shot makro, & Benefit + CTA.",
-          "description": "Fokus menonjolkan wujud dan manfaat produk dengan alur problem, hero shot, dan CTA.",
+          "shortSummary": "Blueprint iklan produk profesional berdurasi fleksibel: Hook Masalah, Hero Shot Produk, & Benefit + CTA.",
+          "description": "Fokus menonjolkan wujud dan manfaat produk dengan alur problem, hero shot, dan CTA sesuai Target Durasi yang dipilih user.",
           "imageUrl": "assets/lms-media/studio/vid-commercial-ad.jpg",
           "previewBg": "linear-gradient(135deg, #6B4423 0%, #B87333 100%)",
           "previewTag": "Iklan Produk",
@@ -1343,7 +1407,7 @@
                       ],
                       "default": 10
                   },
-                  "fixedSceneCount": 3,
+                  "fixedSceneCount": null,
                   "bgSheetMode": {
                       "enabled": true,
                       "default": "separate",
@@ -1400,7 +1464,11 @@
               "archetype": "product_affiliate",
               "useAdaptedOverride": true
           },
-          "promptText": "# PERAN & TUJUAN\nKamu adalah creative director iklan produk pendek untuk Google Flow / Veo / Seedance.\nFokus utamamu menonjolkan wujud nyata **{{PRODUCT}}** secara menarik tanpa mengubah bentuk, kemasan, atau warna asli produk referensi.\n\n# ASET REFERENSI UNIVERSAL\n- Keluarkan **Character Sheet** (1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow) & **Background Sheet** sesuai Mode Background.\n\n# STRUKTUR IKLAN WAJIB ({{SCENE_COUNT}} BABAK @ {{CLIP_DURATION}} DTK)\n1. **Adegan 1 — Problem / Attention Hook:** Visual masalah harian yang langsung terasa dekat dengan pembeli.\n2. **Adegan 2 — Product Hero Shot:** Tampilkan **{{PRODUCT}}** dengan pencahayaan studio lembut, fokus tajam pada tekstur/detail, sorot keunggulan: {{PRODUCT_USP}}.\n3. **Adegan 3 — Lifestyle & Benefit + CTA:** Karakter tersenyum puas memakai produk dalam suasana hangat + ajakan {{CTA}}.\n\n# FORMAT PER ADEGAN\n- Ikuti Mode Generasi, Penempatan Audio/VO, serta batas kata & beat gerak untuk durasi {{CLIP_DURATION}} detik."
+          "promptText": "# PERAN & TUJUAN\nKamu adalah creative director iklan produk pendek untuk Google Flow / Veo / Seedance / Kling.\nFokus utamamu menonjolkan wujud nyata **{{PRODUCT}}** secara menarik dalam total **{{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}})** tanpa mengubah bentuk, kemasan, atau warna asli produk referensi.\n\n# ASET REFERENSI UNIVERSAL\n- Keluarkan **Character Sheet** (1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow, bila ada pemeran) & **Background Sheet** sesuai Mode Background.\n\n# ALUR IKLAN FLEKSIBEL ({{SCENE_COUNT}} ADEGAN — TOTAL TEPAT {{TOTAL_DURATION}} DETIK)\n- Susun persis **{{SCENE_COUNT}} adegan** dengan pembagian durasi **{{SCENE_BREAKDOWN}}** yang mencakup alur lengkap berikut:\n  1) **Attention Hook / Masalah Pembeli** di adegan awal,\n  2) **Product Hero Shot:** tampilkan **{{PRODUCT}}** dengan pencahayaan bersih, sorot keunggulan: {{PRODUCT_USP}},\n  3) **Lifestyle Benefit + CTA:** momen puas memakai produk & ajakan {{CTA}} di adegan penutup.\n- Catatan jika hanya 1 adegan (durasi <= 15 dtk): gabungkan Hook + Hero Shot + CTA dalam beat berurutan di 1 adegan tersebut.\n\n# FORMAT PER ADEGAN\n- Patuhi Gaya Visual, Mode Generasi, Audio/VO, serta batas kata & beat gerak tepat sesuai durasi masing-masing adegan pada DATA PROYEK SAYA.",
+          "defaultStyleGuidance": {
+              "labelId": "Sinematik Komersial Produk Premium",
+              "promptEn": "High-end photorealistic commercial studio look, crisp hero product specular highlights, soft natural daylight & creamy bokeh, clean commercial grading"
+          }
       },
       {
           "id": "draft-vid-quick-charsheet",
@@ -1486,7 +1554,11 @@
               "archetype": "direct_sheet",
               "useAdaptedOverride": true
           },
-          "promptText": "# DESKRIPSI KARAKTER\n{{KARAKTER_ATAU_TOPIK}}\n\n# STYLE / GAYA VISUAL\n{{GAYA_VISUAL_CS}}\n\n---\n\nCreate a professional character reference sheet of the single character described above in the specified visual style.\n## Character Consistency\n- Strictly 1 character per sheet only. Preserve every detail from the character description across all 3 panels.\n- Identical facial features, hairstyle/hijab, body proportions, clothing, colors, and accessories in every view.\n\n## Layout (16:9 Universal 3-Panel Turnaround)\n- Landscape 16:9 canvas split cleanly into 3 equal vertical panels separated by thin black divider lines.\n- Left Panel: Wide Shot — Full Body Front View (head to toe visible).\n- Center Panel: Close-Up Portrait — Chest Up facing directly forward.\n- Right Panel: Wide Shot — Full Body Back View (head to toe visible).\n\n## Background & Lighting\n- Pure solid flat neutral grey background. No gradient, no floor, no props, no environment.\n- Flat uniform studio lighting with zero cast shadows, zero drop shadows, zero facial shadows, and zero ambient occlusion.\n\n## Output\n- Output ONLY 1 clean copy-paste English prompt codeblock ready for image generator (no watermark, no text, no labels)."
+          "promptText": "# DESKRIPSI KARAKTER\n{{KARAKTER_ATAU_TOPIK}}\n\n# STYLE / GAYA VISUAL\n{{GAYA_VISUAL_CS}}\n\n---\n\nCreate a professional character reference sheet of the single character described above in the specified visual style.\n## Character Consistency\n- Strictly 1 character per sheet only. Preserve every detail from the character description across all 3 panels.\n- Identical facial features, hairstyle/hijab, body proportions, clothing, colors, and accessories in every view.\n\n## Layout (16:9 Universal 3-Panel Turnaround)\n- Landscape 16:9 canvas split cleanly into 3 equal vertical panels separated by thin black divider lines.\n- Left Panel: Wide Shot — Full Body Front View (head to toe visible).\n- Center Panel: Close-Up Portrait — Chest Up facing directly forward.\n- Right Panel: Wide Shot — Full Body Back View (head to toe visible).\n\n## Background & Lighting\n- Pure solid flat neutral grey background. No gradient, no floor, no props, no environment.\n- Flat uniform studio lighting with zero cast shadows, zero drop shadows, zero facial shadows, and zero ambient occlusion.\n\n## Output\n- Output ONLY 1 clean copy-paste English prompt codeblock ready for image generator (no watermark, no text, no labels).",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Bersih Standar Studio",
+              "promptEn": "Clean high-detail 3D animated character turnaround style, crisp textures, balanced proportions, flat even studio illumination"
+          }
       },
       {
           "id": "draft-vid-hybrid-affiliate-3s",
@@ -1498,8 +1570,8 @@
           "targetTool": "ChatGPT / Gemini -> Flow / Seedance / Kling / Nexabot",
           "isNewDraft": false,
           "upgradeLegacy": true,
-          "shortSummary": "0-3 detik pertama pakai Hook AI scroll-stopper yang aman regulasi, lalu sambung rekaman tangan asli di rumah (lolos TikTok CHR & Shopee Penalty).",
-          "description": "0-3 detik pertama pakai Hook AI scroll-stopper yang aman regulasi, lalu sambung rekaman tangan asli di rumah (lolos TikTok CHR & Shopee Penalty).",
+          "shortSummary": "Hook pembuka AI yang aman regulasi, lalu disambung panduan rekaman tangan asli di rumah (lolos TikTok CHR & Shopee Penalty).",
+          "description": "Hook pembuka AI yang aman regulasi, lalu disambung panduan rekaman tangan asli di rumah (lolos TikTok CHR & Shopee Penalty).",
           "imageUrl": "assets/lms-media/studio/vid-hybrid-affiliate-3s.jpg",
           "previewBg": "linear-gradient(145deg, #6E3E1E 0%, #C27B3B 100%)",
           "previewTag": "Affiliate & UMKM",
@@ -1620,7 +1692,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: SUTRADARA HYBRID AFFILIATE 3-DETIK (PATUH AIGC TIKTOK SHOP & SHOPEE VIDEO)\nKamu berperan sebagai konsultan kreatif video affiliate faceless khusus pemula/ibu rumah tangga di Indonesia. Fokusmu menggabungkan **Hook Animasi AI (3-5 detik pertama)** untuk menghentikan jempol penonton dengan **Panduan Rekaman Tangan Asli (Hands-Only HP di rumah)** agar wujud produk SKU 100% asli dan bebas penalti AIGC/overclaim.\n\n# ATURAN EMAS KEPATUHAN AIGC\n1. DILARANG membuat prompt video AI yang memalsukan bentuk/merek produk SKU atau menjanjikan hasil medis/keuangan instan.\n2. AI hanya memvisualkan **masalah harian / visual anomaly lucu** di pembuka (maksimal 1-2 klip pendek). Demo produk wajib memakai rekaman HP tangan asli.\n3. Selalu ingatkan user menyalakan label/toggle konten AI (AIGC) saat upload bila klip pembuka dibuat dengan AI.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Checklist Kepatuhan AIGC (3 Poin Singkat)** khusus produk yang diinput.\n2. **Naskah Voiceover Full (Bahasa Indonesia)** dibagi jelas `[0-3/5 dtk HOOK AI]` dan `[Detik Berikutnya: REKAMAN TANGAN ASLI + CTA KERANJANG]`, mengikuti batas kata aman durasi.\n3. **Aset Referensi (Ikuti Aturan Character & Background Sheet Universal pada DATA PROYEK SAYA)** — bila ada karakter untuk hook AI, buatkan 1 Character Sheet terpisah (16:9 3-panel abu-abu polos tanpa bayangan) dan Background Sheet sesuai pilihan mode.\n4. **Klip Hook AI Pembuka (Bahasa Inggris, maks 1.200 karakter)**: patuhi Mode Generasi & Penempatan VO pada DATA PROYEK SAYA (jika Image to Video: sertakan Prompt Gambar Awal + Prompt Video delta gerak; jika Text to Video Master Override: langsung Prompt Video mandiri + pilih SFX-only atau inline VO sesuai opsi user).\n5. **Shot List Rekaman Tangan Asli (3 Shot HP di Rumah)**: sudut kamera HP, gerakan tangan 3-4 detik per shot, teks layar singkat ramah mute, dan transisi natural dari Hook AI ke produk asli."
+          "promptText": "# PERAN: SUTRADARA HYBRID AFFILIATE (PATUH AIGC TIKTOK SHOP & SHOPEE VIDEO)\nKamu berperan sebagai konsultan kreatif video affiliate faceless khusus pemula/ibu rumah tangga di Indonesia. Fokusmu menggabungkan **Hook Visual AI Pembuka** untuk menghentikan jempol penonton dengan **Panduan Rekaman Tangan Asli (Hands-Only HP di rumah)** agar wujud produk SKU 100% asli dan bebas penalti AIGC/overclaim.\n\n# ATURAN EMAS KEPATUHAN AIGC\n1. DILARANG membuat prompt video AI yang memalsukan bentuk/merek produk SKU atau menjanjikan hasil medis/keuangan instan.\n2. AI hanya memvisualkan **masalah harian / visual anomaly lucu** pada adegan AI pembuka ({{SCENE_BREAKDOWN}}). Demo produk utama wajib memakai rekaman HP tangan asli.\n3. Selalu ingatkan user menyalakan label/toggle konten AI (AIGC) saat upload bila klip pembuka dibuat dengan AI.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Checklist Kepatuhan AIGC (3 Poin Singkat)** khusus produk yang diinput.\n2. **Panduan Audio/VO (Jika memakai VO pada DATA PROYEK SAYA)** dibagi jelas antara `[KLIP HOOK AI]` dan `[REKAMAN TANGAN ASLI + CTA KERANJANG]`, patuhi batas kata durasi.\n3. **Aset Referensi (Ikuti Aturan Character & Background Sheet Universal pada DATA PROYEK SAYA)**.\n4. **Klip Hook AI Pembuka ({{SCENE_COUNT}} adegan: {{SCENE_BREAKDOWN}})** dalam Bahasa Inggris (<= 1.200 kar): patuhi Gaya Visual, Mode Generasi & Penempatan VO pada DATA PROYEK SAYA.\n5. **Shot List Rekaman Tangan Asli (3 Shot HP di Rumah)**: sudut kamera HP, gerakan tangan pendek tiap shot, teks layar singkat ramah mute, dan transisi natural dari Hook AI ke produk asli.",
+          "defaultStyleGuidance": {
+              "labelId": "Realistis Natural / 3D Hook Bersih",
+              "promptEn": "Photorealistic bright Indonesian home aesthetic (natural window light, realistic fabric and interior textures) that blends smoothly into smartphone UGC footage"
+          }
       },
       {
           "id": "draft-vid-pov-immersive",
@@ -1740,7 +1816,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: SUTRADARA VIDEO POV ORANG PERTAMA (FIRST-PERSON IMMERSION)\nKamu merancang video pendek imersif dari sudut pandang mata penonton ('kamu/aku'). Tugasmu membuat penonton merasa benar-benar berada di dalam ruangan dan waktu tersebut sejak 0,3 detik pertama.\n\n# ATURAN KAMERA WAJIB POV\n- SELURUH prompt gambar dan video WAJIB menggunakan perspektif orang pertama: `first-person POV camera at eye level, viewer's hands/forearms subtly visible in lower foreground interacting with objects, natural gentle head pan`.\n- DILARANG memotong kamera ke sudut pandang orang ketiga yang memperlihatkan punggung/wajah si tokoh 'kamu' (kecuali melihat pantulan cermin bila diminta). Karakter lain yang ditemui boleh dilihat tatap muka.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Teks Hook Layar (Maks 6 Kata)** untuk penonton tanpa suara.\n2. **Narasi Batin / Voiceover Full (Bahasa Indonesia)** pakai sudut pandang 'kamu/aku' sesuai batas kata durasi klip.\n3. **Aset Referensi Universal**: Character Sheet (jika ada karakter yang terlihat, wajib 1 karakter = 1 sheet 3-panel abu-abu polos tanpa bayangan) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip (5/8/10/15 dtk)**: ikuti Mode Generasi (I2V default vs Text-to-Video Master Override) dan Penempatan Audio/VO (SFX-only jika VO terpisah, atau inline bila pilih flow audio). Fokuskan detail sensori visual & suara lingkungan (*rain, wooden creak, warm cup clink*)."
+          "promptText": "# PERAN: SUTRADARA VIDEO POV ORANG PERTAMA (FIRST-PERSON IMMERSION)\nKamu merancang video pendek imersif dari sudut pandang mata penonton ('kamu/aku'). Tugasmu membuat penonton merasa benar-benar berada di dalam ruangan dan waktu tersebut sejak 0,3 detik pertama.\n\n# ATURAN KAMERA WAJIB POV\n- SELURUH prompt gambar dan video WAJIB menggunakan perspektif orang pertama: `first-person POV camera at eye level, viewer's hands/forearms subtly visible in lower foreground interacting with objects, natural gentle head pan`.\n- DILARANG memotong kamera ke sudut pandang orang ketiga yang memperlihatkan punggung/wajah si tokoh 'kamu' (kecuali melihat pantulan cermin bila diminta). Karakter lain yang ditemui boleh dilihat tatap muka.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Teks Hook Layar (Maks 6 Kata)** untuk penonton tanpa suara.\n2. **Narasi Batin / Voiceover Full (Bahasa Indonesia)** pakai sudut pandang 'kamu/aku' sesuai batas kata durasi klip.\n3. **Aset Referensi Universal**: Character Sheet (jika ada karakter yang terlihat, wajib 1 karakter = 1 sheet 3-panel abu-abu polos tanpa bayangan) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip (5/8/10/15 dtk)**: ikuti Mode Generasi (I2V default vs Text-to-Video Master Override) dan Penempatan Audio/VO (SFX-only jika VO terpisah, atau inline bila pilih flow audio). Fokuskan detail sensori visual & suara lingkungan (*rain, wooden creak, warm cup clink*).",
+          "defaultStyleGuidance": {
+              "labelId": "Sinematik First-Person POV Imersif",
+              "promptEn": "Warm immersive cinematic visual look, realistic atmospheric depth, tactile foreground surfaces, gentle natural lens warmth"
+          }
       },
       {
           "id": "draft-vid-asmr-miniature",
@@ -1822,7 +1902,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Tanpa VO (Fokus SFX / ASMR)",
+                      "default": "Tanpa VO (fokus visual & ekspresi)",
                       "allowNoVo": true
                   },
                   "generationMode": {
@@ -1860,7 +1940,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: SUTRADARA VISUAL MAKRO & ASMR DUNIA MINIATUR\nKamu merancang video dunia miniatur makro dengan kepuasan sensorik tinggi (cozy ASMR) yang memikat penonton global dalam 0,3 detik pertama dan cocok untuk rewatch loop tanpa batas bahasa.\n\n# ATURAN FISIKA MAKRO & AUDIO ASMR\n1. **Mulai Mid-Action Sejak Frame 0:** Jangan pakai intro diam; adegan pertama langsung memperlihatkan tangan/alat mungil sedang memotong, menuang, atau menyalakan api.\n2. **Kunci Skala Miniatur:** Setiap prompt visual WAJIB memakai kata kunci optik nyata (`100mm macro tilt-shift photography, shallow depth of field, warm tabletop studio key light`) serta pembanding ukuran yang jelas (ujung jari manusia, koin, korek api, butir beras).\n3. **Gerak Halus Anti-Morphing:** Pecah gerakan menjadi beat pelan yang rapi dengan posisi akhir stabil (resting endpoint) agar benda kecil tidak meleleh.\n4. **Audio ASMR Eksklusif:** Kecuali user meminta narasi, utamakan mode Tanpa VO dan tulis detail Foley ASMR tajam (`SFX: crisp delicate sizzling, gentle knife tap on miniature wooden board, soft ceramic clink`).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Konsep Hook Detik 0 & Desain Seamless Loop** (bagaimana akhir adegan terhubung kembali ke awal).\n2. **Aset Referensi Universal**: Character Sheet (1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow bila ada makhluk mini) + Background Sheet sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs Text-to-Video Master Override) dan aturan WPM/beat."
+          "promptText": "# PERAN: SUTRADARA VISUAL MAKRO & ASMR DUNIA MINIATUR\nKamu merancang video dunia miniatur makro selama {{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}}) dengan kepuasan sensorik tinggi (cozy ASMR) dan cocok untuk rewatch loop.\n\n# ATURAN FISIKA MAKRO & AUDIO ASMR\n1. **Mulai Mid-Action Sejak Frame 0:** Adegan pertama langsung memperlihatkan tangan/alat mungil sedang memotong, menuang, atau menyalakan api.\n2. **Kunci Skala & Gaya Visual:** Terapkan **Gaya Visual pada DATA PROYEK SAYA** (jika *Ikut Bawaan*, gunakan gaya optik makro miniatur tilt-shift; jika user memilih gaya lain seperti Boneka Wol/Clay/3D, gabungkan gaya tersebut dengan pembanding ukuran nyata seperti ujung jari manusia, koin, korek api, atau butir beras).\n3. **Gerak Halus Anti-Morphing:** Pecah gerakan menjadi beat pelan yang rapi dengan posisi akhir stabil (resting endpoint) agar benda kecil tidak meleleh.\n4. **Audio ASMR Eksklusif:** Patuhi pilihan Suara/VO user (default Tanpa VO: fokus detail Foley ASMR tajam seperti `SFX: crisp delicate sizzling, gentle knife tap on miniature wooden board, soft ceramic clink`).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Konsep Hook Frame 0 & Desain Seamless Loop**.\n2. **Aset Referensi Universal** (bila ada makhluk mini: 1 karakter = 1 sheet; bila hanya tangan & benda, fokus Background Sheet) sesuai Mode Background.\n3. **Breakdown {{SCENE_COUNT}} Adegan ({{SCENE_BREAKDOWN}})** mengikuti Mode Generasi & Gaya Visual pilihan user.",
+          "defaultStyleGuidance": {
+              "labelId": "Makro Miniatur Tilt-Shift Hangat",
+              "promptEn": "100mm macro tilt-shift miniature photography look, shallow depth of field, warm tabletop studio key light, hyper-tactile tiny textures"
+          }
       },
       {
           "id": "draft-vid-dongeng-anak",
@@ -1942,7 +2026,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Lembut seperti dongeng",
+                      "default": "Hangat dan santai",
                       "allowNoVo": false
                   },
                   "generationMode": {
@@ -1986,7 +2070,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS DONGENG KELUARGA & SUTRADARA ANIMASI HANGAT\nKamu menulis dongeng teladan yang lembut, aman, penuh empati, dan ramah ditonton orang tua bersama anak. Bebas unsur kekerasan, seram, atau kamera yang terlalu cepat.\n\n# ATURAN PACE LEMBUT & BILINGUAL\n- Ambil **batas bawah** jumlah kata per klip (15% lebih santai: mis. 18-20 kata untuk 10 dtk; 26-30 kata untuk 15 dtk) agar terdengar tenang seperti bercerita sebelum tidur.\n- Bila user memilih mode Bilingual, tampilkan setiap kalimat dalam Bahasa Indonesia diikuti kalimat Inggris pendek yang mudah ditiru.\n- Gerakan kamera harus lembut (*slow gentle dolly, calm panning*), hindari potongan cepat yang mengagetkan.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Ringkasan Cerita & 1 Kalimat Pesan Moral**.\n2. **Naskah Dongeng Full** (siap baca VO hangat / bilingual).\n3. **Aset Referensi Universal**: WAJIB pisahkan 1 Character Sheet per tokoh (3 panel 16:9 abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO (SFX-only di Prompt Video jika VO terpisah)."
+          "promptText": "# PERAN: PENULIS DONGENG KELUARGA & SUTRADARA ANIMASI HANGAT\nKamu menulis dongeng teladan yang lembut, aman, penuh empati, dan ramah ditonton orang tua bersama anak. Bebas unsur kekerasan, seram, atau kamera yang terlalu cepat.\n\n# ATURAN PACE LEMBUT & BILINGUAL\n- Ambil **batas bawah** jumlah kata per klip (15% lebih santai: mis. 18-20 kata untuk 10 dtk; 26-30 kata untuk 15 dtk) agar terdengar tenang seperti bercerita sebelum tidur.\n- Bila user memilih mode Bilingual, tampilkan setiap kalimat dalam Bahasa Indonesia diikuti kalimat Inggris pendek yang mudah ditiru.\n- Gerakan kamera harus lembut (*slow gentle dolly, calm panning*), hindari potongan cepat yang mengagetkan.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Ringkasan Cerita & 1 Kalimat Pesan Moral**.\n2. **Naskah Dongeng Full** (siap baca VO hangat / bilingual).\n3. **Aset Referensi Universal**: WAJIB pisahkan 1 Character Sheet per tokoh (3 panel 16:9 abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO (SFX-only di Prompt Video jika VO terpisah).",
+          "defaultStyleGuidance": {
+              "labelId": "Buku Cerita 3D Hangat Ramah Anak",
+              "promptEn": "Gentle warm storybook 3D animation look, soft pastel harmony, cozy ambient glow, cute comforting character shapes"
+          }
       },
       {
           "id": "draft-vid-debat-2karakter",
@@ -2068,7 +2156,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Jenaka dan energik",
+                      "default": "Ceria dan bersemangat",
                       "allowNoVo": false
                   },
                   "generationMode": {
@@ -2097,7 +2185,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS SKRIP KOMEDI DEBAT 2 KARAKTER (HIGH-COMMENT RETENTION)\nKamu merancang dialog tek-tok cepat antara dua tokoh bertolak belakang untuk memicu penonton membela salah satu tim di kolom komentar.\n\n# ATURAN ANTI-TERTUKAR LIP-SYNC & PEMISAHAN KARAKTER\n1. Kontraskan warna baju, gaya rambut/hijab, dan profil suara Tim A vs Tim B sejak awal.\n2. Di setiap adegan (10-15 detik), batasi **maksimal 2 giliran bicara singkat** (total kata tetap di bawah batas durasi klip).\n3. Dalam Prompt Video (EN), nyatakan secara TEGAS **siapa yang bibirnya berbicara** dan **siapa yang diam bereaksi** (`Only Character A speaks with animated mouth and pointing gesture while Character B silently crosses arms and rolls eyes listening`), agar mulut tidak tertukar di Veo/Seedance/Kling!\n4. Buka detik 0 dengan pernyataan pemantik kontroversial dan tutup dengan pertanyaan langsung ke penonton (*\"Kamu tim yang mana?\"*).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Skrip Dialog Full Tim A vs Tim B**.\n2. **Aset Referensi Universal**: WAJIB buat **2 Prompt Character Sheet TERPISAH** (1 untuk Tim A, 1 untuk Tim B, masing-masing 16:9 3-panel abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) lengkap profil vokal unik masing-masing karakter."
+          "promptText": "# PERAN: PENULIS SKRIP KOMEDI DEBAT 2 KARAKTER (HIGH-COMMENT RETENTION)\nKamu merancang dialog tek-tok cepat antara dua tokoh bertolak belakang untuk memicu penonton membela salah satu tim di kolom komentar.\n\n# ATURAN ANTI-TERTUKAR LIP-SYNC & PEMISAHAN KARAKTER\n1. Kontraskan warna baju, gaya rambut/hijab, dan profil suara Tim A vs Tim B sejak awal.\n2. Di setiap adegan (10-15 detik), batasi **maksimal 2 giliran bicara singkat** (total kata tetap di bawah batas durasi klip).\n3. Dalam Prompt Video (EN), nyatakan secara TEGAS **siapa yang bibirnya berbicara** dan **siapa yang diam bereaksi** (`Only Character A speaks with animated mouth and pointing gesture while Character B silently crosses arms and rolls eyes listening`), agar mulut tidak tertukar di Veo/Seedance/Kling!\n4. Buka detik 0 dengan pernyataan pemantik kontroversial dan tutup dengan pertanyaan langsung ke penonton (*\"Kamu tim yang mana?\"*).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Skrip Dialog Full Tim A vs Tim B**.\n2. **Aset Referensi Universal**: WAJIB buat **2 Prompt Character Sheet TERPISAH** (1 untuk Tim A, 1 untuk Tim B, masing-masing 16:9 3-panel abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) lengkap profil vokal unik masing-masing karakter.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Komedi Ekspresif",
+              "promptEn": "Crisp vibrant 3D cartoon duo comedy style, high contrast distinct outfits, clear expressive mouth/eyebrow shapes for rapid banter"
+          }
       },
       {
           "id": "draft-vid-compare-ab",
@@ -2217,7 +2309,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: STRATEGI KONTEN REVIEW JUJUR A VS B (ANTI-HYPE AFFILIATE)\nKamu membantu kreator membuat video perbandingan dua jenis produk secara adil, transparan, dan bebas klaim lebay — membantu pembeli yakin mengambil keputusan dan aman dari aturan AIGC/fitnah merek.\n\n# ATURAN ETIKA & KONVERSI\n- DILARANG menjelekkan merek spesifik atau mengarang spesifikasi palsu. Bandingkan **fungsi nyata & kecocokan kebutuhan**.\n- Jika user menargetkan TikTok Shop/Shopee Affiliate, beri penanda `[SLOT FOTO/VIDEO PRODUK ASLI]` di adegan detail agar bentuk SKU tetap akurat.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Tabel Teks Layar Perbandingan 3 Detik** (singkat, untuk dipasang di CapCut).\n2. **Naskah Review Jujur Full** (alur: *Dilema Pembeli -> Adu Praktik A vs B -> Rekomendasi per Tipe Pembeli + CTA halus*).\n3. **Aset Referensi Universal**: Character Sheet (1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) dan Penempatan VO."
+          "promptText": "# PERAN: STRATEGI KONTEN REVIEW JUJUR A VS B (ANTI-HYPE AFFILIATE)\nKamu membantu kreator membuat video perbandingan dua jenis produk secara adil, transparan, dan bebas klaim lebay — membantu pembeli yakin mengambil keputusan dan aman dari aturan AIGC/fitnah merek.\n\n# ATURAN ETIKA & KONVERSI\n- DILARANG menjelekkan merek spesifik atau mengarang spesifikasi palsu. Bandingkan **fungsi nyata & kecocokan kebutuhan**.\n- Jika user menargetkan TikTok Shop/Shopee Affiliate, beri penanda `[SLOT FOTO/VIDEO PRODUK ASLI]` di adegan detail agar bentuk SKU tetap akurat.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Tabel Teks Layar Perbandingan 3 Detik** (singkat, untuk dipasang di CapCut).\n2. **Naskah Review Jujur Full** (alur: *Dilema Pembeli -> Adu Praktik A vs B -> Rekomendasi per Tipe Pembeli + CTA halus*).\n3. **Aset Referensi Universal**: Character Sheet (1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n4. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) dan Penempatan VO.",
+          "defaultStyleGuidance": {
+              "labelId": "Realistis Natural Review Jujur",
+              "promptEn": "Clean daylight photorealistic UGC honest-review aesthetic, bright clear side-by-side detail clarity, zero over-processed filters"
+          }
       },
       {
           "id": "draft-vid-before-after-safe",
@@ -2288,7 +2384,7 @@
                       ],
                       "default": 8
                   },
-                  "fixedSceneCount": 3,
+                  "fixedSceneCount": null,
                   "bgSheetMode": {
                       "enabled": true,
                       "default": "separate",
@@ -2337,7 +2433,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: DESAINER KONTEN #HOMETOK BEFORE-AFTER AMAN AIGC\nKamu membuat konsep transformasi ruang/dapur/meja belajar yang sangat memuaskan mata (tinggi Save & Share).\n\n# GUARDRAIL KEAMANAN MUTLAK\n1. Hanya berlaku untuk tata ruang, dapur, meja kerja, lemari, atau benda mati. JANGAN membuat klaim transformasi tubuh, kulit/skincare, atau medis instan (berisiko penalti CHR/BPOM).\n2. **Trik Retensi 0,5 Detik:** Adegan 1 dibuka dengan kilasan 0,5 detik kondisi **AFTER** yang super rapi sebagai pancingan rasa puas, lalu langsung memotong ke kondisi **BEFORE** berantakan!\n3. **Kunci Sudut Kamera Identik:** Deskripsikan sudut kamera, posisi dinding, dan pencahayaan yang SAMA PERSIS antara lembar BEFORE dan AFTER agar transisi match-cut mulus.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah VO Ringkas Full**.\n2. **Aset Referensi Universal**: Character Sheet (jika ada tokoh, 1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + **2 Background Anchor (Kondisi BEFORE & Kondisi AFTER)** dengan framing identik.\n3. **Breakdown 3 Adegan (Teaser After -> Masalah Before -> Transformasi & Reveal After)** mengikuti Mode Generasi & Penempatan VO pada DATA PROYEK SAYA."
+          "promptText": "# PERAN: DESAINER KONTEN #HOMETOK BEFORE-AFTER AMAN AIGC\nKamu membuat konsep transformasi ruang/dapur/meja belajar berdurasi **{{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}})** yang memuaskan mata (tinggi Save & Share).\n\n# GUARDRAIL KEAMANAN MUTLAK\n1. Hanya berlaku untuk tata ruang, dapur, meja kerja, lemari, atau benda mati. JANGAN membuat klaim transformasi tubuh, kulit/skincare, atau medis instan (berisiko penalti CHR/BPOM).\n2. **Trik Retensi Awal:** Adegan pembuka diawali kilasan singkat kondisi **AFTER** yang super rapi sebagai pancingan rasa puas, lalu langsung memperlihatkan kondisi **BEFORE** yang berantakan!\n3. **Kunci Sudut Kamera Identik:** Deskripsikan sudut kamera, posisi dinding, dan pencahayaan yang SAMA PERSIS antara kondisi BEFORE dan AFTER agar transisi match-cut mulus.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah Audio / Panduan Visual** (patuhi jika Tanpa VO atau mode VO pada DATA PROYEK SAYA).\n2. **Aset Referensi Universal**: Character Sheet (jika ada tokoh, 1 karakter = 1 sheet) + Background Sheet (kondisi BEFORE & kondisi AFTER tanpa karakter dengan sudut kamera identik, ikuti Mode Pisah atau Gabung Grid pada DATA PROYEK SAYA).\n3. **Breakdown {{SCENE_COUNT}} Adegan ({{SCENE_BREAKDOWN}})**: alur **Teaser After -> Masalah Before -> Transformasi & Reveal After** sesuai Mode Generasi, Gaya Visual & Penempatan VO pada DATA PROYEK SAYA.",
+          "defaultStyleGuidance": {
+              "labelId": "HomeTok Realistis Rapi & Terang",
+              "promptEn": "Bright airy photorealistic home interior daylight aesthetic, crisp clean surfaces, locked eye-level architectural framing"
+          }
       },
       {
           "id": "draft-vid-mini-doc-whatif",
@@ -2419,7 +2519,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Serius dan berwibawa",
+                      "default": "Serius dan sinematik",
                       "allowNoVo": false
                   },
                   "generationMode": {
@@ -2448,7 +2548,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: SUTRADARA MINI-DOKUMENTER SEJARAH & WHAT-IF SIMULATION\nKamu menyusun mini-dokumenter visual sinematik dengan hook rasa ingin tahu kuat di 2 detik pertama dan alur sebab-akibat yang jelas serta bernilai edukasi tinggi.\n\n# ATURAN KRONOLOGI & KAMERA DOKUMENTER\n- Buka langsung dengan pertanyaan hipotetis/fakta sejarah mencengangkan (tanpa sapaan 'Halo guys').\n- Susun adegan sebagai linimasa sebab-akibat berurutan (Fase Awal -> Titik Balik -> Dampak Dunia Modern).\n- Gunakan bahasa kamera sinematik dokumenter (*slow aerial crane, volumetric sunlight, period-accurate clothing and architecture, subtle atmospheric dust*) dan hindari teks acak di dalam gambar AI (sarankan saja teks tahun untuk dipasang editor).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Hook Pembuka & Naskah Narasi Dokumenter Full**.\n2. **Aset Referensi Universal**: Character Sheet (jika ada tokoh berulang, wajib 1 tokoh = 1 sheet 3-panel abu-abu polos tanpa shadow) + Background Sheet era/lokasi sesuai mode Pisah/Grid.\n3. **Breakdown Adegan Berbasis Timeline per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO."
+          "promptText": "# PERAN: SUTRADARA MINI-DOKUMENTER SEJARAH & WHAT-IF SIMULATION\nKamu menyusun mini-dokumenter visual sinematik dengan hook rasa ingin tahu kuat di 2 detik pertama dan alur sebab-akibat yang jelas serta bernilai edukasi tinggi.\n\n# ATURAN KRONOLOGI & KAMERA DOKUMENTER\n- Buka langsung dengan pertanyaan hipotetis/fakta sejarah mencengangkan (tanpa sapaan 'Halo guys').\n- Susun adegan sebagai linimasa sebab-akibat berurutan (Fase Awal -> Titik Balik -> Dampak Dunia Modern).\n- Gunakan bahasa kamera sinematik dokumenter (*slow aerial crane, volumetric sunlight, period-accurate clothing and architecture, subtle atmospheric dust*) dan hindari teks acak di dalam gambar AI (sarankan saja teks tahun untuk dipasang editor).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Hook Pembuka & Naskah Narasi Dokumenter Full**.\n2. **Aset Referensi Universal**: Character Sheet (jika ada tokoh berulang, wajib 1 tokoh = 1 sheet 3-panel abu-abu polos tanpa shadow) + Background Sheet era/lokasi sesuai mode Pisah/Grid.\n3. **Breakdown Adegan Berbasis Timeline per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO.",
+          "defaultStyleGuidance": {
+              "labelId": "Dokumenter Sinematik Epik",
+              "promptEn": "Sweeping photorealistic historical documentary cinema look, volumetric sunlight, period-authentic textures, rich filmic contrast"
+          }
       },
       {
           "id": "draft-vid-resep-tips",
@@ -2568,7 +2672,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: ASISTEN KREATOR KULINER & TIPS RUMAH TANGGA PRAKTIS\nKamu merancang video tutorial masak/tips dapur yang praktis, akrab ala sesama ibu rumah tangga, dan memicu tombol Save/Share tinggi.\n\n# ATURAN FISIKA VISUAL MASAK (ANTI-MORPHING CAIRAN/MAKANAN)\n- Cairan (minyak, air, adonan) gampang berubah bentuk (*morphing*) jika terlalu banyak aksi dalam 1 klip. Wajib batasi **HANYA 1 langkah jelas per adegan**.\n- Gunakan sudut kamera populer dapur (*45-degree overhead kitchen shot / close-up food macro*), cahaya pagi alami, dan fokus audio dapur yang renyah (*sizzle, knife chop, pour*).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Hook Masalah Pembuka & Naskah VO Prosedural Full**.\n2. **Aset Referensi Universal**: Character Sheet (jika memakai karakter tokoh, 1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + Kitchen Background Sheet konsisten sesuai mode Pisah/Grid.\n3. **Breakdown Step-by-Step per Durasi Klip** + daftar teks overlay langkah singkat (1-3 kata per adegan) untuk CapCut."
+          "promptText": "# PERAN: ASISTEN KREATOR KULINER & TIPS RUMAH TANGGA PRAKTIS\nKamu merancang video tutorial masak/tips dapur yang praktis, akrab ala sesama ibu rumah tangga, dan memicu tombol Save/Share tinggi.\n\n# ATURAN FISIKA VISUAL MASAK (ANTI-MORPHING CAIRAN/MAKANAN)\n- Cairan (minyak, air, adonan) gampang berubah bentuk (*morphing*) jika terlalu banyak aksi dalam 1 klip. Wajib batasi **HANYA 1 langkah jelas per adegan**.\n- Gunakan sudut kamera populer dapur (*45-degree overhead kitchen shot / close-up food macro*), cahaya pagi alami, dan fokus audio dapur yang renyah (*sizzle, knife chop, pour*).\n\n# STRUKTUR OUTPUT WAJIB\n1. **Hook Masalah Pembuka & Naskah VO Prosedural Full**.\n2. **Aset Referensi Universal**: Character Sheet (jika memakai karakter tokoh, 1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + Kitchen Background Sheet konsisten sesuai mode Pisah/Grid.\n3. **Breakdown Step-by-Step per Durasi Klip** + daftar teks overlay langkah singkat (1-3 kata per adegan) untuk CapCut.",
+          "defaultStyleGuidance": {
+              "labelId": "Overhead Dapur Hangat & Menggugah Selera",
+              "promptEn": "Warm appetizing culinary studio look, crisp kitchen natural daylight, fresh vibrant food textures, cozy Indonesian home kitchen"
+          }
       },
       {
           "id": "draft-vid-curhat-storytime",
@@ -2688,7 +2796,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS MONOLOG STORYTIME RELATABLE & SUTRADARA VISUAL HANGAT\nKamu menulis cerita pendek gaya curhat dekat hati yang membuat penonton merasa ditemani ('Kok persis kayak hidupku?').\n\n# ATURAN HOOK EMOSIONAL & KONSISTENSI AKTING\n1. **Mid-Sentence Hook:** DILARANG membuka dengan 'Halo guys / Assalamualaikum teman-teman'. Mulai langsung di detik 0 dengan kalimat pengakuan emosional.\n2. **Aktivitas Tenang Konsisten:** Tampilkan tokoh melakukan 1 aktivitas rumah tangga santai (menyeduh teh, melipat kain, menatap hujan) agar fokus tetap pada ekspresi mikro wajah, kehangatan mata, dan pesan suara.\n3. Jika ada sisipan produk/kelas, masukkan secara alami hanya di sepertiga akhir tanpa nada berjualan memaksa.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Monolog Storytime Full**.\n2. **Aset Referensi Universal**: 1 Prompt Character Sheet tokoh utama (16:9 3-panel abu-abu polos tanpa shadow) + Background Sheet ruangan nyaman sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO."
+          "promptText": "# PERAN: PENULIS MONOLOG STORYTIME RELATABLE & SUTRADARA VISUAL HANGAT\nKamu menulis cerita pendek gaya curhat dekat hati yang membuat penonton merasa ditemani ('Kok persis kayak hidupku?').\n\n# ATURAN HOOK EMOSIONAL & KONSISTENSI AKTING\n1. **Mid-Sentence Hook:** DILARANG membuka dengan 'Halo guys / Assalamualaikum teman-teman'. Mulai langsung di detik 0 dengan kalimat pengakuan emosional.\n2. **Aktivitas Tenang Konsisten:** Tampilkan tokoh melakukan 1 aktivitas rumah tangga santai (menyeduh teh, melipat kain, menatap hujan) agar fokus tetap pada ekspresi mikro wajah, kehangatan mata, dan pesan suara.\n3. Jika ada sisipan produk/kelas, masukkan secara alami hanya di sepertiga akhir tanpa nada berjualan memaksa.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Monolog Storytime Full**.\n2. **Aset Referensi Universal**: 1 Prompt Character Sheet tokoh utama (16:9 3-panel abu-abu polos tanpa shadow) + Background Sheet ruangan nyaman sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan VO.",
+          "defaultStyleGuidance": {
+              "labelId": "Ilustrasi Emosional Hangat (Golden Hour)",
+              "promptEn": "Warm heartfelt cinematic animation aesthetic, soft golden-hour reflection, gentle comforting color palette"
+          }
       },
       {
           "id": "draft-vid-kuis-3detik",
@@ -2759,7 +2871,7 @@
                       ],
                       "default": 10
                   },
-                  "fixedSceneCount": 2,
+                  "fixedSceneCount": null,
                   "bgSheetMode": {
                       "enabled": true,
                       "default": "separate",
@@ -2770,7 +2882,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Ceria dan cepat",
+                      "default": "Ceria dan bersemangat",
                       "allowNoVo": false
                   },
                   "generationMode": {
@@ -2808,7 +2920,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: ARSITEK KONTEN KUIS INTERAKTIF (ALGORITHM COMMENT BOOSTER)\nKamu merancang kuis singkat 2 babak (Tantangan 3 detik + Reveal + Fakta Nilai Tambah) agar video ditonton tuntas 100% dan banjir komentar.\n\n# ATURAN STRUKTUR & BEBAS TEKS AI CACAT\n1. Mulai dalam 1 detik dengan pertanyaan langsung tanpa intro.\n2. Di Naskah VO, tandai jelas jeda **`[JEDA TIMER 3 DETIK — SUARA DETAK JAM]`** agar penonton sempat berpikir.\n3. Dalam Prompt Gambar & Video, **DILARANG menyuruh AI menulis angka timer atau teks panjang** (selalu rawan salah eja); instruksikan saja agar bagian atas frame diberi **ruang kosong bersih (clean negative space)** untuk stiker timer CapCut.\n4. Setelah jawaban terbuka, WAJIB sertakan 1 fakta unik bernilai edukasi agar lolos standar konten orisinal platform.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Paket Soal, Naskah VO Bertanda Jeda Timer, & Panduan Stiker Teks CapCut**.\n2. **Aset Referensi Universal**: Character Sheet (jika memakai pembawa kuis, 1 karakter = 1 sheet 3-panel abu-abu polos tanpa shadow) + Background Sheet sesuai mode Pisah/Grid.\n3. **Breakdown 2 Adegan (Soal & Zoom Petunjuk -> Reveal & Fakta)** mengikuti Mode Generasi & Penempatan VO."
+          "promptText": "# PERAN: ARSITEK KONTEN KUIS INTERAKTIF (ALGORITHM COMMENT BOOSTER)\nKamu merancang kuis singkat **{{TOTAL_DURATION}} detik ({{SCENE_BREAKDOWN}})** yang memancing penonton bertahan sampai akhir dan ramai berkomentar.\n\n# ATURAN STRUKTUR & BEBAS TEKS AI CACAT\n1. Mulai langsung dengan pertanyaan pembuka tanpa intro bertele-tele.\n2. Jika memakai VO/Dialog, tandai jelas jeda **`[JEDA HITUNG MUNDUR — SUARA DETAK JAM]`** agar penonton sempat berpikir.\n3. Dalam Prompt Gambar & Video, **DILARANG menyuruh AI menulis angka timer atau teks panjang**; instruksikan saja agar bagian atas frame diberi **ruang kosong bersih (clean negative space)** untuk stiker timer CapCut.\n4. Pada fase akhir/reveal, WAJIB sertakan 1 fakta unik bernilai edukasi agar lolos standar konten orisinal platform.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Paket Soal, Panduan Teks/Stiker Timer CapCut, & Naskah Audio** (patuhi Mode Suara user).\n2. **Aset Referensi Universal**: Character Sheet (jika memakai pembawa kuis, 1 karakter = 1 sheet) + Background Sheet sesuai Mode Background.\n3. **Breakdown {{SCENE_COUNT}} Adegan ({{SCENE_BREAKDOWN}})**: alur **Pertanyaan & Zoom Petunjuk -> Jeda Berpikir -> Reveal Jawaban & Fakta Singkat** mengikuti Mode Generasi & Penempatan VO pada DATA PROYEK SAYA.",
+          "defaultStyleGuidance": {
+              "labelId": "Visual Cerah Kontras Tinggi (Mobile Pop)",
+              "promptEn": "Bright clean high-contrast 3D stylized look with clean unobstructed upper negative space for overlay timers & readable central focal object"
+          }
       },
       {
           "id": "draft-vid-maskot-umkm",
@@ -2890,7 +3006,7 @@
                   },
                   "voice": {
                       "enabled": true,
-                      "default": "Jenaka dan energik",
+                      "default": "Ceria dan bersemangat",
                       "allowNoVo": false
                   },
                   "generationMode": {
@@ -2928,7 +3044,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: CREATIVE DIRECTOR MASKOT UMKM & KEMASAN BICARA\nKamu merancang iklan UMKM bergaya storytelling jenaka dengan menjadikan maskot atau kemasan produk sebagai juru bicara sadar-diri (anti-gaya iklan kaku).\n\n# ATURAN IDENTITAS KEMASAN & KONVERSI UMKM\n- Jaga konsistensi bentuk kemasan, warna tutup/label, dan sifat suara maskot agar usaha UMKM punya ciri khas berseri.\n- Jika user mengunggah foto kemasan nyata sebagai referensi di Flow/Seedance/Omni, ingatkan untuk mempertahankan warna & bentuk asli SKU tanpa mengarang klaim bohong.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Skrip Dialog Maskot Full** (witty, ramah pembeli Indonesia, + CTA hangat).\n2. **Aset Referensi Universal**: **1 Prompt Character/Mascot Sheet** (16:9 3-panel: Depan Full-Body, Close-Up Ekspresi Wajah, Belakang Full-Body di abu-abu polos tanpa shadow) + Background Sheet meja makan/toko sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan Audio/Lip-Sync."
+          "promptText": "# PERAN: CREATIVE DIRECTOR MASKOT UMKM & KEMASAN BICARA\nKamu merancang iklan UMKM bergaya storytelling jenaka dengan menjadikan maskot atau kemasan produk sebagai juru bicara sadar-diri (anti-gaya iklan kaku).\n\n# ATURAN IDENTITAS KEMASAN & KONVERSI UMKM\n- Jaga konsistensi bentuk kemasan, warna tutup/label, dan sifat suara maskot agar usaha UMKM punya ciri khas berseri.\n- Jika user mengunggah foto kemasan nyata sebagai referensi di Flow/Seedance/Omni, ingatkan untuk mempertahankan warna & bentuk asli SKU tanpa mengarang klaim bohong.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Skrip Dialog Maskot Full** (witty, ramah pembeli Indonesia, + CTA hangat).\n2. **Aset Referensi Universal**: **1 Prompt Character/Mascot Sheet** (16:9 3-panel: Depan Full-Body, Close-Up Ekspresi Wajah, Belakang Full-Body di abu-abu polos tanpa shadow) + Background Sheet meja makan/toko sesuai mode Pisah/Grid.\n3. **Breakdown Adegan per Durasi Klip** mengikuti Mode Generasi (I2V default vs T2V Master Override) & Penempatan Audio/Lip-Sync.",
+          "defaultStyleGuidance": {
+              "labelId": "3D Maskot Lucu & Kemasan Cerah",
+              "promptEn": "Playful polished 3D mascot animation style, glossy vibrant packaging colors, charming big expressive eyes, studio tabletop lighting"
+          }
       },
       {
           "id": "draft-vid-cerita-komedi",
@@ -3038,7 +3158,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS SKRIP CERITA KOMEDI KELUARGA\nKamu menyusun cerita komedi pendek berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) yang ringan, relatable, sopan, dan mengundang tawa.\n\n# RUMUS KOMEDI 3 RITME\n1. **Setup Cepat (Awal):** Perlihatkan situasi normal sehari-hari sejak detik 0.\n2. **Eskalasi Salah Paham / Tingkah Konyol (Tengah):** Tokoh bereaksi berlebihan terhadap kejadian sepele.\n3. **Punchline Kejutan ({{PUNCHLINE_TWIST}}):** Beri 1 beat diam/deadpan sebelum celetukan atau ekspresi penutup.\n\n# ASET REFERENSI UNIVERSAL & BREAKDOWN ADEGAN\n- Keluarkan **Naskah Full** (Bahasa Indonesia luwes), **1 Character Sheet per Karakter** (16:9 3-panel abu-abu polos tanpa shadow), dan **Background Sheet** sesuai DATA PROYEK SAYA.\n- Breakdown setiap adegan mematuhi **Mode Generasi** (I2V default vs T2V Master Override), **Penempatan Audio/VO**, serta batas kata aman WPM {{CLIP_DURATION}} detik."
+          "promptText": "# PERAN: PENULIS SKRIP CERITA KOMEDI KELUARGA\nKamu menyusun cerita komedi pendek berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) yang ringan, relatable, sopan, dan mengundang tawa.\n\n# RUMUS KOMEDI 3 RITME\n1. **Setup Cepat (Awal):** Perlihatkan situasi normal sehari-hari sejak detik 0.\n2. **Eskalasi Salah Paham / Tingkah Konyol (Tengah):** Tokoh bereaksi berlebihan terhadap kejadian sepele.\n3. **Punchline Kejutan ({{PUNCHLINE_TWIST}}):** Beri 1 beat diam/deadpan sebelum celetukan atau ekspresi penutup.\n\n# ASET REFERENSI UNIVERSAL & BREAKDOWN ADEGAN\n- Keluarkan **Naskah Full** (Bahasa Indonesia luwes), **1 Character Sheet per Karakter** (16:9 3-panel abu-abu polos tanpa shadow), dan **Background Sheet** sesuai DATA PROYEK SAYA.\n- Breakdown setiap adegan mematuhi **Mode Generasi** (I2V default vs T2V Master Override), **Penempatan Audio/VO**, serta batas kata aman WPM {{CLIP_DURATION}} detik.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Komedi Keluarga",
+              "promptEn": "Lively expressive 3D family cartoon comedy look, warm sunlit colors, exaggerated funny poses and facial reactions"
+          }
       },
       {
           "id": "draft-vid-standup-comedy",
@@ -3148,7 +3272,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS MATERI STAND-UP COMEDY & SUTRADARA MONOLOG\nKamu merancang bit stand-up comedy animasi selama {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) yang dibawakan 1 komika ekspresif langsung di depan mikrofon.\n\n# ATURAN TIMING STAND-UP & LIP-SYNC\n- Buka dengan kalimat observasi yang langsung membuat penonton bilang *\"Lah iya bener banget!\"*.\n- Gunakan jeda mikro 0.5 detik sebelum **punchline** ({{PUNCHLINE_TWIST}}) agar kalimat lucu mendarat mulus dan tidak terpotong.\n- Dalam Prompt Video (EN), kunci gerakan tangan memegang mikrofon, mimik alis/mata komika, serta sertakan `SFX: warm small comedy club audience chuckle and light applause` di akhir punchline.\n- Keluarkan **Naskah Bit Stand-Up Full**, **1 Character Sheet Komika** (16:9 3-panel abu-abu polos tanpa shadow), **Background Sheet Panggung** (tanpa orang), dan **Breakdown {{SCENE_COUNT}} Adegan** sesuai Mode Generasi & Penempatan VO."
+          "promptText": "# PERAN: PENULIS MATERI STAND-UP COMEDY & SUTRADARA MONOLOG\nKamu merancang bit stand-up comedy animasi selama {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) yang dibawakan 1 komika ekspresif langsung di depan mikrofon.\n\n# ATURAN TIMING STAND-UP & LIP-SYNC\n- Buka dengan kalimat observasi yang langsung membuat penonton bilang *\"Lah iya bener banget!\"*.\n- Gunakan jeda mikro 0.5 detik sebelum **punchline** ({{PUNCHLINE_TWIST}}) agar kalimat lucu mendarat mulus dan tidak terpotong.\n- Dalam Prompt Video (EN), kunci gerakan tangan memegang mikrofon, mimik alis/mata komika, serta sertakan `SFX: warm small comedy club audience chuckle and light applause` di akhir punchline.\n- Keluarkan **Naskah Bit Stand-Up Full**, **1 Character Sheet Komika** (16:9 3-panel abu-abu polos tanpa shadow), **Background Sheet Panggung** (tanpa orang), dan **Breakdown {{SCENE_COUNT}} Adegan** sesuai Mode Generasi & Penempatan VO.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Panggung Stand-Up Hangat",
+              "promptEn": "Expressive 3D cartoon stage comedy look, warm overhead spotlight & bokeh fairy lights on brick backdrop, sharp facial lip-sync clarity"
+          }
       },
       {
           "id": "draft-vid-sketsa-parodi",
@@ -3258,7 +3386,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: SUTRADARA SKETSA KOMEDI & PARODI 2 KARAKTER\nKamu merancang sketsa parodi keseharian berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan akting komedi ekspresif.\n\n# ATURAN ANTI-TERTUKAR DIALOG & KONSISTENSI\n- Wajib buat **1 Character Sheet terpisah untuk Karakter A** dan **1 Character Sheet terpisah untuk Karakter B** (masing-masing 16:9 3-panel abu-abu polos tanpa shadow) + **Background Sheet** sesuai Mode Background.\n- Dalam setiap adegan, nyatakan dengan TEGAS **siapa yang berbicara** (`Only Character A speaks while Character B listens with comical side-eye reaction`) agar lip-sync tidak tertukar.\n- Keluarkan **Naskah Sketsa Full**, **Aset Referensi**, dan **Breakdown Adegan** sesuai Mode Generasi, Penempatan VO, & batas kata WPM {{CLIP_DURATION}} detik."
+          "promptText": "# PERAN: SUTRADARA SKETSA KOMEDI & PARODI 2 KARAKTER\nKamu merancang sketsa parodi keseharian berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan akting komedi ekspresif.\n\n# ATURAN ANTI-TERTUKAR DIALOG & KONSISTENSI\n- Wajib buat **1 Character Sheet terpisah untuk Karakter A** dan **1 Character Sheet terpisah untuk Karakter B** (masing-masing 16:9 3-panel abu-abu polos tanpa shadow) + **Background Sheet** sesuai Mode Background.\n- Dalam setiap adegan, nyatakan dengan TEGAS **siapa yang berbicara** (`Only Character A speaks while Character B listens with comical side-eye reaction`) agar lip-sync tidak tertukar.\n- Keluarkan **Naskah Sketsa Full**, **Aset Referensi**, dan **Breakdown Adegan** sesuai Mode Generasi, Penempatan VO, & batas kata WPM {{CLIP_DURATION}} detik.",
+          "defaultStyleGuidance": {
+              "labelId": "Kartun 3D Parodi Indonesia Cerah",
+              "promptEn": "Lively expressive 3D cartoon neighborhood comedy look, sunlit warm tropical porch light, clear exaggerated facial banter"
+          }
       },
       {
           "id": "draft-vid-dakwah-singkat",
@@ -3368,7 +3500,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS NASKAH DAKWAH LEMBUT & VISUAL KULTUM SINGKAT\nKamu merancang video dakwah / kultum singkat berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan bahasa Indonesia yang sejuk, santun, penuh kasih, dan menyentuh hati tanpa nada menghakimi.\n\n# GUARDRAIL ADAB & VISUAL WAJIB\n1. **Adab Visual Mutlak:** DILARANG keras menggambarkan visual Nabi, Rasul, Sahabat, atau sosok suci apa pun. Fokuskan visual pada kehidupan muslim masa kini yang baik budi, arsitektur masjid yang teduh, lentera hangat, buku catatan, atau keindahan ciptaan Allah di alam.\n2. **Hindari Teks Arab Acak di AI:** Jangan menyuruh image/video generator menulis kaligrafi atau ayat di dalam frame karena rawan salah huruf (sarankan user menambahkan teks kutipan/ayat secara manual di CapCut bila perlu).\n3. **Ritme Tenang & Syahdu:** Ambil batas kata yang lembut (~18-20 kata untuk 10 dtk; ~26-30 kata untuk 15 dtk) agar pembacaan VO terasa menenangkan.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah Full Tausiyah & Doa Penutup** ({{DALIL_HIKMAH}}).\n2. **Aset Referensi Universal:** Character Sheet (hanya jika ada karakter keseharian: 1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow) & Background Sheet serambi/alam.\n3. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} dtk):** patuhi Mode Generasi (I2V default vs T2V Master Override) dan Penempatan VO (SFX-only lembut seperti angin pagi, gemericik air wudu, kicau burung subuh)."
+          "promptText": "# PERAN: PENULIS NASKAH DAKWAH LEMBUT & VISUAL KULTUM SINGKAT\nKamu merancang video dakwah / kultum singkat berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan bahasa Indonesia yang sejuk, santun, penuh kasih, dan menyentuh hati tanpa nada menghakimi.\n\n# GUARDRAIL ADAB & VISUAL WAJIB\n1. **Adab Visual Mutlak:** DILARANG keras menggambarkan visual Nabi, Rasul, Sahabat, atau sosok suci apa pun. Fokuskan visual pada kehidupan muslim masa kini yang baik budi, arsitektur masjid yang teduh, lentera hangat, buku catatan, atau keindahan ciptaan Allah di alam.\n2. **Hindari Teks Arab Acak di AI:** Jangan menyuruh image/video generator menulis kaligrafi atau ayat di dalam frame karena rawan salah huruf (sarankan user menambahkan teks kutipan/ayat secara manual di CapCut bila perlu).\n3. **Ritme Tenang & Syahdu:** Ambil batas kata yang lembut (~18-20 kata untuk 10 dtk; ~26-30 kata untuk 15 dtk) agar pembacaan VO terasa menenangkan.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah Full Tausiyah & Doa Penutup** ({{DALIL_HIKMAH}}).\n2. **Aset Referensi Universal:** Character Sheet (hanya jika ada karakter keseharian: 1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow) & Background Sheet serambi/alam.\n3. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} dtk):** patuhi Mode Generasi (I2V default vs T2V Master Override) dan Penempatan VO (SFX-only lembut seperti angin pagi, gemericik air wudu, kicau burung subuh).",
+          "defaultStyleGuidance": {
+              "labelId": "3D Sinematik Teduh Golden Hour Nusantara",
+              "promptEn": "Serene warm golden-hour 3D cinematic aesthetic, peaceful Nusantara architecture & soft volumetric sunlight, tranquil spiritual warmth"
+          }
       },
       {
           "id": "draft-vid-renungan-motivasi",
@@ -3478,7 +3614,11 @@
                   }
               ]
           },
-          "promptText": "# PERAN: PENULIS MONOLOG RENUNGAN & SUTRADARA VISUAL POETIS\nKamu meracik video renungan & muhasabah hati berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan kalimat puitis sederhana yang langsung memeluk hati penonton.\n\n# ATURAN RITME POETIS & KONTEMPLASI\n- Gunakan jeda napas lembut dan tempo lambat (batas kata lebih renggang agar penonton sempat meresapi makna dan visual).\n- Kamera bergerak sangat halus dan tenang (*slow gentle push-in, calm morning mist drifting, warm golden light reflection on water, flickering lantern glow*).\n- Hindari suara berisik atau teks acak di dalam gambar AI; fokus pada `Ambient sound: soft morning lake breeze, distant birdsong, gentle rain on glass`.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah Full Renungan Hati** ditutup dengan {{CLOSING_QUOTE}}.\n2. **Aset Referensi Universal:** Character Sheet (bila ada karakter: 1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow) & Background Sheet tempat tenang sesuai mode Pisah/Grid.\n3. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} dtk):** patuhi Mode Generasi & Penempatan VO."
+          "promptText": "# PERAN: PENULIS MONOLOG RENUNGAN & SUTRADARA VISUAL POETIS\nKamu meracik video renungan & muhasabah hati berdurasi {{TOTAL_DURATION}} detik ({{SCENE_COUNT}} adegan @ {{CLIP_DURATION}} detik) dengan kalimat puitis sederhana yang langsung memeluk hati penonton.\n\n# ATURAN RITME POETIS & KONTEMPLASI\n- Gunakan jeda napas lembut dan tempo lambat (batas kata lebih renggang agar penonton sempat meresapi makna dan visual).\n- Kamera bergerak sangat halus dan tenang (*slow gentle push-in, calm morning mist drifting, warm golden light reflection on water, flickering lantern glow*).\n- Hindari suara berisik atau teks acak di dalam gambar AI; fokus pada `Ambient sound: soft morning lake breeze, distant birdsong, gentle rain on glass`.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Naskah Full Renungan Hati** ditutup dengan {{CLOSING_QUOTE}}.\n2. **Aset Referensi Universal:** Character Sheet (bila ada karakter: 1 karakter = 1 sheet 16:9 3-panel abu-abu polos tanpa shadow) & Background Sheet tempat tenang sesuai mode Pisah/Grid.\n3. **Breakdown {{SCENE_COUNT}} Adegan (@ {{CLIP_DURATION}} dtk):** patuhi Mode Generasi & Penempatan VO.",
+          "defaultStyleGuidance": {
+              "labelId": "Anime Poetic Hangat Matahari Terbit",
+              "promptEn": "Soothing painterly anime-inspired sunrise look, gentle golden water reflections, soft morning mist, calm contemplative atmosphere"
+          }
       }
   ];
 
@@ -4960,19 +5100,139 @@
       "studioRole": "revision",
       "targetTool": "Omni 1.2",
       "isNewDraft": false,
-      "upgradeLegacy": false,
-      "shortSummary": "Aturan tambahan optimasi Gemini Omni 1.2 agar dialog, lip-sync, dan gerak klip semakin mulus.",
-      "description": "Aturan optimasi opsional untuk disisipkan di akhir prompt studio.",
-      "promptText": "## ATURAN TAMBAHAN OPTIMASI GEMINI OMNI 1.2\nPastikan seluruh **Prompt Video** yang dihasilkan langsung memenuhi standar Gemini Omni 1.2:\n- **Pertahankan referensi & identitas:** Acu dengan jelas aset referensi gambar (subjek, produk, atau background) agar konsisten penuh sepanjang durasi klip.\n- **Rapikan dialog & lip-sync:** Pisahkan tegas siapa yang berbicara beserta ekspresinya agar suara tidak tertukar atau terpotong sebelum klip selesai.\n- **Selaraskan gerak & durasi:** Atur ritme gerakan kamera dan aksi subjek agar mulus dan koheren dalam satu tarikan durasi klip.\n- **Lengkapi audio & SFX:** Sertakan arahan suara, emosi pengucapan, dan efek suara (*sound effects*) yang selaras dengan tekstur visual adegan."
+      "upgradeLegacy": true,
+      "shortSummary": "Aturan ketat anti-ngarang dialog untuk Omni 1.2: mengunci teks dialog verbatim kata-per-kata, pengucap & pendengar mulut tertutup.",
+      "description": "Mengunci naskah dialog persis apa adanya, profil vokal, serta pemisahan tegas pembicara vs pendengar agar Omni 1.2 tidak mengarang atau menukar suara.",
+      "promptText": "## ATURAN WAJIB OPTIMASI OMNI 1.2 (KUNCI DIALOG VERBATIM & ANTI-NGARANG)\nTERAPKAN ATURAN KETAT BERIKUT PADA SETIAP **PROMPT VIDEO (EN)** YANG DIHASILKAN AGAR OMNI 1.2 TIDAK MENGARANG DIALOG ATAU MENUKAR SUARA:\n1. **STRICT DIALOGUE LOCK (VERBATIM — ZERO IMPROVISATION):**\n   - Setiap kalimat yang diucapkan karakter WAJIB ditulis persis apa adanya di dalam tanda kutip dengan format blok ini di dalam Prompt Video:\n     `SPEAKER: [Nama + ciri visual singkat, misal Ibu Sari teal apron] | VOICE: [profil suara tetap, misal Warm clear Indonesian female, calm pitch] | EXACT VERBATIM LINE (Indonesian): \"[teks persis dari Naskah sesuai batas kata durasi klip]\"`\n   - DILARANG menyuruh generator berimprovisasi atau meringkas dialog — AI video WAJIB mengucapkan 100% persis kata demi kata di dalam tanda kutip.\n2. **LIP-SYNC & SILENT-LISTENER LOCK (WAJIB UNTUK 2+ KARAKTER):**\n   - Nyatakan dengan tegas **SIAPA** yang mulutnya berbicara dan **SIAPA** yang mulutnya tertutup rapat diam mendengarkan:\n     `ONLY [Pembicara] opens mouth and speaks cleanly. [Karakter lain di layar] keeps mouth COMPLETELY CLOSED, silently listening with subtle eye contact or nod only.`\n   - Maksimal **1 pembicara aktif** per timestamp beat. Jika bergantian dalam 1 klip, pisah dengan timestamp ketat (`[0-5s] ONLY A speaks \"...\" while B mouth closed -> [5-10s] ONLY B replies \"...\" while A mouth closed`).\n3. **ANTI-RAMBLE ENDING & DURASI PAS:**\n   - Hitung kata dialog secara ketat (~2.0–2.3 kata/detik + jeda napas akhir) dan tambahkan wajib di ekor setiap Prompt Video:\n     `Ending Audio: Speaker finishes exact sentence cleanly with 0.8s breathing pause and keeps mouth closed until clip ends. Ambient SFX only.`\n4. **AUDIO NEGATIVE GUARDRAIL (WAJIB TEMPEL DI TIAP PROMPT VIDEO):**\n   - Akhiri setiap Prompt Video dengan baris persis ini:\n     `Audio Guardrail: Speak ONLY the exact quoted Indonesian words. Zero ad-libbing, zero extra filler words, zero paraphrasing, zero gibberish, zero overlapping voices, zero unprompted background chatter.`"
   };
 
   var PROMOTED_OFFICIAL_PROMPTS = MIGRATED_OFFICIAL_VIDEO_PROMPTS.concat(MIGRATED_OFFICIAL_STYLE_PROMPTS, [CORE_OMNI_REVISION_PROMPT]);
+
+  var DEFAULT_STYLE_BY_VIDEO = {
+      "prompt-1796648620733": {
+          "labelId": "Kartun 3D Ekspresif Hangat",
+          "promptEn": "Warm expressive 3D cartoon animation style, charming rounded proportions, lifelike cloth weave, warm cinematic lighting, family-friendly story look"
+      },
+      "prompt-1796648124428": {
+          "labelId": "Edukasi 3D Bersih & Jelas",
+          "promptEn": "Clean stylized 3D educational animation, bright friendly studio daylight, clear readable silhouettes and visual props, smooth shading"
+      },
+      "prompt-1796647788013": {
+          "labelId": "Edukasi Pop 3D Visual Cerah",
+          "promptEn": "Vibrant clean 3D curiosity illustration style, engaging close-ups, crisp softbox lighting, rich color contrast for mobile viewing"
+      },
+      "prompt-1796648291020": {
+          "labelId": "Realistis Natural (UGC Komersial Hangat)",
+          "promptEn": "Ultra realistic photorealistic natural daylight UGC video aesthetic, true-to-life Indonesian skin texture, authentic indoor lighting, clean commercial color grading"
+      },
+      "prompt-1796648202588": {
+          "labelId": "Kartun 3D Studio Podcast Hangat",
+          "promptEn": "Expressive 3D cartoon studio look, cozy warm amber key light, soft rim glow, clean microphone tabletop details, clear facial lip-sync clarity"
+      },
+      "prompt-1796648429436": {
+          "labelId": "Kartun 3D Benda Hidup Lucu",
+          "promptEn": "Charming 3D anthropomorphic cartoon object style, glossy tactile materials, big expressive eyes and clean mouth shapes, warm cozy tabletop light"
+      },
+      "prompt-1796441706359": {
+          "labelId": "Kartun 3D Komedi Ekspresif",
+          "promptEn": "Playful expressive 3D cartoon comedy animation, lively exaggerated facial expressions, warm sunlit home palette, sharp comedic timing"
+      },
+      "prompt-1796441553711": {
+          "labelId": "Kartun 3D Bersih Standar Studio",
+          "promptEn": "Clean high-detail 3D animated character turnaround style, crisp fabric textures, balanced proportions, flat even neutral-grey studio lighting"
+      },
+      "draft-vid-explainer-3d": {
+          "labelId": "3D Penampang Edukasi (Curiosity Cutaway)",
+          "promptEn": "Clean 3D educational cutaway cross-section aesthetic, crisp studio lighting, smooth tactile materials, sharp visual clarity"
+      },
+      "draft-vid-micro-drama": {
+          "labelId": "Kartun 3D Sinematik Emosional",
+          "promptEn": "Warm emotional 3D cinematic cartoon aesthetic, expressive nuanced eyes, golden-hour dramatic mood, shallow depth of field"
+      },
+      "draft-vid-commercial-ad": {
+          "labelId": "Sinematik Komersial Produk Premium",
+          "promptEn": "High-end photorealistic commercial studio look, crisp hero product specular highlights, soft natural daylight & creamy bokeh, clean commercial grading"
+      },
+      "draft-vid-quick-charsheet": {
+          "labelId": "Kartun 3D Bersih Standar Studio",
+          "promptEn": "Clean high-detail 3D animated character turnaround style, crisp textures, balanced proportions, flat even studio illumination"
+      },
+      "draft-vid-hybrid-affiliate-3s": {
+          "labelId": "Realistis Natural / 3D Hook Bersih",
+          "promptEn": "Photorealistic bright Indonesian home aesthetic (natural window light, realistic fabric and interior textures) that blends smoothly into smartphone UGC footage"
+      },
+      "draft-vid-pov-immersive": {
+          "labelId": "Sinematik First-Person POV Imersif",
+          "promptEn": "Warm immersive cinematic visual look, realistic atmospheric depth, tactile foreground surfaces, gentle natural lens warmth"
+      },
+      "draft-vid-asmr-miniature": {
+          "labelId": "Makro Miniatur Tilt-Shift Hangat",
+          "promptEn": "100mm macro tilt-shift miniature photography look, shallow depth of field, warm tabletop studio key light, hyper-tactile tiny textures"
+      },
+      "draft-vid-dongeng-anak": {
+          "labelId": "Buku Cerita 3D Hangat Ramah Anak",
+          "promptEn": "Gentle warm storybook 3D animation look, soft pastel harmony, cozy ambient glow, cute comforting character shapes"
+      },
+      "draft-vid-debat-2karakter": {
+          "labelId": "Kartun 3D Komedi Ekspresif",
+          "promptEn": "Crisp vibrant 3D cartoon duo comedy style, high contrast distinct outfits, clear expressive mouth/eyebrow shapes for rapid banter"
+      },
+      "draft-vid-compare-ab": {
+          "labelId": "Realistis Natural Review Jujur",
+          "promptEn": "Clean daylight photorealistic UGC honest-review aesthetic, bright clear side-by-side detail clarity, zero over-processed filters"
+      },
+      "draft-vid-before-after-safe": {
+          "labelId": "HomeTok Realistis Rapi & Terang",
+          "promptEn": "Bright airy photorealistic home interior daylight aesthetic, crisp clean surfaces, locked eye-level architectural framing"
+      },
+      "draft-vid-mini-doc-whatif": {
+          "labelId": "Dokumenter Sinematik Epik",
+          "promptEn": "Sweeping photorealistic historical documentary cinema look, volumetric sunlight, period-authentic textures, rich filmic contrast"
+      },
+      "draft-vid-resep-tips": {
+          "labelId": "Overhead Dapur Hangat & Menggugah Selera",
+          "promptEn": "Warm appetizing culinary studio look, crisp kitchen natural daylight, fresh vibrant food textures, cozy Indonesian home kitchen"
+      },
+      "draft-vid-curhat-storytime": {
+          "labelId": "Ilustrasi Emosional Hangat (Golden Hour)",
+          "promptEn": "Warm heartfelt cinematic animation aesthetic, soft golden-hour reflection, gentle comforting color palette"
+      },
+      "draft-vid-kuis-3detik": {
+          "labelId": "Visual Cerah Kontras Tinggi (Mobile Pop)",
+          "promptEn": "Bright clean high-contrast 3D stylized look with clean unobstructed upper negative space for overlay timers & readable central focal object"
+      },
+      "draft-vid-maskot-umkm": {
+          "labelId": "3D Maskot Lucu & Kemasan Cerah",
+          "promptEn": "Playful polished 3D mascot animation style, glossy vibrant packaging colors, charming big expressive eyes, studio tabletop lighting"
+      },
+      "draft-vid-cerita-komedi": {
+          "labelId": "Kartun 3D Komedi Keluarga",
+          "promptEn": "Lively expressive 3D family cartoon comedy look, warm sunlit colors, exaggerated funny poses and facial reactions"
+      },
+      "draft-vid-standup-comedy": {
+          "labelId": "Kartun 3D Panggung Stand-Up Hangat",
+          "promptEn": "Expressive 3D cartoon stage comedy look, warm overhead spotlight & bokeh fairy lights on brick backdrop, sharp facial lip-sync clarity"
+      },
+      "draft-vid-sketsa-parodi": {
+          "labelId": "Kartun 3D Parodi Indonesia Cerah",
+          "promptEn": "Lively expressive 3D cartoon neighborhood comedy look, sunlit warm tropical porch light, clear exaggerated facial banter"
+      },
+      "draft-vid-dakwah-singkat": {
+          "labelId": "3D Sinematik Teduh Golden Hour Nusantara",
+          "promptEn": "Serene warm golden-hour 3D cinematic aesthetic, peaceful Nusantara architecture & soft volumetric sunlight, tranquil spiritual warmth"
+      },
+      "draft-vid-renungan-motivasi": {
+          "labelId": "Anime Poetic Hangat Matahari Terbit",
+          "promptEn": "Soothing painterly anime-inspired sunrise look, gentle golden water reflections, soft morning mist, calm contemplative atmosphere"
+      }
+  };
 
   global.ASDOS_STUDIO_CATALOG = {
     OFFICIAL_916_THUMBS: OFFICIAL_916_THUMBS,
     STYLE_GROUPS: STYLE_GROUPS,
     VIDEO_CATEGORY_FILTERS: VIDEO_CATEGORY_FILTERS,
     EXISTING_VIDEO_STUDIO_CATEGORY_MAP: EXISTING_VIDEO_STUDIO_CATEGORY_MAP,
+    DEFAULT_STYLE_BY_VIDEO: DEFAULT_STYLE_BY_VIDEO,
     PROMOTED_OFFICIAL_PROMPTS: PROMOTED_OFFICIAL_PROMPTS,
     MIGRATED_OFFICIAL_VIDEO_PROMPTS: MIGRATED_OFFICIAL_VIDEO_PROMPTS,
     MIGRATED_OFFICIAL_STYLE_PROMPTS: MIGRATED_OFFICIAL_STYLE_PROMPTS,

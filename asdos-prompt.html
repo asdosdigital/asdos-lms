@@ -2883,7 +2883,7 @@
 
         <label class="check-line" id="omniRevisionBlock">
           <input type="checkbox" id="chkOmniRevision">
-          <span>Sertakan <strong>Aturan Optimasi Omni 1.2</strong> resmi Asdos di bagian akhir</span>
+          <span>Sertakan <strong>Aturan Optimasi Omni 1.2</strong> (Kunci Dialog Verbatim &amp; Anti-Ngarang Pembicara)</span>
         </label>
       </div>
     </div>
@@ -3042,12 +3042,12 @@
   </div>
 </div>
 
-<script src="lms-security.js?v=20261218-ps22"></script>
-<script src="lms-db.js?v=20261218-ps22"></script>
-<script src="lms-core.js?v=20261218-ps22"></script>
-<script src="lms-nav.js?v=20261218-ps22"></script>
-<script src="studio-prompt-catalog.js?v=20261218-ps22"></script>
-<script src="studio-prompts-adapted.js?v=20261218-ps22"></script>
+<script src="lms-security.js?v=20261218-ps23"></script>
+<script src="lms-db.js?v=20261218-ps23"></script>
+<script src="lms-core.js?v=20261218-ps23"></script>
+<script src="lms-nav.js?v=20261218-ps23"></script>
+<script src="studio-prompt-catalog.js?v=20261218-ps23"></script>
+<script src="studio-prompts-adapted.js?v=20261218-ps23"></script>
 <script>
   (function () {
     'use strict';
@@ -3105,6 +3105,8 @@
       detailsAutoFilled: false,
       format: 'Shorts / Reels 9:16',
       userTouchedFormat: false,
+      userTouchedDuration: false,
+      userTouchedVoice: false,
       durationSeconds: 30,
       clipDuration: 10,
       duration: '30 detik (3 adegan @ 10 dtk)',
@@ -3350,6 +3352,7 @@
           previewBg: p.previewBg || '',
           shortSummary: p.shortSummary || (String(p.description || '').split('\n')[0] || 'Prompt resmi Asdos siap pakai.'),
           promptText: p.promptText,
+          defaultStyleGuidance: p.defaultStyleGuidance || ((catalog.DEFAULT_STYLE_BY_VIDEO && catalog.DEFAULT_STYLE_BY_VIDEO[pid]) ? catalog.DEFAULT_STYLE_BY_VIDEO[pid] : null),
           formSchema: p.formSchema || null,
           promptTextEditedInAdmin: p.promptTextEditedInAdmin === true
         };
@@ -3536,6 +3539,16 @@
       return wrap;
     }
 
+    function syncVoAudioPlacementVisibility(schema) {
+      var s = schema || getActiveSchema();
+      var controls = s.controls || {};
+      var allowVoBlock = !(controls.voAudioPlacement && controls.voAudioPlacement.enabled === false);
+      var isNoVo = /^tanpa\s*vo/i.test(String(state.voice || '').trim());
+      if (voAudioPlacementBlock) {
+        voAudioPlacementBlock.classList.toggle('d-none', !allowVoBlock || isNoVo);
+      }
+    }
+
     function renderDynamicForm(applyVideoDefaults) {
       var vid = findVideoById(state.selectedVideoId);
       var schema = getActiveSchema(vid);
@@ -3548,6 +3561,12 @@
           state.format = controls.format.default;
         } else if (!state.userTouchedFormat && controls.format && controls.format.default) {
           state.format = controls.format.default;
+        }
+        if (!state.userTouchedDuration && controls.totalDuration && controls.totalDuration.default) {
+          state.durationSeconds = Number(controls.totalDuration.default) || 30;
+        }
+        if (!state.userTouchedVoice && controls.voice && controls.voice.default) {
+          state.voice = controls.voice.default;
         }
         if (controls.clipDuration && controls.clipDuration.default) {
           state.clipDuration = Number(controls.clipDuration.default) || 10;
@@ -3687,19 +3706,19 @@
       var showClipDur = !(controls.clipDuration && controls.clipDuration.enabled === false);
       var showBgMode = !(controls.bgSheetMode && controls.bgSheetMode.enabled === false);
       var showGenMode = !(controls.generationMode && controls.generationMode.enabled === false);
-      var showVoMode = !(controls.voAudioPlacement && controls.voAudioPlacement.enabled === false);
       var showOmni = controls.omniRevision !== false;
 
       if (clipDurationBlock) clipDurationBlock.classList.toggle('d-none', !showClipDur);
       if (bgSheetModeBlock) bgSheetModeBlock.classList.toggle('d-none', !showBgMode);
       if (generationModeBlock) generationModeBlock.classList.toggle('d-none', !showGenMode);
-      if (voAudioPlacementBlock) voAudioPlacementBlock.classList.toggle('d-none', !showVoMode);
+      syncVoAudioPlacementVisibility(schema);
       if (omniRevisionBlock) omniRevisionBlock.classList.toggle('d-none', !showOmni);
 
       if (advAccordion) advAccordion.classList.toggle('d-none', isDirectSheet && !showAdvChars && !showAdvLocs && !showClipDur && !showGenMode);
 
       setDurationSeconds(state.durationSeconds, false);
       updateClipDurationHint();
+      updateSelectedStyleInfoStrip();
       syncChipSelections();
     }
 
@@ -4180,6 +4199,41 @@
       if (videoTypeRow._syncArrows) requestAnimationFrame(videoTypeRow._syncArrows);
     }
 
+    function updateSelectedStyleInfoStrip() {
+      if (!selectedStyleInfo) return;
+      var curSty = findStyleById(state.selectedStyleId);
+      var curVid = findVideoById(state.selectedVideoId);
+      selectedStyleInfo.innerHTML = '';
+      if (!curSty) return;
+      var styLeft = document.createElement('span');
+      var styStrong = document.createElement('strong');
+      var defGuide = (curVid && curVid.defaultStyleGuidance) || null;
+      if (curSty.isDefault) {
+        styStrong.textContent = defGuide && defGuide.labelId
+          ? ('Ikut Bawaan (' + defGuide.labelId + ')')
+          : 'Ikut Gaya Bawaan Prompt';
+        styLeft.appendChild(styStrong);
+        var defaultNote = defGuide && defGuide.promptEn
+          ? ('Gaya bawaan video ini: ' + defGuide.promptEn)
+          : 'Gaya visual mengikuti karakter & standar bawaan dari Jenis Video yang dipilih.';
+        styLeft.appendChild(document.createTextNode(' — ' + defaultNote));
+      } else {
+        styStrong.textContent = curSty.title;
+        styLeft.appendChild(styStrong);
+        var styDesc = curSty.shortSummary || curSty.badge || 'Gaya visual resmi Asdos siap pakai.';
+        styLeft.appendChild(document.createTextNode(' — ' + styDesc));
+      }
+      selectedStyleInfo.appendChild(styLeft);
+      if (curSty.tier === 'community' && curSty.authorNote) {
+        var styRef = document.createElement('span');
+        styRef.style.fontSize = '11px';
+        styRef.style.fontWeight = '750';
+        styRef.style.color = '#8A5300';
+        styRef.textContent = 'Kontribusi: ' + curSty.authorNote;
+        selectedStyleInfo.appendChild(styRef);
+      }
+    }
+
     function renderStyleGalleryRow() {
       styleGalleryRow.innerHTML = '';
       var filtered = state.styleList.filter(function (s) {
@@ -4249,29 +4303,7 @@
         styleGalleryRow.appendChild(btn);
       }
 
-      if (selectedStyleInfo) {
-        var curSty = findStyleById(state.selectedStyleId);
-        selectedStyleInfo.innerHTML = '';
-        if (curSty) {
-          var styLeft = document.createElement('span');
-          var styStrong = document.createElement('strong');
-          styStrong.textContent = curSty.isDefault ? 'Ikut Gaya Bawaan Prompt' : curSty.title;
-          styLeft.appendChild(styStrong);
-          var styDesc = curSty.isDefault
-            ? 'Gaya visual mengikuti karakter & standar bawaan dari Jenis Video yang dipilih.'
-            : (curSty.shortSummary || curSty.badge || 'Gaya visual resmi Asdos siap pakai.');
-          styLeft.appendChild(document.createTextNode(' — ' + styDesc));
-          selectedStyleInfo.appendChild(styLeft);
-          if (curSty.tier === 'community' && curSty.authorNote) {
-            var styRef = document.createElement('span');
-            styRef.style.fontSize = '11px';
-            styRef.style.fontWeight = '750';
-            styRef.style.color = '#8A5300';
-            styRef.textContent = 'Kontribusi: ' + curSty.authorNote;
-            selectedStyleInfo.appendChild(styRef);
-          }
-        }
-      }
+      updateSelectedStyleInfoStrip();
       if (styleGalleryRow._syncArrows) requestAnimationFrame(styleGalleryRow._syncArrows);
     }
 
@@ -4522,13 +4554,10 @@
       var s = Math.max(5, Math.min(600, Math.round(Number(sec) || 30)));
       var schema = getActiveSchema();
       var clipSec = Math.max(5, Number(state.clipDuration) || (schema.controls && schema.controls.clipDuration && schema.controls.clipDuration.default) || 10);
-      var fixed = schema.controls && schema.controls.fixedSceneCount ? Number(schema.controls.fixedSceneCount) : null;
-      if (fixed && fixed > 0) {
-        return s + ' detik (' + fixed + ' babak/adegan tetap)';
+      if (adaptedEngine && adaptedEngine.formatScenePlanBadge) {
+        return adaptedEngine.formatScenePlanBadge(s, clipSec);
       }
-      var scenes = (adaptedEngine && adaptedEngine.calculateSceneCount)
-        ? adaptedEngine.calculateSceneCount(s, clipSec, null)
-        : (s <= clipSec ? 1 : Math.ceil(s / clipSec));
+      var scenes = (s <= clipSec ? 1 : Math.ceil(s / clipSec));
       if (s <= clipSec) return s + ' detik (1 klip @ ' + s + ' dtk)';
       return s + ' detik (' + scenes + ' adegan @ ' + clipSec + ' dtk)';
     }
@@ -4682,6 +4711,8 @@
       state.locations = '';
       state.fieldValues = {};
       state.userTouchedFormat = false;
+      state.userTouchedDuration = false;
+      state.userTouchedVoice = false;
       state.voice = 'Hangat dan santai';
       state.targetMode = 'chatgpt_flow';
       state.includeOmniRevision = false;
@@ -5310,6 +5341,7 @@
 
     durationSlider.addEventListener('input', function () {
       var val = parseInt(durationSlider.value, 10) || 30;
+      state.userTouchedDuration = true;
       durationCustomInput.value = String(val);
       setDurationSeconds(val, true);
     });
@@ -5317,6 +5349,7 @@
     durationCustomInput.addEventListener('input', function () {
       var raw = parseInt(durationCustomInput.value, 10);
       if (!Number.isFinite(raw) || raw < 1) return;
+      state.userTouchedDuration = true;
       var clamped = Math.max(5, Math.min(600, raw));
       state.durationSeconds = clamped;
       state.duration = formatDurationSummary(clamped);
@@ -5329,6 +5362,7 @@
 
     durationCustomInput.addEventListener('blur', function () {
       var raw = parseInt(durationCustomInput.value, 10);
+      if (Number.isFinite(raw)) state.userTouchedDuration = true;
       setDurationSeconds(Number.isFinite(raw) ? raw : 30, true);
       durationCustomInput.value = String(state.durationSeconds);
     });
@@ -5337,6 +5371,8 @@
       var c = e.target.closest('[data-voice]');
       if (!c) return;
       state.voice = c.getAttribute('data-voice');
+      state.userTouchedVoice = true;
+      syncVoAudioPlacementVisibility();
       syncChipSelections();
       updatePromptCard();
     });
