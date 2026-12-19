@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#FAF7F2" id="metaThemeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Morning Brief">
+  <title>Asdos Morning Brief — Founder Private Reader</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+  <link rel="icon" type="image/png" href="asdos-square.png?v=2">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="lms-security.js"></script>
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --card: #FFFFFF;
+      --card-soft: #F4EFE6;
+      --ink: #1C1917;
+      --ink-body: #2C2724;
+      --muted: #6B625B;
+      --line: #E8DFD3;
+      --brand: #1F6B7A;
+      --brand-dark: #164F5B;
+      --brand-soft: #E6F2F4;
+      --accent: #B45309;
+      --accent-soft: #FEF3C7;
+      --ok: #2E7D4F;
+      --ok-soft: #E6F4E4;
+      --danger: #B42318;
+      --danger-soft: #FEE4E2;
+      --code-bg: #1E242B;
+      --code-ink: #E8EEF5;
+      --shadow: 0 10px 28px rgba(42, 36, 32, 0.06);
+      --reader-size: 17px;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141413;
+      --card: #1E1D1B;
+      --card-soft: #262421;
+      --ink: #F5F2EB;
+      --ink-body: #E3DFD6;
+      --muted: #A8A095;
+      --line: #32302B;
+      --brand: #4DB6C7;
+      --brand-dark: #7BD1DF;
+      --brand-soft: #1B3338;
+      --accent: #FBBF24;
+      --accent-soft: #3B2F12;
+      --ok: #5CC386;
+      --ok-soft: #173322;
+      --danger: #F87171;
+      --danger-soft: #3A1919;
+      --code-bg: #0D1014;
+      --code-ink: #E6EDF3;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    a { color: var(--brand); text-decoration: none; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-shell {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px 18px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: var(--shadow);
+    }
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .login-card h1 {
+      font-family: var(--serif);
+      font-size: 29px;
+      line-height: 1.15;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .login-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 15px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--brand); }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    html[data-theme="dark"] .btn-primary { color: #0B191C; }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    .err-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .login-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Sticky Top Headers */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .topbar-in {
+      max-width: 760px;
+      margin: 0 auto;
+      height: 58px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .topbar-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .mini-brand {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Reading Progress Bar */
+    .read-progress {
+      height: 3px;
+      width: 100%;
+      background: transparent;
+      overflow: hidden;
+    }
+    .read-progress > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--brand));
+      transition: width 0.08s linear;
+    }
+
+    /* Inbox Container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    .greeting {
+      margin-bottom: 18px;
+    }
+    .greeting-date {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .greeting h1 {
+      font-family: var(--serif);
+      font-size: clamp(27px, 6.5vw, 36px);
+      line-height: 1.12;
+      margin: 0 0 6px;
+      letter-spacing: -0.025em;
+    }
+    .greeting p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Hero Featured Issue Card */
+    .hero-card {
+      background: var(--card);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 22px 20px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent), var(--brand));
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .pill-new { background: var(--accent-soft); color: var(--accent); }
+    .pill-cat { background: var(--brand-soft); color: var(--brand-dark); }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-issue { background: var(--card-soft); color: var(--muted); }
+    .hero-card h2 {
+      font-family: var(--serif);
+      font-size: clamp(22px, 5.2vw, 28px);
+      line-height: 1.2;
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .hero-tldr {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--muted);
+    }
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-actions .btn-primary { width: auto; flex: 1; padding: 12px 16px; }
+
+    /* Horizontal Filter Pills */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Feed Cards */
+    .feed-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 6px 2px 10px;
+    }
+    .feed { display: grid; gap: 12px; }
+    .issue-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 17px;
+      text-align: left;
+      width: 100%;
+      display: block;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .issue-card:active { transform: scale(0.99); }
+    .issue-card:hover { border-color: var(--brand); }
+    .issue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .issue-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .star-btn {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .star-btn.on { color: #F59E0B; }
+    .issue-card h3 {
+      font-family: var(--serif);
+      font-size: 19px;
+      line-height: 1.25;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .issue-card p {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .issue-foot {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--card);
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      color: var(--muted);
+    }
+
+    /* Editorial Reader View */
+    .reader-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 18px 80px;
+    }
+    .reader-head {
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .reader-head h1 {
+      font-family: var(--serif);
+      font-size: clamp(26px, 6.4vw, 36px);
+      line-height: 1.15;
+      margin: 8px 0 12px;
+      letter-spacing: -0.025em;
+    }
+    .reader-byline {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Markdown Article Typography */
+    .article {
+      font-size: var(--reader-size);
+      line-height: 1.72;
+      color: var(--ink-body);
+      overflow-wrap: break-word;
+    }
+    .article > :first-child { margin-top: 0; }
+    .article h1 {
+      font-family: var(--serif);
+      font-size: 1.55em;
+      line-height: 1.22;
+      margin: 1.6em 0 0.55em;
+      color: var(--ink);
+      display: none; /* avoid duplicating hero h1 */
+    }
+    .article h2 {
+      font-family: var(--serif);
+      font-size: 1.42em;
+      line-height: 1.25;
+      margin: 1.8em 0 0.6em;
+      padding-top: 0.45em;
+      border-top: 1px solid var(--line);
+      color: var(--ink);
+      scroll-margin-top: 78px;
+    }
+    .article h3 {
+      font-family: var(--sans);
+      font-size: 1.12em;
+      font-weight: 800;
+      line-height: 1.32;
+      margin: 1.4em 0 0.45em;
+      color: var(--brand-dark);
+      scroll-margin-top: 78px;
+    }
+    .article h4 {
+      font-size: 1em;
+      font-weight: 800;
+      margin: 1.15em 0 0.35em;
+      color: var(--ink);
+    }
+    .article p { margin: 0 0 1em; }
+    .article ul, .article ol { margin: 0 0 1.1em; padding-left: 1.35em; }
+    .article li { margin-bottom: 0.42em; }
+    .article li > ul, .article li > ol { margin: 0.35em 0 0.25em; }
+    .article strong { color: var(--ink); font-weight: 700; }
+    .article hr {
+      border: none;
+      border-top: 1px solid var(--line);
+      margin: 2em 0;
+    }
+    .article blockquote {
+      margin: 1.3em 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--accent);
+      background: var(--card-soft);
+      border-radius: 0 14px 14px 0;
+      font-size: 0.94em;
+      color: var(--ink);
+    }
+    .article blockquote p:last-child { margin-bottom: 0; }
+    .article code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84em;
+      background: var(--card-soft);
+      color: var(--brand-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 1.3em 0;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .code-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(255,255,255,0.06);
+      color: #A8B3C2;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .btn-copy-code {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 7px;
+    }
+    .code-wrap pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--code-ink);
+    }
+    .code-wrap pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+      word-break: normal;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1.3em 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+    .article table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      font-size: 0.85em;
+      line-height: 1.45;
+    }
+    .article th, .article td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .article th {
+      background: var(--card-soft);
+      font-weight: 800;
+      color: var(--ink);
+      font-size: 0.88em;
+    }
+    .article tr:last-child td { border-bottom: none; }
+
+    /* Article Footer Controls */
+    .reader-footer {
+      margin-top: 38px;
+      padding-top: 24px;
+      border-top: 1.5px solid var(--line);
+      display: grid;
+      gap: 18px;
+    }
+    .btn-read-toggle {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+    .btn-read-toggle.done {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    .notes-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .notes-box label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .notes-box textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border: 1.5px solid var(--line);
+      border-radius: 11px;
+      background: var(--bg);
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      outline: none;
+    }
+    .notes-box textarea:focus { border-color: var(--brand); }
+    .notes-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-sm {
+      border: 1px solid var(--line);
+      background: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+    html[data-theme="dark"] .btn-sm { color: #0B191C; }
+    .issue-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nav-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+    }
+    .nav-card small { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .nav-card strong { display: block; font-family: var(--serif); font-size: 14.5px; line-height: 1.25; color: var(--ink); }
+    .nav-card.right { text-align: right; }
+
+    /* Bottom Sheet TOC Drawer */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 75dvh;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      border-top: 1px solid var(--line);
+      padding: 16px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-head h3 { margin: 0; font-family: var(--serif); font-size: 20px; }
+    .toc-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-body);
+    }
+    .toc-item:hover, .toc-item:active { background: var(--card-soft); color: var(--brand); }
+    .toc-item.lvl3 { padding-left: 24px; font-size: 13px; color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 120;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .loading-box {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN VIEW (Founder-Only, SSO with finance.html) -->
+  <section id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="brand-eyebrow">☕ Founder Private Reader</div>
+      <h1>Asdos Morning Brief</h1>
+      <p>Ruang baca pribadi khusus Founder untuk meninjau hasil riset, audit, dan brainstorm malam hari langsung dari HP.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email Founder</label>
+          <input id="loginEmail" class="input" type="email" autocomplete="username" placeholder="haniyo.sakyamuni@gmail.com" required>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" class="input" type="password" autocomplete="current-password" placeholder="Masukkan password akun Founder" required>
+        </div>
+        <button id="loginBtn" type="submit" class="btn-primary">Masuk &amp; Buka Brief</button>
+        <div id="loginErr" class="err-box"></div>
+      </form>
+      <div class="login-foot">
+        <span>🔒 Terkunci RLS Founder-Only</span>
+        <a href="admin.html">← Admin LMS</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. INBOX VIEW (Newsletter Feed) -->
+  <div id="inboxView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="topbar-group">
+          <a href="admin.html" class="icon-btn" title="Kembali ke Admin">← Admin</a>
+          <span class="mini-brand">Morning Brief</span>
+        </div>
+        <div class="topbar-group">
+          <button id="btnRefresh" type="button" class="icon-btn" title="Muat ulang daftar">🔄</button>
+          <button id="btnThemeInbox" type="button" class="icon-btn" title="Ganti tema">🌙</button>
+          <button id="btnLogout" type="button" class="icon-btn" title="Keluar">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="greeting">
+        <div class="greeting-date" id="greetingDate">DESEMBER 2026</div>
+        <h1 id="greetingTitle">Selamat Pagi, Haniyo ☕</h1>
+        <p id="greetingSub">Memuat ringkasan edisi terbaru Anda...</p>
+      </div>
+
+      <div id="heroWrap"></div>
+
+      <div class="filters" id="filterPills"></div>
+
+      <div class="feed-label" id="feedLabel">Semua Edisi</div>
+      <div class="feed" id="feedList">
+        <div class="loading-box">Memuat arsip laporan...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 3. READER VIEW (Distraction-Free Editorial Reading) -->
+  <div id="readerView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="topbar-group">
+          <button id="btnBackInbox" type="button" class="icon-btn">← Daftar</button>
+        </div>
+        <div class="topbar-group">
+          <button id="btnOpenToc" type="button" class="icon-btn">📑 Bab</button>
+          <button id="btnFontDown" type="button" class="icon-btn" title="Kecilkan font">A-</button>
+          <button id="btnFontUp" type="button" class="icon-btn" title="Besarkan font">A+</button>
+          <button id="btnStarReader" type="button" class="icon-btn" title="Simpan edisi">☆</button>
+          <button id="btnThemeReader" type="button" class="icon-btn" title="Ganti tema">🌙</button>
+        </div>
+      </div>
+      <div class="read-progress"><div id="readProgressBar"></div></div>
+    </header>
+
+    <main class="reader-wrap">
+      <div class="reader-head">
+        <div class="meta-row" id="readerMetaRow"></div>
+        <h1 id="readerTitle">Memuat...</h1>
+        <div class="reader-byline" id="readerByline"></div>
+      </div>
+
+      <article class="article" id="readerBody">
+        <div class="loading-box">Mengambil isi laporan terenkripsi dari Supabase...</div>
+      </article>
+
+      <footer class="reader-footer">
+        <button id="btnMarkRead" type="button" class="btn-read-toggle">✓ Tandai Selesai Dibaca</button>
+
+        <div class="notes-box">
+          <label for="noteInput">📝 Catatan Pribadi Founder (Tersinkron HP &amp; PC)</label>
+          <textarea id="noteInput" placeholder="Tulis ide tindak lanjut, keputusan, atau hal yang mau dibahas ulang di sesi brainstorm berikutnya..."></textarea>
+          <div class="notes-actions">
+            <span id="noteStatus" style="font-size:12px;color:var(--muted)">Otomatis tersimpan di Supabase privat.</span>
+            <button id="btnSaveNote" type="button" class="btn-sm">Simpan Catatan</button>
+          </div>
+        </div>
+
+        <div class="issue-nav" id="issueNav"></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- TOC Bottom Sheet -->
+  <div id="tocBackdrop" class="sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3>Daftar Bab Edisi Ini</h3>
+        <button id="btnCloseToc" type="button" class="icon-btn">Tutup</button>
+      </div>
+      <div id="tocList"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var SUPABASE_URL = 'https://jxfvwrhwidtidasctiif.supabase.co';
+    var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp4ZnZ3cmh3aWR0aWRhc2N0aWlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyNDAzMjMsImV4cCI6MjEwODgxNjMyM30.hqFF5CJQpXC7YE0wYA5cxYSvUuJLZHjDMH7_hIqlAlE';
+    // Shared SSO key with finance.html!
+    var SESSION_KEY = 'asdos_finance_owner_session_v1';
+    var THEME_KEY = 'asdos_mh_theme_v1';
+    var FONT_KEY = 'asdos_mh_font_idx_v1';
+    var FONT_SIZES = ['15.5px', '17px', '19px'];
+
+    var FILTERS = [
+      { id: 'ALL', label: 'Semua' },
+      { id: 'UNREAD', label: 'Belum Dibaca' },
+      { id: 'Strategi & Bisnis', label: 'Strategi & Bisnis' },
+      { id: 'Produk & Prompt', label: 'Produk & Prompt' },
+      { id: 'Security & Tech', label: 'Security & Tech' },
+      { id: 'STARRED', label: 'Tersimpan ⭐' }
+    ];
+
+    var sec = window.ASDOS_SEC || {
+      escapeHtml: function (s) {
+        return String(s === null || s === undefined ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      },
+      safeHttpUrl: function (raw) {
+        var s = String(raw || '').trim();
+        if (/^https?:\/\//i.test(s) || s.charAt(0) === '#') return s;
+        return '';
+      }
+    };
+
+    var state = {
+      session: null,
+      items: [],
+      userState: { readIds: [], starredIds: [], notes: {} },
+      docCache: {},
+      activeFilter: 'ALL',
+      activeIssueId: null,
+      tocHeadings: [],
+      fontIdx: 1
+    };
+
+    function el(id) { return document.getElementById(id); }
+
+    var toastTimer = null;
+    function showToast(msg) {
+      var t = el('toast');
+      t.textContent = String(msg || '');
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    }
+
+    // ---- Theme & Font Preferences ----
+    function applyTheme(theme) {
+      var isDark = theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      var meta = el('metaThemeColor');
+      if (meta) meta.setAttribute('content', isDark ? '#141413' : '#FAF7F2');
+      el('btnThemeInbox').textContent = isDark ? '☀️' : '🌙';
+      el('btnThemeReader').textContent = isDark ? '☀️' : '🌙';
+      try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
+    }
+
+    function toggleTheme() {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    }
+
+    function applyFontIdx(idx) {
+      var clamped = Math.max(0, Math.min(FONT_SIZES.length - 1, idx));
+      state.fontIdx = clamped;
+      document.documentElement.style.setProperty('--reader-size', FONT_SIZES[clamped]);
+      try { localStorage.setItem(FONT_KEY, String(clamped)); } catch (_) {}
+    }
+
+    // ---- Session & Auth (Exact finance.html SSO) ----
+    function saveSession(sess) {
+      state.session = sess;
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+    }
+    function loadSession() {
+      try {
+        var raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+    function clearSession() {
+      state.session = null;
+      try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    }
+
+    async function refreshTokenIfNeeded() {
+      if (!state.session) return null;
+      if (Date.now() < Number(state.session.expiresAt || 0) - 60000) {
+        return state.session.accessToken;
+      }
+      if (!state.session.refreshToken) return null;
+      var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: state.session.refreshToken })
+      });
+      if (!resp.ok) {
+        clearSession();
+        showView('login');
+        return null;
+      }
+      var data = await resp.json();
+      saveSession({
+        email: state.session.email,
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token || state.session.refreshToken,
+        expiresAt: Date.now() + ((Number(data.expires_in) || 3600) * 1000)
+      });
+      return state.session.accessToken;
+    }
+
+    async function sbFetch(pathUrl, options) {
+      var token = await refreshTokenIfNeeded();
+      if (!token) throw new Error('Sesi berakhir. Silakan login kembali.');
+      var opts = options || {};
+      var headers = Object.assign({
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json'
+      }, opts.headers || {});
+      var resp = await fetch(SUPABASE_URL + pathUrl, {
+        method: opts.method || 'GET',
+        headers: headers,
+        body: opts.body
+      });
+      if (!resp.ok) {
+        var txt = await resp.text().catch(function () { return ''; });
+        throw new Error('HTTP ' + resp.status + (txt ? ': ' + txt.slice(0, 120) : ''));
+      }
+      if (resp.status === 204) return null;
+      var bodyText = await resp.text();
+      return bodyText ? JSON.parse(bodyText) : null;
+    }
+
+    async function verifyOwner(token) {
+      var resp = await fetch(SUPABASE_URL + '/rest/v1/finance_owners?select=email,display_name&limit=1', {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token }
+      });
+      if (!resp.ok) return null;
+      var rows = await resp.json().catch(function () { return []; });
+      return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+    }
+
+    function showView(viewName) {
+      el('loginView').classList.toggle('hidden', viewName !== 'login');
+      el('inboxView').classList.toggle('hidden', viewName !== 'inbox');
+      el('readerView').classList.toggle('hidden', viewName !== 'reader');
+      if (viewName !== 'reader') {
+        el('readProgressBar').style.width = '0%';
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function setGreeting() {
+      var now = new Date();
+      var hr = now.getHours();
+      var part = hr < 11 ? 'Selamat Pagi' : hr < 15 ? 'Selamat Siang' : hr < 19 ? 'Selamat Sore' : 'Selamat Malam';
+      el('greetingTitle').textContent = part + ', Haniyo ☕';
+      try {
+        var fmt = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        el('greetingDate').textContent = fmt.toUpperCase();
+      } catch (_) {}
+    }
+
+    // ---- Data Loading (from Founder-Only public.fin_settings) ----
+    async function loadIndexAndState() {
+      el('feedList').innerHTML = '<div class="loading-box">Memuat arsip laporan...</div>';
+      var rows = await sbFetch('/rest/v1/fin_settings?key=in.(morning_hub_index,morning_hub_state)&select=key,value');
+      var map = {};
+      (rows || []).forEach(function (r) { map[r.key] = r.value; });
+
+      var idxVal = map.morning_hub_index || {};
+      state.items = Array.isArray(idxVal.items) ? idxVal.items : [];
+
+      var uVal = map.morning_hub_state || {};
+      state.userState = {
+        readIds: Array.isArray(uVal.readIds) ? uVal.readIds.slice() : [],
+        starredIds: Array.isArray(uVal.starredIds) ? uVal.starredIds.slice() : [],
+        notes: (uVal.notes && typeof uVal.notes === 'object') ? Object.assign({}, uVal.notes) : {}
+      };
+
+      renderInbox();
+    }
+
+    async function persistUserState() {
+      await sbFetch('/rest/v1/fin_settings?on_conflict=key', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify([{
+          key: 'morning_hub_state',
+          value: state.userState,
+          updated_at: new Date().toISOString()
+        }])
+      });
+    }
+
+    function isRead(id) { return state.userState.readIds.indexOf(String(id)) !== -1; }
+    function isStarred(id) { return state.userState.starredIds.indexOf(String(id)) !== -1; }
+
+    async function toggleStar(id, silent) {
+      var sid = String(id);
+      var i = state.userState.starredIds.indexOf(sid);
+      if (i === -1) state.userState.starredIds.push(sid);
+      else state.userState.starredIds.splice(i, 1);
+      syncReaderStarBtn();
+      renderInbox();
+      try {
+        await persistUserState();
+        if (!silent) showToast(i === -1 ? 'Disimpan ke Tersimpan ⭐' : 'Dihapus dari Tersimpan');
+      } catch (err) {
+        showToast('Gagal menyimpan: ' + err.message);
+      }
+    }
+
+    async function toggleRead(id) {
+      var sid = String(id);
+      var i = state.userState.readIds.indexOf(sid);
+      if (i === -1) state.userState.readIds.push(sid);
+      else state.userState.readIds.splice(i, 1);
+      syncReaderReadBtn();
+      renderInbox();
+      try {
+        await persistUserState();
+        showToast(i === -1 ? 'Ditandai selesai dibaca ✓' : 'Ditandai belum dibaca');
+      } catch (err) {
+        showToast('Gagal menyimpan status: ' + err.message);
+      }
+    }
+
+    // ---- Render Inbox ----
+    function renderInbox() {
+      var unreadCount = state.items.filter(function (x) { return !isRead(x.id); }).length;
+      el('greetingSub').textContent = state.items.length
+        ? state.items.length + ' edisi tersimpan • ' + (unreadCount ? unreadCount + ' belum dibaca' : 'Semua sudah selesai dibaca ✓')
+        : 'Belum ada laporan di arsip.';
+
+      // Hero card = newest issue (items[0])
+      var hero = state.items[0];
+      if (hero) {
+        var hRead = isRead(hero.id);
+        var hStar = isStarred(hero.id);
+        el('heroWrap').innerHTML =
+          '<section class="hero-card">' +
+            '<div class="meta-row">' +
+              '<span class="pill pill-new">' + (hRead ? 'EDISI TERBARU' : '● BARU • TERBARU') + '</span>' +
+              '<span class="pill pill-cat">' + sec.escapeHtml(hero.category) + '</span>' +
+              '<span class="pill pill-issue">' + sec.escapeHtml(hero.issueNo) + ' • ' + sec.escapeHtml(hero.readTimeMin) + ' mnt</span>' +
+            '</div>' +
+            '<h2>' + sec.escapeHtml(hero.title) + '</h2>' +
+            '<p class="hero-tldr">' + sec.escapeHtml(hero.tldr) + '</p>' +
+            '<div class="hero-actions">' +
+              '<button type="button" class="btn-primary" data-open-id="' + sec.escapeHtml(hero.id) + '">Baca Edisi Terbaru →</button>' +
+              '<button type="button" class="icon-btn' + (hStar ? ' active' : '') + '" data-star-id="' + sec.escapeHtml(hero.id) + '" title="Simpan edisi">' + (hStar ? '⭐' : '☆') + '</button>' +
+            '</div>' +
+          '</section>';
+      } else {
+        el('heroWrap').innerHTML = '';
+      }
+
+      // Filter pills
+      el('filterPills').innerHTML = FILTERS.map(function (f) {
+        var active = state.activeFilter === f.id;
+        return '<button type="button" class="chip' + (active ? ' active' : '') + '" data-filter="' + sec.escapeHtml(f.id) + '">' + sec.escapeHtml(f.label) + '</button>';
+      }).join('');
+
+      // Filtered feed
+      var list = state.items.filter(function (item) {
+        if (state.activeFilter === 'ALL') return true;
+        if (state.activeFilter === 'UNREAD') return !isRead(item.id);
+        if (state.activeFilter === 'STARRED') return isStarred(item.id);
+        return item.category === state.activeFilter;
+      });
+
+      var activeLabelObj = FILTERS.find(function (f) { return f.id === state.activeFilter; });
+      el('feedLabel').textContent = (activeLabelObj ? activeLabelObj.label : 'Semua') + ' (' + list.length + ')';
+
+      if (!list.length) {
+        el('feedList').innerHTML = '<div class="empty-state">Tidak ada edisi di filter ini.</div>';
+        return;
+      }
+
+      el('feedList').innerHTML = list.map(function (item) {
+        var read = isRead(item.id);
+        var star = isStarred(item.id);
+        var hasNote = Boolean(state.userState.notes && state.userState.notes[item.id]);
+        return (
+          '<article class="issue-card" role="button" tabindex="0" data-open-id="' + sec.escapeHtml(item.id) + '">' +
+            '<div class="issue-top">' +
+              '<div class="issue-meta">' +
+                (!read ? '<span class="unread-dot" title="Belum dibaca"></span>' : '') +
+                '<span class="pill pill-issue">' + sec.escapeHtml(item.issueNo) + '</span>' +
+                '<span class="pill pill-cat">' + sec.escapeHtml(item.category) + '</span>' +
+                (read ? '<span class="pill pill-ok">✓ Dibaca</span>' : '') +
+              '</div>' +
+              '<button type="button" class="star-btn' + (star ? ' on' : '') + '" data-star-id="' + sec.escapeHtml(item.id) + '" aria-label="Simpan">' + (star ? '★' : '☆') + '</button>' +
+            '</div>' +
+            '<h3>' + sec.escapeHtml(item.title) + '</h3>' +
+            '<p>' + sec.escapeHtml(item.tldr) + '</p>' +
+            '<div class="issue-foot">' +
+              '<span>' + sec.escapeHtml(item.dateLabel) + '</span>' +
+              '<span>•</span>' +
+              '<span>' + sec.escapeHtml(item.readTimeMin) + ' mnt baca</span>' +
+              (hasNote ? '<span>• 📝 Ada catatan</span>' : '') +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    // ---- XSS-Safe Editorial Markdown Renderer ----
+    function formatInlineMd(raw) {
+      var s = sec.escapeHtml(raw);
+      // Inline code tokens first to avoid corrupting symbols inside code
+      var codes = [];
+      s = s.replace(/`([^`]+)`/g, function (_, codeText) {
+        var idx = codes.length;
+        codes.push('<code>' + codeText + '</code>');
+        return '\u0000C' + idx + '\u0000';
+      });
+      // Links [label](url)
+      s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function (_, label, hrefRaw) {
+        var unesc = hrefRaw.replace(/&amp;/g, '&');
+        var clean = sec.safeHttpUrl(unesc, false);
+        if (!clean) return label;
+        return '<a href="' + sec.escapeHtml(clean) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>';
+      });
+      // Bold & italic
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+      // Restore inline code
+      s = s.replace(/\u0000C(\d+)\u0000/g, function (_, i) { return codes[Number(i)] || ''; });
+      return s;
+    }
+
+    function splitTableRow(line) {
+      var t = line.trim();
+      if (t.charAt(0) === '|') t = t.slice(1);
+      if (t.charAt(t.length - 1) === '|') t = t.slice(0, -1);
+      return t.split('|').map(function (c) { return c.trim(); });
+    }
+
+    function renderMarkdown(md) {
+      var lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      var out = [];
+      var toc = [];
+      var i = 0;
+      var inCode = false;
+      var codeLang = '';
+      var codeBuf = [];
+      var hCounter = 0;
+
+      while (i < lines.length) {
+        var line = lines[i];
+
+        // Fenced code block
+        var fence = line.match(/^```(.*)$/);
+        if (fence) {
+          if (!inCode) {
+            inCode = true;
+            codeLang = (fence[1] || '').trim() || 'text';
+            codeBuf = [];
+          } else {
+            var codeStr = codeBuf.join('\n');
+            out.push(
+              '<div class="code-wrap">' +
+                '<div class="code-bar"><span>' + sec.escapeHtml(codeLang) + '</span>' +
+                '<button type="button" class="btn-copy-code">Salin</button></div>' +
+                '<pre><code>' + sec.escapeHtml(codeStr) + '</code></pre>' +
+              '</div>'
+            );
+            inCode = false;
+            codeLang = '';
+            codeBuf = [];
+          }
+          i++;
+          continue;
+        }
+        if (inCode) { codeBuf.push(line); i++; continue; }
+
+        if (!line.trim()) { i++; continue; }
+
+        // Horizontal rule
+        if (/^\s*([-*_]){3,}\s*$/.test(line)) {
+          out.push('<hr>');
+          i++;
+          continue;
+        }
+
+        // Heading
+        var hm = line.match(/^(#{1,4})\s+(.+)$/);
+        if (hm) {
+          var lvl = hm[1].length;
+          var hText = hm[2].trim();
+          var hid = 'sec-' + (++hCounter);
+          if (lvl === 2 || lvl === 3) {
+            toc.push({ id: hid, level: lvl, text: hText.replace(/[*_`]/g, '') });
+          }
+          out.push('<h' + lvl + ' id="' + hid + '">' + formatInlineMd(hText) + '</h' + lvl + '>');
+          i++;
+          continue;
+        }
+
+        // Blockquote
+        if (/^\s*>\s?/.test(line)) {
+          var qLines = [];
+          while (i < lines.length && /^\s*>\s?/.test(lines[i])) {
+            qLines.push(lines[i].replace(/^\s*>\s?/, ''));
+            i++;
+          }
+          out.push('<blockquote><p>' + formatInlineMd(qLines.join('<br>').replace(/&lt;br&gt;/g, '<br>')) + '</p></blockquote>');
+          // Safely convert line breaks after formatting
+          continue;
+        }
+
+        // Markdown Table
+        if (line.indexOf('|') !== -1 && i + 1 < lines.length && /^\s*\|?[\s:|\-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].indexOf('-') !== -1) {
+          var heads = splitTableRow(line);
+          i += 2;
+          var bodyRows = [];
+          while (i < lines.length && lines[i].trim() && lines[i].indexOf('|') !== -1) {
+            bodyRows.push(splitTableRow(lines[i]));
+            i++;
+          }
+          var tbl = '<div class="table-wrap"><table><thead><tr>' +
+            heads.map(function (h) { return '<th>' + formatInlineMd(h) + '</th>'; }).join('') +
+            '</tr></thead><tbody>' +
+            bodyRows.map(function (r) {
+              return '<tr>' + r.map(function (cell) {
+                return '<td>' + formatInlineMd(cell).replace(/&lt;br\s*\/?&gt;/gi, '<br>') + '</td>';
+              }).join('') + '</tr>';
+            }).join('') +
+            '</tbody></table></div>';
+          out.push(tbl);
+          continue;
+        }
+
+        // Lists (unordered & ordered)
+        if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+          var isOrd = /^\s*\d+\.\s+/.test(line);
+          var tag = isOrd ? 'ol' : 'ul';
+          var listItems = [];
+          while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])) {
+            var itemTxt = lines[i].replace(/^\s*([-*+]|\d+\.)\s+/, '');
+            listItems.push('<li>' + formatInlineMd(itemTxt) + '</li>');
+            i++;
+          }
+          out.push('<' + tag + '>' + listItems.join('') + '</' + tag + '>');
+          continue;
+        }
+
+        // Paragraph
+        var pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !/^(```|#{1,4}\s|\s*>\s?|\s*([-*+]|\d+\.)\s+|\s*([-*_]){3,}\s*$)/.test(lines[i])
+        ) {
+          if (lines[i].indexOf('|') !== -1 && i + 1 < lines.length && /^\s*\|?[\s:|\-]+\|?\s*$/.test(lines[i + 1]) && lines[i + 1].indexOf('-') !== -1) break;
+          pLines.push(lines[i].trim());
+          i++;
+        }
+        out.push('<p>' + formatInlineMd(pLines.join(' ')) + '</p>');
+      }
+
+      if (inCode) {
+        out.push('<div class="code-wrap"><pre><code>' + sec.escapeHtml(codeBuf.join('\n')) + '</code></pre></div>');
+      }
+
+      return { html: out.join('\n'), toc: toc };
+    }
+
+    // ---- Open Reader ----
+    function syncReaderStarBtn() {
+      if (!state.activeIssueId) return;
+      var on = isStarred(state.activeIssueId);
+      el('btnStarReader').textContent = on ? '⭐' : '☆';
+      el('btnStarReader').classList.toggle('active', on);
+    }
+
+    function syncReaderReadBtn() {
+      if (!state.activeIssueId) return;
+      var done = isRead(state.activeIssueId);
+      el('btnMarkRead').textContent = done ? '✓ Selesai Dibaca (Klik untuk Batal)' : '✓ Tandai Selesai Dibaca';
+      el('btnMarkRead').classList.toggle('done', done);
+    }
+
+    async function openIssue(issueId) {
+      var idx = state.items.findIndex(function (x) { return String(x.id) === String(issueId); });
+      if (idx === -1) return;
+      var item = state.items[idx];
+      state.activeIssueId = String(item.id);
+
+      el('readerMetaRow').innerHTML =
+        '<span class="pill pill-issue">Edisi ' + sec.escapeHtml(item.issueNo) + '</span>' +
+        '<span class="pill pill-cat">' + sec.escapeHtml(item.category) + '</span>';
+      el('readerTitle').textContent = item.title;
+      el('readerByline').textContent = item.dateLabel + ' • ' + item.readTimeMin + ' menit baca • ' + item.file;
+      el('noteInput').value = (state.userState.notes && state.userState.notes[item.id]) || '';
+      syncReaderStarBtn();
+      syncReaderReadBtn();
+
+      // Prev / Next navigation (items sorted newest first)
+      var newer = idx > 0 ? state.items[idx - 1] : null;
+      var older = idx < state.items.length - 1 ? state.items[idx + 1] : null;
+      el('issueNav').innerHTML =
+        (older
+          ? '<button type="button" class="nav-card" data-open-id="' + sec.escapeHtml(older.id) + '"><small>← Edisi Sebelumnya</small><strong>' + sec.escapeHtml(older.issueNo + ' ' + older.title) + '</strong></button>'
+          : '<div></div>') +
+        (newer
+          ? '<button type="button" class="nav-card right" data-open-id="' + sec.escapeHtml(newer.id) + '"><small>Edisi Berikutnya →</small><strong>' + sec.escapeHtml(newer.issueNo + ' ' + newer.title) + '</strong></button>'
+          : '<div></div>');
+
+      showView('reader');
+      el('readerBody').innerHTML = '<div class="loading-box">Mengambil isi laporan dari Supabase...</div>';
+
+      try {
+        var doc = state.docCache[item.docKey];
+        if (!doc) {
+          var rows = await sbFetch('/rest/v1/fin_settings?key=eq.' + encodeURIComponent(item.docKey) + '&select=value&limit=1');
+          doc = rows && rows[0] ? rows[0].value : null;
+          if (!doc || !doc.markdown) throw new Error('Isi dokumen belum tersedia.');
+          state.docCache[item.docKey] = doc;
+        }
+        var rendered = renderMarkdown(doc.markdown);
+        state.tocHeadings = rendered.toc;
+        el('readerBody').innerHTML = rendered.html;
+        // Fix escaped <br> tags inside blockquotes safely
+        el('readerBody').querySelectorAll('blockquote p').forEach(function (p) {
+          p.innerHTML = p.innerHTML.replace(/&lt;br&gt;/g, '<br>');
+        });
+        updateProgressBar();
+      } catch (err) {
+        el('readerBody').innerHTML = '<div class="empty-state">Gagal memuat edisi: ' + sec.escapeHtml(err.message) + '</div>';
+      }
+    }
+
+    function openToc() {
+      if (!state.tocHeadings.length) {
+        el('tocList').innerHTML = '<div style="color:var(--muted);padding:12px 6px;">Edisi ini tidak memiliki sub-bab.</div>';
+      } else {
+        el('tocList').innerHTML = state.tocHeadings.map(function (h) {
+          return '<button type="button" class="toc-item' + (h.level === 3 ? ' lvl3' : '') + '" data-jump-id="' + sec.escapeHtml(h.id) + '">' + sec.escapeHtml(h.text) + '</button>';
+        }).join('');
+      }
+      el('tocBackdrop').classList.add('open');
+    }
+
+    function updateProgressBar() {
+      if (el('readerView').classList.contains('hidden')) return;
+      var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      var maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var pct = Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100));
+      el('readProgressBar').style.width = pct.toFixed(1) + '%';
+    }
+
+    // ---- Events ----
+    el('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var btn = el('loginBtn');
+      var errEl = el('loginErr');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi Founder...';
+      try {
+        var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: String(el('loginEmail').value || '').trim().toLowerCase(),
+            password: String(el('loginPass').value || '')
+          })
+        });
+        if (!resp.ok) {
+          var ej = await resp.json().catch(function () { return {}; });
+          throw new Error(ej.error_description || ej.msg || 'Email atau password salah.');
+        }
+        var data = await resp.json();
+        var owner = await verifyOwner(data.access_token);
+        if (!owner) {
+          await fetch(SUPABASE_URL + '/auth/v1/logout', {
+            method: 'POST',
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + data.access_token }
+          }).catch(function () {});
+          throw new Error('Akses ditolak: halaman ini khusus Founder (finance_owners).');
+        }
+        saveSession({
+          email: owner.email,
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token || '',
+          expiresAt: Date.now() + ((Number(data.expires_in) || 3600) * 1000)
+        });
+        showView('inbox');
+        await loadIndexAndState();
+      } catch (err) {
+        errEl.textContent = err.message || 'Gagal login.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk & Buka Brief';
+      }
+    });
+
+    el('btnLogout').addEventListener('click', function () {
+      clearSession();
+      showView('login');
+      showToast('Anda telah keluar.');
+    });
+
+    el('btnRefresh').addEventListener('click', async function () {
+      state.docCache = {};
+      try {
+        await loadIndexAndState();
+        showToast('Arsip disinkronkan ✓');
+      } catch (err) {
+        showToast('Gagal memuat: ' + err.message);
+      }
+    });
+
+    el('btnThemeInbox').addEventListener('click', toggleTheme);
+    el('btnThemeReader').addEventListener('click', toggleTheme);
+    el('btnBackInbox').addEventListener('click', function () { showView('inbox'); });
+    el('btnOpenToc').addEventListener('click', openToc);
+    el('btnCloseToc').addEventListener('click', function () { el('tocBackdrop').classList.remove('open'); });
+    el('tocBackdrop').addEventListener('click', function (e) {
+      if (e.target === el('tocBackdrop')) el('tocBackdrop').classList.remove('open');
+    });
+    el('btnFontDown').addEventListener('click', function () { applyFontIdx(state.fontIdx - 1); });
+    el('btnFontUp').addEventListener('click', function () { applyFontIdx(state.fontIdx + 1); });
+    el('btnStarReader').addEventListener('click', function () { if (state.activeIssueId) toggleStar(state.activeIssueId); });
+    el('btnMarkRead').addEventListener('click', function () { if (state.activeIssueId) toggleRead(state.activeIssueId); });
+
+    el('btnSaveNote').addEventListener('click', async function () {
+      if (!state.activeIssueId) return;
+      var txt = el('noteInput').value.trim();
+      if (txt) state.userState.notes[state.activeIssueId] = txt;
+      else delete state.userState.notes[state.activeIssueId];
+      el('noteStatus').textContent = 'Menyimpan...';
+      try {
+        await persistUserState();
+        el('noteStatus').textContent = 'Tersimpan ✓';
+        showToast('Catatan tersimpan di Supabase');
+        renderInbox();
+      } catch (err) {
+        el('noteStatus').textContent = 'Gagal: ' + err.message;
+      }
+    });
+
+    document.addEventListener('click', async function (e) {
+      var starBtn = e.target.closest('[data-star-id]');
+      if (starBtn) {
+        e.stopPropagation();
+        toggleStar(starBtn.getAttribute('data-star-id'));
+        return;
+      }
+      var filterBtn = e.target.closest('[data-filter]');
+      if (filterBtn) {
+        state.activeFilter = filterBtn.getAttribute('data-filter');
+        renderInbox();
+        return;
+      }
+      var openBtn = e.target.closest('[data-open-id]');
+      if (openBtn) {
+        openIssue(openBtn.getAttribute('data-open-id'));
+        return;
+      }
+      var jumpBtn = e.target.closest('[data-jump-id]');
+      if (jumpBtn) {
+        el('tocBackdrop').classList.remove('open');
+        var target = document.getElementById(jumpBtn.getAttribute('data-jump-id'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      var copyBtn = e.target.closest('.btn-copy-code');
+      if (copyBtn) {
+        var wrap = copyBtn.closest('.code-wrap');
+        var code = wrap ? (wrap.querySelector('code') ? wrap.querySelector('code').textContent : '') : '';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(code);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          copyBtn.textContent = 'Tersalin ✓';
+          setTimeout(function () { copyBtn.textContent = 'Salin'; }, 1600);
+        } catch (_) {
+          showToast('Gagal menyalin otomatis');
+        }
+      }
+    });
+
+    window.addEventListener('scroll', updateProgressBar, { passive: true });
+
+    // ---- Boot ----
+    async function init() {
+      setGreeting();
+      try {
+        var savedTheme = localStorage.getItem(THEME_KEY);
+        applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+        var savedFont = Number(localStorage.getItem(FONT_KEY));
+        if (!isNaN(savedFont)) applyFontIdx(savedFont);
+      } catch (_) {
+        applyTheme('light');
+      }
+
+      var sess = loadSession();
+      if (!sess) {
+        showView('login');
+        return;
+      }
+      state.session = sess;
+      try {
+        var tok = await refreshTokenIfNeeded();
+        if (!tok) { showView('login'); return; }
+        var owner = await verifyOwner(tok);
+        if (!owner) { clearSession(); showView('login'); return; }
+        showView('inbox');
+        await loadIndexAndState();
+      } catch (_) {
+        showView('login');
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
