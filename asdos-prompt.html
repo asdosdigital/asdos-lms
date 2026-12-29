@@ -949,14 +949,24 @@
       padding: 0 2px;
     }
 
+    .duration-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
     .duration-badge-live {
-      font-size: 11.5px;
-      font-weight: 750;
-      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--brand-soft);
       border: 1px solid #BCDCE2;
       color: var(--brand-dark);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .direct-flow-hint {
@@ -2769,9 +2779,9 @@
     </div>
 
     <div class="field-block" id="durationFieldBlock">
-      <div class="field-head">
-        <label class="field-label" for="durationCustomInput">Durasi Target <small>geser 5–60 dtk atau ketik sendiri</small></label>
-        <span class="duration-badge-live" id="durationSummaryBadge">30 detik (3 adegan @ 10 dtk)</span>
+      <div class="duration-head">
+        <label class="field-label" for="durationCustomInput">Durasi Target</label>
+        <span class="duration-badge-live" id="durationSummaryBadge">3 klip &middot; 3&times;10 dtk</span>
       </div>
       <div class="duration-control-row">
         <div class="duration-num-wrap" title="Ketik durasi sendiri (boleh lebih dari 60 detik)">
@@ -2836,14 +2846,15 @@
         <div id="advCustomFieldsMount" style="display:flex;flex-direction:column;gap:12px;"></div>
 
         <div class="field-block" id="clipDurationBlock" style="gap:6px">
-          <span class="field-label" style="font-size:13px">Durasi per Adegan / Klip <small>default: 10 atau 15 dtk</small></span>
+          <span class="field-label" style="font-size:13px">Pembagian Durasi Klip <small>default: Otomatis (paling rapi)</small></span>
           <div class="chip-group" id="clipDurationChips">
+            <button type="button" class="opt-chip selected" data-clipsec="auto">Otomatis</button>
             <button type="button" class="opt-chip" data-clipsec="5">5 dtk (Hook)</button>
-            <button type="button" class="opt-chip" data-clipsec="8">8 dtk (Flow Native)</button>
-            <button type="button" class="opt-chip selected" data-clipsec="10">10 dtk</button>
+            <button type="button" class="opt-chip" data-clipsec="8">8 dtk (Flow)</button>
+            <button type="button" class="opt-chip" data-clipsec="10">10 dtk</button>
             <button type="button" class="opt-chip" data-clipsec="15">15 dtk</button>
           </div>
-          <span class="adv-field-hint" id="clipDurationHint"><strong>10 dtk/adegan:</strong> Maks 20–24 kata Bahasa Indonesia (2-Beat berurutan) + otomatis disertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.</span>
+          <span class="adv-field-hint" id="clipDurationHint"><strong>Otomatis (Rekomendasi):</strong> 10 dtk = 1 klip (10 dtk), 15 dtk = 1 klip (15 dtk), di atas 15 dtk otomatis dikombinasikan paling rapi (10/15/8 dtk) + disertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.</span>
         </div>
 
         <div class="field-block" id="bgSheetModeBlock" style="gap:6px">
@@ -3046,8 +3057,8 @@
 <script src="lms-db.js?v=20261218-ps23"></script>
 <script src="lms-core.js?v=20261218-ps23"></script>
 <script src="lms-nav.js?v=20261218-ps23"></script>
-<script src="studio-prompt-catalog.js?v=20261218-ps23"></script>
-<script src="studio-prompts-adapted.js?v=20261218-ps23"></script>
+<script src="studio-prompt-catalog.js?v=20261220-ps24"></script>
+<script src="studio-prompts-adapted.js?v=20261220-ps24"></script>
 <script>
   (function () {
     'use strict';
@@ -3106,10 +3117,11 @@
       format: 'Shorts / Reels 9:16',
       userTouchedFormat: false,
       userTouchedDuration: false,
+      userTouchedClipDuration: false,
       userTouchedVoice: false,
       durationSeconds: 30,
-      clipDuration: 10,
-      duration: '30 detik (3 adegan @ 10 dtk)',
+      clipDuration: 'auto',
+      duration: '3 klip \u00b7 3\u00d710 dtk',
       bgSheetMode: 'separate',
       voice: 'Hangat dan santai',
       characters: '',
@@ -3236,7 +3248,7 @@
         controls: {
           format: { enabled: true, default: 'Shorts / Reels 9:16', locked: false },
           totalDuration: { enabled: true, default: 30 },
-          clipDuration: { enabled: true, options: [5, 8, 10, 15], default: 10 },
+          clipDuration: { enabled: true, options: ['auto', 5, 8, 10, 15], default: 'auto' },
           bgSheetMode: { enabled: true, default: 'separate' },
           voice: { enabled: true, default: 'Hangat dan santai', allowNoVo: true },
           generationMode: { enabled: true, default: 'image_to_video' },
@@ -3431,15 +3443,19 @@
 
     function updateClipDurationHint() {
       if (!clipDurationHint) return;
+      if (state.clipDuration === 'auto' || !state.clipDuration || Number(state.clipDuration) <= 0) {
+        clipDurationHint.innerHTML = '<strong>Otomatis (Rekomendasi):</strong> 10 dtk = 1 klip (10 dtk), 15 dtk = 1 klip (15 dtk), di atas 15 dtk otomatis dikombinasikan paling rapi (10/15/8 dtk) + disertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
+        return;
+      }
       var c = Number(state.clipDuration) || 10;
       if (c <= 5) {
         clipDurationHint.innerHTML = '<strong>5 dtk (Hook Cepat):</strong> Maks 10–12 kata Indonesia &middot; 1-Beat aksi tunggal + resting endpoint (aman 1-pass semua mesin).';
       } else if (c <= 8) {
         clipDurationHint.innerHTML = '<strong>8 dtk (Flow / Veo Native):</strong> Maks 15–18 kata Indonesia &middot; 1 aksi utama + 1 micro-reaksi (optimal Google Flow single-pass).';
       } else if (c <= 10) {
-        clipDurationHint.innerHTML = '<strong>10 dtk (Default A):</strong> Maks 20–24 kata Indonesia &middot; wajib 2-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code>) + otomatis menyertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
+        clipDurationHint.innerHTML = '<strong>10 dtk (Manual):</strong> Maks 20–24 kata Indonesia &middot; wajib 2-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code>) + otomatis menyertakan <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
       } else {
-        clipDurationHint.innerHTML = '<strong>15 dtk (Default B):</strong> Maks 30–36 kata Indonesia &middot; wajib 3-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code> &rarr; <code>[10-15s]</code>) + <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
+        clipDurationHint.innerHTML = '<strong>15 dtk (Manual):</strong> Maks 30–36 kata Indonesia &middot; wajib 3-Beat (<code>[0-5s]</code> &rarr; <code>[5-10s]</code> &rarr; <code>[10-15s]</code>) + <em>[Opsi Pecah Google Flow 8 dtk]</em>.';
       }
     }
 
@@ -3568,8 +3584,9 @@
         if (!state.userTouchedVoice && controls.voice && controls.voice.default) {
           state.voice = controls.voice.default;
         }
-        if (controls.clipDuration && controls.clipDuration.default) {
-          state.clipDuration = Number(controls.clipDuration.default) || 10;
+        if (!state.userTouchedClipDuration) {
+          var isCustomAdminClip = Boolean(vid && vid.isCustom && controls.clipDuration && controls.clipDuration.default && controls.clipDuration.default !== 'auto' && Number(controls.clipDuration.default) >= 5);
+          state.clipDuration = isCustomAdminClip ? Number(controls.clipDuration.default) : 'auto';
         }
         if (controls.bgSheetMode && controls.bgSheetMode.default) {
           state.bgSheetMode = controls.bgSheetMode.default;
@@ -4446,7 +4463,16 @@
       state.topic = rec.topic || '';
       state.format = rec.format || (controls.format && controls.format.default) || 'Shorts / Reels 9:16';
       var parsedSec = Number(rec.durationSeconds) || parseInt(String(rec.duration || ''), 10) || 30;
-      state.clipDuration = Number(rec.clipDuration) || (controls.clipDuration && controls.clipDuration.default) || 10;
+      if (rec.clipDuration === 'auto' || rec.clipDuration === undefined || rec.clipDuration === null || rec.clipDuration === '') {
+        state.clipDuration = 'auto';
+        state.userTouchedClipDuration = false;
+      } else if (Number(rec.clipDuration) >= 5) {
+        state.clipDuration = Number(rec.clipDuration);
+        state.userTouchedClipDuration = true;
+      } else {
+        state.clipDuration = 'auto';
+        state.userTouchedClipDuration = false;
+      }
       state.bgSheetMode = rec.bgSheetMode === 'grid' ? 'grid' : 'separate';
       state.voice = rec.voice || 'Hangat dan santai';
       state.characters = rec.characters || rec.extraSubject || '';
@@ -4552,14 +4578,16 @@
 
     function formatDurationSummary(sec) {
       var s = Math.max(5, Math.min(600, Math.round(Number(sec) || 30)));
-      var schema = getActiveSchema();
-      var clipSec = Math.max(5, Number(state.clipDuration) || (schema.controls && schema.controls.clipDuration && schema.controls.clipDuration.default) || 10);
+      var clipPref = (state.clipDuration === 'auto' || !state.clipDuration || Number(state.clipDuration) <= 0)
+        ? 'auto'
+        : Math.max(5, Number(state.clipDuration));
       if (adaptedEngine && adaptedEngine.formatScenePlanBadge) {
-        return adaptedEngine.formatScenePlanBadge(s, clipSec);
+        return adaptedEngine.formatScenePlanBadge(s, clipPref);
       }
-      var scenes = (s <= clipSec ? 1 : Math.ceil(s / clipSec));
-      if (s <= clipSec) return s + ' detik (1 klip @ ' + s + ' dtk)';
-      return s + ' detik (' + scenes + ' adegan @ ' + clipSec + ' dtk)';
+      if (s <= 15) return '1 klip \u00b7 ' + s + ' dtk';
+      var clipNum = clipPref === 'auto' ? 10 : clipPref;
+      var scenes = Math.ceil(s / clipNum);
+      return scenes + ' klip \u00b7 ' + s + ' dtk';
     }
 
     function syncTargetFlowVisibility() {
@@ -4609,7 +4637,7 @@
         el.classList.toggle('selected', el.getAttribute('data-target') === state.targetMode);
       });
       document.querySelectorAll('#clipDurationChips .opt-chip').forEach(function (el) {
-        el.classList.toggle('selected', Number(el.getAttribute('data-clipsec')) === Number(state.clipDuration));
+        el.classList.toggle('selected', String(el.getAttribute('data-clipsec')) === String(state.clipDuration));
       });
       document.querySelectorAll('#bgSheetModeChips .opt-chip').forEach(function (el) {
         el.classList.toggle('selected', el.getAttribute('data-bgmode') === state.bgSheetMode);
@@ -4712,7 +4740,9 @@
       state.fieldValues = {};
       state.userTouchedFormat = false;
       state.userTouchedDuration = false;
+      state.userTouchedClipDuration = false;
       state.userTouchedVoice = false;
+      state.clipDuration = 'auto';
       state.voice = 'Hangat dan santai';
       state.targetMode = 'chatgpt_flow';
       state.includeOmniRevision = false;
@@ -5029,7 +5059,14 @@
     document.getElementById('clipDurationChips').addEventListener('click', function (e) {
       var c = e.target.closest('[data-clipsec]');
       if (!c) return;
-      state.clipDuration = Number(c.getAttribute('data-clipsec')) || 10;
+      var raw = c.getAttribute('data-clipsec');
+      if (raw === 'auto') {
+        state.clipDuration = 'auto';
+        state.userTouchedClipDuration = false;
+      } else {
+        state.clipDuration = Number(raw) || 10;
+        state.userTouchedClipDuration = true;
+      }
       updateClipDurationHint();
       setDurationSeconds(state.durationSeconds, true);
     });

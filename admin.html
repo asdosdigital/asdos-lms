@@ -2980,10 +2980,11 @@
                 <div>
                   <label for="inSchemaClipDuration">Durasi Default per Adegan:</label>
                   <select id="inSchemaClipDuration" onchange="syncAdminSchemaQuickControls()">
+                    <option value="auto" selected>Otomatis (Pintar 10 / 15 / 8 dtk)</option>
                     <option value="5">5 detik (Hook Cepat)</option>
                     <option value="8">8 detik (Flow Native)</option>
-                    <option value="10" selected>10 detik (Default A)</option>
-                    <option value="15">15 detik (Default B)</option>
+                    <option value="10">10 detik (Manual)</option>
+                    <option value="15">15 detik (Manual)</option>
                   </select>
                 </div>
                 <div>
@@ -3121,8 +3122,8 @@
 <script src="lms-security.js?v=20261218-ps23"></script>
 <script src="lms-db.js?v=20261218-ps23"></script>
 <script src="lms-core.js?v=20261218-ps23"></script>
-<script src="studio-prompt-catalog.js?v=20261218-ps23"></script>
-<script src="studio-prompts-adapted.js?v=20261218-ps23"></script>
+<script src="studio-prompt-catalog.js?v=20261220-ps24"></script>
+<script src="studio-prompts-adapted.js?v=20261220-ps24"></script>
 <script>
 // ==========================================================================
 // 1. ADMIN AUTHENTICATION (SUPABASE AUTH JWT + public.admin_users)
@@ -4899,7 +4900,8 @@ function populateAdminZeroCodeInputs() {
   });
 
   const clipSel = document.getElementById('inSchemaClipDuration');
-  if (clipSel) clipSel.value = String((controls.clipDuration && controls.clipDuration.default) || 10);
+  const rawClipDef = controls.clipDuration && controls.clipDuration.default;
+  if (clipSel) clipSel.value = (rawClipDef === 'auto' || !rawClipDef) ? 'auto' : String(rawClipDef);
 
   const compSel = document.getElementById('inSchemaCompileMode');
   if (compSel) compSel.value = s.compileMode === 'direct_template' ? 'direct_template' : 'engine_with_brief';
@@ -4921,8 +4923,9 @@ function syncAdminSchemaQuickControls() {
   if (!adminEditingSchema) applyAdminArchetypePreset('topic_explainer');
   const s = adminEditingSchema;
   s.controls = s.controls || {};
-  s.controls.clipDuration = Object.assign({}, s.controls.clipDuration || { enabled: true, options: [5, 8, 10, 15] }, {
-    default: Number(document.getElementById('inSchemaClipDuration')?.value || 10)
+  const rawClipSelVal = document.getElementById('inSchemaClipDuration')?.value || 'auto';
+  s.controls.clipDuration = Object.assign({}, s.controls.clipDuration || { enabled: true, options: ['auto', 5, 8, 10, 15] }, {
+    default: rawClipSelVal === 'auto' ? 'auto' : (Number(rawClipSelVal) || 10)
   });
   s.compileMode = document.getElementById('inSchemaCompileMode')?.value === 'direct_template' ? 'direct_template' : 'engine_with_brief';
   s.controls.generationMode = Object.assign({}, s.controls.generationMode || { enabled: true }, {

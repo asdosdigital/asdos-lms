@@ -19,12 +19,13 @@
       "voAudioPlacement": "separate_sfx_only",
       "bgSheetMode": "separate",
       "clipDurationOptions": [
+          "auto",
           5,
           8,
           10,
           15
       ],
-      "defaultClipDuration": 10
+      "defaultClipDuration": "auto"
   };
 
   var CORE_STUDIO_RULES = {
@@ -2013,31 +2014,99 @@
 
   function computeScenePlan(totalSec, preferredClipSec) {
     var total = Math.max(5, Math.min(600, Math.round(Number(totalSec) || 30)));
-    var clip = Math.max(5, Math.min(15, Math.round(Number(preferredClipSec) || 10)));
+    var isAuto = (
+      preferredClipSec === undefined ||
+      preferredClipSec === null ||
+      preferredClipSec === '' ||
+      preferredClipSec === 'auto' ||
+      Number(preferredClipSec) <= 0
+    );
+    var clip = isAuto ? 10 : Math.max(5, Math.min(15, Math.round(Number(preferredClipSec) || 10)));
     var durations = [];
 
-    if (total <= clip) {
-      durations = [total];
-    } else {
-      var fullCount = Math.floor(total / clip);
-      var rem = total % clip;
-      for (var i = 0; i < fullCount; i++) durations.push(clip);
-      if (rem > 0) {
-        if (rem < 5 && durations.length > 0) {
-          var lastDur = durations.pop();
-          var combined = lastDur + rem;
-          var partA = Math.ceil(combined / 2);
-          var partB = combined - partA;
-          if (partA <= 15 && partB >= 4) {
-            durations.push(partA, partB);
+    if (isAuto) {
+      if (total <= 15) {
+        durations = [total];
+      } else if (total % 5 === 0) {
+        if (total === 20) durations = [10, 10];
+        else if (total === 30) durations = [10, 10, 10];
+        else if (total === 40) durations = [10, 10, 10, 10];
+        else if (total === 50) durations = [10, 10, 10, 10, 10];
+        else {
+          var n15 = Math.floor(total / 15);
+          var rem15 = total % 15;
+          if (rem15 === 0) {
+            for (var i0 = 0; i0 < n15; i0++) durations.push(15);
+          } else if (rem15 === 10) {
+            for (var i1 = 0; i1 < n15; i1++) durations.push(15);
+            durations.push(10);
           } else {
-            durations.push(lastDur + rem);
+            // rem15 === 5 and total >= 35 => n15 >= 2
+            for (var i2 = 0; i2 < n15 - 1; i2++) durations.push(15);
+            durations.push(10, 10);
+          }
+        }
+      } else if (total === 16) {
+        durations = [8, 8];
+      } else if (total === 24) {
+        durations = [8, 8, 8];
+      } else if (total === 32) {
+        durations = [8, 8, 8, 8];
+      } else {
+        // Exact DP over [15, 10, 8] minimizing clip count
+        var coins = [15, 10, 8];
+        var dpCount = new Array(total + 1);
+        var dpCoin = new Array(total + 1);
+        dpCount[0] = 0;
+        for (var t = 1; t <= total; t++) {
+          dpCount[t] = 999999;
+          dpCoin[t] = 0;
+          for (var ci = 0; ci < coins.length; ci++) {
+            var cn = coins[ci];
+            if (t >= cn && dpCount[t - cn] + 1 < dpCount[t]) {
+              dpCount[t] = dpCount[t - cn] + 1;
+              dpCoin[t] = cn;
+            }
+          }
+        }
+        if (dpCount[total] < 999999) {
+          var curT = total;
+          while (curT > 0) {
+            durations.push(dpCoin[curT]);
+            curT -= dpCoin[curT];
           }
         } else {
-          durations.push(rem);
+          // Only 17, 19, 21, 22, 27, 29 cannot be represented by {15, 10, 8}
+          var halfA = Math.ceil(total / 2);
+          durations = [halfA, total - halfA];
+        }
+      }
+    } else {
+      if (total <= clip) {
+        durations = [total];
+      } else {
+        var fullCount = Math.floor(total / clip);
+        var rem = total % clip;
+        for (var i = 0; i < fullCount; i++) durations.push(clip);
+        if (rem > 0) {
+          if (rem < 5 && durations.length > 0) {
+            var lastDur = durations.pop();
+            var combined = lastDur + rem;
+            var partA = Math.ceil(combined / 2);
+            var partB = combined - partA;
+            if (partA <= 15 && partB >= 4) {
+              durations.push(partA, partB);
+            } else {
+              durations.push(combined);
+            }
+          } else {
+            durations.push(rem);
+          }
         }
       }
     }
+
+    durations.sort(function (a, b) { return b - a; });
 
     var sceneCount = durations.length;
     var firstD = durations[0];
@@ -2050,17 +2119,41 @@
       return 'maks ' + minW + '-' + maxW + ' kata ID (' + beats + ')';
     }
 
+    var groups = [];
+    durations.forEach(function (d) {
+      if (groups.length > 0 && groups[groups.length - 1].dur === d) {
+        groups[groups.length - 1].count++;
+      } else {
+        groups.push({ dur: d, count: 1 });
+      }
+    });
+
+    var compactFormula = durations.length === 1
+      ? (durations[0] + ' dtk')
+      : (groups.map(function (g) {
+          return g.count > 1 ? (g.count + '\u00d7' + g.dur) : String(g.dur);
+        }).join(' + ') + ' dtk');
+
+    var badgeText = durations.length === 1
+      ? ('1 klip \u00b7 ' + durations[0] + ' dtk')
+      : (sceneCount + ' klip \u00b7 ' + compactFormula);
+
+    if (badgeText.length > 28 && groups.length > 1) {
+      var tightFormula = groups.map(function (g) {
+        return g.count > 1 ? (g.count + '\u00d7' + g.dur) : String(g.dur);
+      }).join('+') + ' dtk';
+      badgeText = sceneCount + ' klip \u00b7 ' + tightFormula;
+    }
+
     var breakdownParts = durations.map(function (d, idx) {
       return 'Adegan ' + (idx + 1) + ': ' + d + ' dtk';
     });
 
-    var badgeText = uniform
-      ? (total + ' detik (' + sceneCount + ' adegan @ ' + firstD + ' dtk)')
-      : (total + ' detik (' + breakdownParts.join(' + ') + ')');
-
     var breakdownText = uniform
       ? (sceneCount + ' adegan @ ' + firstD + ' dtk = tepat ' + total + ' dtk')
-      : (sceneCount + ' adegan (' + breakdownParts.join(' + ') + ' = tepat ' + total + ' dtk)');
+      : (sceneCount <= 6
+          ? (sceneCount + ' adegan (' + breakdownParts.join(' + ') + ' = tepat ' + total + ' dtk)')
+          : (sceneCount + ' adegan (' + compactFormula + ' = tepat ' + total + ' dtk)'));
 
     var perSceneRules = durations.map(function (d, idx) {
       var flowSplitNote = d >= 10
@@ -2071,10 +2164,12 @@
 
     return {
       totalSec: total,
-      preferredClipSec: clip,
+      preferredClipSec: isAuto ? 'auto' : clip,
+      isAuto: isAuto,
       sceneCount: sceneCount,
       durations: durations,
       uniform: uniform,
+      compactFormula: compactFormula,
       badgeText: badgeText,
       breakdownText: breakdownText,
       perSceneRules: perSceneRules
@@ -2150,10 +2245,13 @@
         : (opts.format || (controls.format && controls.format.default) || 'Shorts / Reels 9:16')
     );
 
-    var clipDefault = (controls.clipDuration && controls.clipDuration.default) ? controls.clipDuration.default : GLOBAL_STUDIO_DEFAULTS.defaultClipDuration;
-    var clipSec = Math.max(5, Math.round(Number(opts.clipDuration) || clipDefault || 10));
+    var rawClipOpt = opts.clipDuration;
+    var clipPref = (rawClipOpt === 'auto' || rawClipOpt === '' || rawClipOpt === null || rawClipOpt === undefined)
+      ? 'auto'
+      : (Number(rawClipOpt) >= 5 ? Math.min(15, Math.round(Number(rawClipOpt))) : 'auto');
     var totalSec = Math.max(5, Math.min(600, Math.round(Number(opts.durationSeconds) || parseInt(String(opts.duration || ''), 10) || (controls.totalDuration && controls.totalDuration.default) || 30)));
-    var scenePlan = computeScenePlan(totalSec, clipSec);
+    var scenePlan = computeScenePlan(totalSec, clipPref);
+    var clipSec = scenePlan.durations[0] || 10;
     var sceneCount = scenePlan.sceneCount;
 
     var bgDefault = (controls.bgSheetMode && controls.bgSheetMode.default) || GLOBAL_STUDIO_DEFAULTS.bgSheetMode || 'separate';
@@ -2279,7 +2377,7 @@
 
     projectLines.push('- Format Rasio: ' + formatText);
     projectLines.push('- Target Durasi Total: ' + totalSec + ' detik (WAJIB TEPAT)');
-    projectLines.push('- Durasi Klip Maksimum Pilihan User: ' + clipSec + ' detik');
+    projectLines.push('- Mode Pembagian Klip: ' + (scenePlan.isAuto ? 'Otomatis Pintar (10/15/8 dtk paling rapi)' : ('Manual ' + scenePlan.preferredClipSec + ' dtk/klip')));
     projectLines.push('- Rencana Pembagian Adegan Pasti: ' + scenePlan.breakdownText);
     projectLines.push('- Mode Background Sheet: ' + (bgSheetMode === 'grid' ? 'Gabung 1 Grid (Hemat Kredit)' : 'Pisah per Lokasi (1 Lokasi = 1 Gambar — Default)'));
     projectLines.push('- Mode Generasi Video: ' + (generationMode === 'text_to_video'
