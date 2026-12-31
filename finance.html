@@ -1534,6 +1534,79 @@
     if (e.target === el('modalBackdrop')) closeModal();
   });
 
+  function parseFlexPrice(raw) {
+    var s = String(raw || '').trim().toLowerCase().replace(/^rp\s*/i, '').replace(/\s+/g, '');
+    if (!s) return 0;
+    var mult = 1;
+    if (/(jt|juta)$/.test(s)) { mult = 1000000; s = s.replace(/(jt|juta)$/, '').replace(',', '.'); }
+    else if (/(rb|ribu|k)$/.test(s)) { mult = 1000; s = s.replace(/(rb|ribu|k)$/, '').replace(',', '.'); }
+    else { s = s.replace(/\./g, '').replace(/,/g, ''); }
+    var n = Number(s);
+    if (!isFinite(n) || n <= 0) return 0;
+    return Math.round(n * mult);
+  }
+
+  function parseFlexDate(raw, fallbackDate) {
+    var s = String(raw || '').trim();
+    if (!s) return fallbackDate;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    var m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (m) {
+      return m[3] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[1]).padStart(2, '0');
+    }
+    var m2 = s.match(/^(\d{1,2})\s*(des|desember|dec|nov|november|okt|oktober|oct|sep|september|agu|agustus|aug|jul|juli|jun|juni|mei|may|apr|april|mar|maret|feb|februari|jan|januari)(?:\s*(\d{4}))?$/i);
+    if (m2) {
+      var mmap = { jan:'01', januari:'01', feb:'02', februari:'02', mar:'03', maret:'03', apr:'04', april:'04', mei:'05', may:'05', jun:'06', juni:'06', jul:'07', juli:'07', agu:'08', agustus:'08', aug:'08', sep:'09', september:'09', okt:'10', oktober:'10', oct:'10', nov:'11', november:'11', des:'12', desember:'12', dec:'12' };
+      var yr = m2[3] || fallbackDate.slice(0, 4);
+      var mo = mmap[m2[2].toLowerCase()] || fallbackDate.slice(5, 7);
+      return yr + '-' + mo + '-' + String(m2[1]).padStart(2, '0');
+    }
+    return '';
+  }
+
+  function parseBatchManualLines(rawText, fallbackDate) {
+    var lines = String(rawText || '').split(/\r?\n/);
+    var valid = [];
+    var errors = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      var parts = line.split(/[|,;\t]/).map(function(x) { return x.trim(); });
+      if (parts.length < 3) {
+        errors.push('Baris ' + (i + 1) + ': minimal 3 kolom (Tanggal | Jumlah | Harga)');
+        continue;
+      }
+      var dt = parseFlexDate(parts[0], fallbackDate);
+      if (!dt) {
+        errors.push('Baris ' + (i + 1) + ': tanggal tidak valid (' + parts[0] + ')');
+        continue;
+      }
+      var qty = Math.round(Number(String(parts[1]).replace(/[^\d]/g, '') || 0));
+      if (!isFinite(qty) || qty < 1 || qty > 200) {
+        errors.push('Baris ' + (i + 1) + ': jumlah orang harus 1–200');
+        continue;
+      }
+      var price = parseFlexPrice(parts[2]);
+      if (price <= 0) {
+        errors.push('Baris ' + (i + 1) + ': harga tidak valid (' + parts[2] + ')');
+        continue;
+      }
+      var extra = parts.slice(3).join(' ').trim();
+      var emailMatch = extra.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+      var email = emailMatch ? emailMatch[0].toLowerCase() : '';
+      var nameOnly = extra.replace(email, '').trim();
+      valid.push({
+        date: dt,
+        qty: qty,
+        price: price,
+        name: nameOnly || '-',
+        email: email,
+        phone: ''
+      });
+    }
+    return { valid: valid, errors: errors };
+  }
+
   el('btnOpenAddSale').addEventListener('click', async function() {
     var prods = await ensureProducts(false);
     var wallets = await ensureWallets(false);
@@ -1546,66 +1619,207 @@
     for (var j = 0; j < wallets.length; j++) {
       walOpts += '<option value="' + sec.escapeHtml(wallets[j].id) + '"' + (wallets[j].code === 'BANK_BISNIS' ? ' selected' : '') + '>' + sec.escapeHtml(wallets[j].name) + '</option>';
     }
-    openModal('Catat Transaksi Manual WA',
+
+    openModal('Catat Transaksi Manual WA (Batch & Tanpa Nama)',
+      '<div style="display:flex;gap:6px;margin-bottom:14px">' +
+        '<button type="button" id="mTabSingle" class="btn btn-sm btn-primary">Form Cepat (1 Tanggal)</button>' +
+        '<button type="button" id="mTabBatch" class="btn btn-sm">Paste Daftar (Banyak Tanggal)</button>' +
+      '</div>' +
       '<form id="formAddSale">' +
         '<div class="form-grid">' +
           '<div class="field"><label>Tanggal</label><input id="fSaleDate" class="input" type="date" value="' + today + '" required></div>' +
           '<div class="field"><label>Produk Standar</label><select id="fSaleProd" class="select">' + prodOpts + '</select></div>' +
-          '<div class="field"><label>Nama Customer</label><input id="fSaleCust" class="input" type="text" required placeholder="Nama pembeli"></div>' +
-          '<div class="field"><label>Email / No. WA</label><input id="fSaleContact" class="input" type="text" placeholder="email@gmail.com / 0812..."></div>' +
-          '<div class="field"><label>Harga Jual (Rp)</label><input id="fSalePrice" class="input" type="number" min="0" value="' + (prods[0] ? prods[0].default_price : 99000) + '" required></div>' +
-          '<div class="field"><label>Modal / COGS (Rp)</label><input id="fSaleCogs" class="input" type="number" min="0" value="' + (prods[0] ? prods[0].default_cogs : 0) + '" required></div>' +
+          '<div class="field"><label>Jumlah Orang (Qty)</label><input id="fSaleQty" class="input" type="number" min="1" max="200" value="1" required></div>' +
+          '<div class="field"><label>Harga per Orang (Rp)</label><input id="fSalePrice" class="input" type="number" min="0" value="' + (prods[0] ? prods[0].default_price : 99000) + '" required></div>' +
+          '<div class="field"><label>Modal per Orang (Rp)</label><input id="fSaleCogs" class="input" type="number" min="0" value="' + (prods[0] ? prods[0].default_cogs : 0) + '" required></div>' +
           '<div class="field"><label>Masuk Dompet</label><select id="fSaleWallet" class="select">' + walOpts + '</select></div>' +
-          '<div class="field"><label>Catatan</label><input id="fSaleNotes" class="input" type="text" value="Chat WA"></div>' +
+          '<div class="field"><label>Nama Customer (Opsional)</label><input id="fSaleCust" class="input" type="text" placeholder="Kosongkan jika tanpa nama; pisah koma jika banyak"></div>' +
+          '<div class="field"><label>Email / No. WA (Opsional)</label><input id="fSaleContact" class="input" type="text" placeholder="Opsional; pisah koma jika banyak"></div>' +
         '</div>' +
+        '<div class="field" style="margin-top:10px"><label>Catatan</label><input id="fSaleNotes" class="input" type="text" value="Chat WA"></div>' +
+        '<div id="fSaleTotalBox" style="margin-top:10px;padding:9px 12px;border-radius:10px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;font-size:13px"></div>' +
         '<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">' +
           '<button id="btnSubmitSale" type="submit" class="btn btn-primary">Simpan Transaksi</button>' +
         '</div>' +
+      '</form>' +
+      '<form id="formBatchSale" class="hidden">' +
+        '<div class="form-grid" style="margin-bottom:10px">' +
+          '<div class="field"><label>Produk Standar</label><select id="fBatchProd" class="select">' + prodOpts + '</select></div>' +
+          '<div class="field"><label>Masuk Dompet</label><select id="fBatchWallet" class="select">' + walOpts + '</select></div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label>Tempel Daftar (format: <code>Tanggal | Jumlah | Harga | Nama/Email Opsional</code>)</label>' +
+          '<textarea id="fBatchText" class="textarea" rows="6" placeholder="2026-12-05 | 3 | 119rb&#10;14 Des | 2 | 129000&#10;20-12-2026 | 1 | 129rb | Budi budi@gmail.com"></textarea>' +
+        '</div>' +
+        '<div id="fBatchPreview" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#FAF6EE;border:1px solid var(--line);font-size:12.5px;color:var(--muted)">Ketik atau tempel baris di atas untuk melihat preview otomatis.</div>' +
+        '<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">' +
+          '<button id="btnSubmitBatchSale" type="submit" class="btn btn-primary" disabled>Simpan Semua Baris</button>' +
+        '</div>' +
       '</form>'
     );
+
+    function updateSingleTotal() {
+      var q = Math.max(1, Math.min(200, Math.round(Number(el('fSaleQty').value || 1))));
+      var p = Math.max(0, Math.round(Number(el('fSalePrice').value || 0)));
+      el('fSaleTotalBox').textContent = 'Total: ' + q + ' orang x ' + rp(p) + ' = ' + rp(q * p) + ' (akan disimpan sebagai ' + q + ' baris member rapi)';
+    }
+    updateSingleTotal();
+
+    el('mTabSingle').addEventListener('click', function() {
+      el('formAddSale').classList.remove('hidden');
+      el('formBatchSale').classList.add('hidden');
+      el('mTabSingle').classList.add('btn-primary');
+      el('mTabBatch').classList.remove('btn-primary');
+    });
+    el('mTabBatch').addEventListener('click', function() {
+      el('formAddSale').classList.add('hidden');
+      el('formBatchSale').classList.remove('hidden');
+      el('mTabBatch').classList.add('btn-primary');
+      el('mTabSingle').classList.remove('btn-primary');
+    });
+
     el('fSaleProd').addEventListener('change', function() {
       var opt = this.options[this.selectedIndex];
       el('fSalePrice').value = opt.getAttribute('data-price') || 0;
       el('fSaleCogs').value = opt.getAttribute('data-cogs') || 0;
+      updateSingleTotal();
     });
+    el('fSaleQty').addEventListener('input', updateSingleTotal);
+    el('fSalePrice').addEventListener('input', updateSingleTotal);
+
     el('formAddSale').addEventListener('submit', async function(e) {
       e.preventDefault();
       var btn = el('btnSubmitSale');
       btn.disabled = true;
       try {
         var selOpt = el('fSaleProd').options[el('fSaleProd').selectedIndex];
-        var contact = String(el('fSaleContact').value || '').trim();
         var line = selOpt.getAttribute('data-line') || 'KELAS';
-        var body = {
-          trx_code: '',
-          trx_date: el('fSaleDate').value + 'T12:00:00+07:00',
-          source: 'MANUAL_WA',
-          customer_name: String(el('fSaleCust').value || '').trim(),
-          customer_email: contact.indexOf('@') !== -1 ? contact.toLowerCase() : '',
-          customer_phone: contact.indexOf('@') === -1 ? contact : '',
-          product_id: el('fSaleProd').value,
-          raw_product_name: selOpt.getAttribute('data-name') || 'Produk Manual',
-          business_line: line,
-          qty: 1,
-          gross_amount: Number(el('fSalePrice').value || 0),
-          voucher_discount: 0,
-          affiliate_fee: 0,
-          platform_fee: 0,
-          platform_fee_is_estimated: false,
-          cogs_amount: Number(el('fSaleCogs').value || 0),
-          wallet_id: el('fSaleWallet').value,
-          status: 'SUCCESS',
-          is_member_entry: line === 'KELAS',
-          notes: String(el('fSaleNotes').value || '').trim()
-        };
+        var prodId = el('fSaleProd').value;
+        var prodName = selOpt.getAttribute('data-name') || 'Produk Manual';
+        var walId = el('fSaleWallet').value;
+        var dtIso = el('fSaleDate').value + 'T12:00:00+07:00';
+        var qty = Math.max(1, Math.min(200, Math.round(Number(el('fSaleQty').value || 1))));
+        var unitPrice = Math.max(0, Math.round(Number(el('fSalePrice').value || 0)));
+        var unitCogs = Math.max(0, Math.round(Number(el('fSaleCogs').value || 0)));
+        var notes = String(el('fSaleNotes').value || '').trim() || 'Chat WA';
+        var names = String(el('fSaleCust').value || '').split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+        var contacts = String(el('fSaleContact').value || '').split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+
+        var rows = [];
+        for (var idx = 0; idx < qty; idx++) {
+          var cname = names[idx] || (names.length === 1 && qty === 1 ? names[0] : '-');
+          var ccont = contacts[idx] || (contacts.length === 1 && qty === 1 ? contacts[0] : '');
+          rows.push({
+            trx_code: '',
+            trx_date: dtIso,
+            source: 'MANUAL_WA',
+            customer_name: cname || '-',
+            customer_email: ccont.indexOf('@') !== -1 ? ccont.toLowerCase() : '',
+            customer_phone: ccont.indexOf('@') === -1 ? ccont : '',
+            product_id: prodId,
+            raw_product_name: prodName,
+            business_line: line,
+            qty: 1,
+            gross_amount: unitPrice,
+            voucher_discount: 0,
+            affiliate_fee: 0,
+            platform_fee: 0,
+            platform_fee_is_estimated: false,
+            cogs_amount: unitCogs,
+            wallet_id: walId,
+            status: 'SUCCESS',
+            is_member_entry: line === 'KELAS',
+            notes: notes
+          });
+        }
+
         await sbFetch('/rest/v1/fin_transactions', {
           method: 'POST',
           headers: { Prefer: 'return=minimal' },
-          body: JSON.stringify(body)
+          body: JSON.stringify(rows)
         });
         invalidateFinanceCache();
         closeModal();
-        showToast('Transaksi manual berhasil disimpan.', 'ok');
+        showToast(qty + ' transaksi manual (' + rp(qty * unitPrice) + ') berhasil disimpan.', 'ok');
+        await renderLedger();
+      } catch (err) {
+        showToast(err.message, 'err');
+        btn.disabled = false;
+      }
+    });
+
+    var lastBatchParsed = { valid: [], errors: [] };
+    function updateBatchPreview() {
+      lastBatchParsed = parseBatchManualLines(el('fBatchText').value, today);
+      var totalPeople = 0;
+      var totalAmt = 0;
+      for (var i = 0; i < lastBatchParsed.valid.length; i++) {
+        totalPeople += lastBatchParsed.valid[i].qty;
+        totalAmt += lastBatchParsed.valid[i].qty * lastBatchParsed.valid[i].price;
+      }
+      var msg = '<strong>Preview:</strong> ' + lastBatchParsed.valid.length + ' baris valid • <strong>' + totalPeople + ' orang</strong> • Total <strong>' + rp(totalAmt) + '</strong>';
+      if (lastBatchParsed.errors.length > 0) {
+        msg += '<div style="margin-top:6px;color:var(--danger)">' + sec.escapeHtml(lastBatchParsed.errors.slice(0, 4).join(' | ')) + '</div>';
+      }
+      el('fBatchPreview').innerHTML = msg;
+      el('btnSubmitBatchSale').disabled = totalPeople === 0 || totalPeople > 300;
+    }
+    el('fBatchText').addEventListener('input', updateBatchPreview);
+
+    el('formBatchSale').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var btn = el('btnSubmitBatchSale');
+      btn.disabled = true;
+      try {
+        var parsed = parseBatchManualLines(el('fBatchText').value, today);
+        if (parsed.valid.length === 0) throw new Error('Belum ada baris valid untuk disimpan.');
+        var selOpt = el('fBatchProd').options[el('fBatchProd').selectedIndex];
+        var line = selOpt.getAttribute('data-line') || 'KELAS';
+        var prodId = el('fBatchProd').value;
+        var prodName = selOpt.getAttribute('data-name') || 'Produk Manual';
+        var unitCogs = Math.max(0, Math.round(Number(selOpt.getAttribute('data-cogs') || 0)));
+        var walId = el('fBatchWallet').value;
+
+        var rows = [];
+        var totalAmt = 0;
+        for (var i = 0; i < parsed.valid.length; i++) {
+          var item = parsed.valid[i];
+          for (var k = 0; k < item.qty; k++) {
+            if (rows.length >= 300) break;
+            rows.push({
+              trx_code: '',
+              trx_date: item.date + 'T12:00:00+07:00',
+              source: 'MANUAL_WA',
+              customer_name: item.name || '-',
+              customer_email: item.email || '',
+              customer_phone: item.phone || '',
+              product_id: prodId,
+              raw_product_name: prodName,
+              business_line: line,
+              qty: 1,
+              gross_amount: item.price,
+              voucher_discount: 0,
+              affiliate_fee: 0,
+              platform_fee: 0,
+              platform_fee_is_estimated: false,
+              cogs_amount: unitCogs,
+              wallet_id: walId,
+              status: 'SUCCESS',
+              is_member_entry: line === 'KELAS',
+              notes: 'Batch Paste Manual WA'
+            });
+            totalAmt += item.price;
+          }
+        }
+
+        await sbFetch('/rest/v1/fin_transactions', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify(rows)
+        });
+        invalidateFinanceCache();
+        closeModal();
+        showToast(rows.length + ' member TF manual (' + rp(totalAmt) + ') berhasil disimpan.', 'ok');
         await renderLedger();
       } catch (err) {
         showToast(err.message, 'err');
