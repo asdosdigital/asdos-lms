@@ -398,7 +398,7 @@
               "label": "Topic / Explainer",
               "description": "Fakta unik, edukasi, penampang 3D, mini-dokumenter, ASMR miniatur, resep, kuis, dan fallback prompt komunitas.",
               "compileMode": "engine_with_brief",
-              "refSheetPolicy": "universal_char_and_bg",
+              "refSheetPolicy": "none",
               "fields": {
                   "primary": {
                       "key": "topic",
@@ -410,14 +410,14 @@
                       "placement": "main"
                   },
                   "characters": {
-                      "enabled": true,
+                      "enabled": false,
                       "label": "Karakter / Pemandu (Opsional)",
                       "briefLabel": "Karakter / Pemandu Visual",
                       "placeholder": "Contoh: Kak Nara (wanita muda ramah pakai kacamata & jaket kuning)",
                       "placement": "advanced"
                   },
                   "locations": {
-                      "enabled": true,
+                      "enabled": false,
                       "label": "Latar Tempat / Diorama (Opsional)",
                       "briefLabel": "Latar Tempat / Visual Lingkungan",
                       "placeholder": "Contoh: Observatorium langit terbuka di atas bukit saat sore cerah",
@@ -3525,7 +3525,7 @@
               "version": 1,
               "archetype": "story_character",
               "compileMode": "engine_with_brief",
-              "refSheetPolicy": "universal_char_and_bg",
+              "refSheetPolicy": "none",
               "fields": {
                   "primary": {
                       "key": "topic",
@@ -3537,14 +3537,14 @@
                       "placement": "main"
                   },
                   "characters": {
-                      "enabled": true,
+                      "enabled": false,
                       "label": "Sosok / Karakter Visual (Opsional)",
                       "briefLabel": "Sosok Visual (1 Sheet jika ada tokoh utama)",
                       "placeholder": "Contoh: Wanita berhijab pastel duduk tenang menatap jendela berhujan, atau fokus visual alam tenang",
                       "placement": "main"
                   },
                   "locations": {
-                      "enabled": true,
+                      "enabled": false,
                       "label": "Suasana Alam / Tempat Tenang",
                       "briefLabel": "Suasana Alam & Tempat Refleksi",
                       "placeholder": "Contoh: Dermaga kayu danau berkabut saat matahari terbit dengan secangkir teh hangat mengepul",

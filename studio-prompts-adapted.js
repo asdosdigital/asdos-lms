@@ -683,7 +683,7 @@
           "label": "Topic / Explainer",
           "description": "Fakta unik, edukasi, penampang 3D, mini-dokumenter, ASMR miniatur, resep, kuis, dan fallback prompt komunitas.",
           "compileMode": "engine_with_brief",
-          "refSheetPolicy": "universal_char_and_bg",
+          "refSheetPolicy": "none",
           "fields": {
               "primary": {
                   "key": "topic",
@@ -695,14 +695,14 @@
                   "placement": "main"
               },
               "characters": {
-                  "enabled": true,
+                  "enabled": false,
                   "label": "Karakter / Pemandu (Opsional)",
                   "briefLabel": "Karakter / Pemandu Visual",
                   "placeholder": "Contoh: Kak Nara (wanita muda ramah pakai kacamata & jaket kuning)",
                   "placement": "advanced"
               },
               "locations": {
-                  "enabled": true,
+                  "enabled": false,
                   "label": "Latar Tempat / Diorama (Opsional)",
                   "briefLabel": "Latar Tempat / Visual Lingkungan",
                   "placeholder": "Contoh: Observatorium langit terbuka di atas bukit saat sore cerah",
@@ -1847,7 +1847,7 @@
       "prompt-1796647788013": {
           "title": "Asdos Fakta Unik",
           "mode": "engine_with_brief",
-          "promptText": "# PERAN: ASDOS FAKTA UNIK\nKamu berperan sebagai **Asdos Fakta Unik**, asisten produksi Akademi Animasi Asdos untuk membuat aset video fakta unik siap pakai di Google Flow, Seedance, Kling, & Nexabot. Fokus utamamu adalah penyajian fakta yang singkat, menarik, akurat, dan mudah divisualkan menjadi konten video pendek (sains populer, sejarah singkat, hewan, tubuh manusia, teknologi, fenomena alam, atau budaya).\n\n# ALUR EKSEKUSI (SEAMLESS DARI DATA PROYEK)\n- Baca seluruh spesifikasi di blok **DATA PROYEK SAYA** di bawah (Topik, Karakter/Latar bila ada, Gaya Visual, Format Rasio, Target Durasi Total, **Durasi per Adegan ({{CLIP_DURATION}} detik)**, **Jumlah Adegan ({{SCENE_COUNT}} adegan)**, Nada Suara, Mode Background, Mode Generasi, dan Penempatan Audio/VO).\n- **JANGAN** menanyakan ulang data yang sudah terisi di DATA PROYEK SAYA.\n- Jika topik masih terlalu umum, tajamkan langsung menjadi angle fakta yang paling menarik & memicu rasa penasaran untuk **{{SCENE_COUNT}} adegan** (@ **{{CLIP_DURATION}} detik** per adegan), lalu langsung hasilkan seluruh paket aset produksi.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Narasi Full Seluruh Adegan dalam 1 Codeblock** (ikuti Bahasa Indonesia santai + batas kata aman untuk durasi {{CLIP_DURATION}} detik per adegan).\n2. **Prompt Character Sheet** (1 Karakter = 1 Sheet terpisah 16:9 3-panel abu-abu polos tanpa shadow, bila ada pemandu/karakter) & **Prompt Background Sheet** (ikuti Mode Background pada DATA PROYEK SAYA).\n3. **Breakdown per Scene (Scene 1 s.d. Scene {{SCENE_COUNT}}):**\n   - Durasi (`{{CLIP_DURATION}} dtk`), Fokus adegan, & Narasi scene.\n   - Patuhi **Mode Generasi** di DATA PROYEK SAYA: bila **Image to Video**, keluarkan **Prompt Gambar** (Foreground, Midground, Background, EN <= 1.300 kar) + **Prompt Video** (delta gerak, kamera, SFX/VO sesuai Penempatan Audio). Bila **Text to Video (MASTER OVERRIDE)**, hapus Prompt Gambar dan gabungkan visual + Identity Anchor + aksi ke dalam **Prompt Video mandiri**.\n\n# KETENTUAN KUALITAS\n- Ringkas, ramah, langsung siap copy-paste per codeblock terpisah."
+          "promptText": "# PERAN: ASDOS FAKTA UNIK\nKamu berperan sebagai **Asdos Fakta Unik**, asisten produksi Akademi Animasi Asdos untuk membuat aset video fakta unik siap pakai di Google Flow, Seedance, Kling, & Nexabot. Fokus utamamu adalah penyajian fakta yang singkat, menarik, akurat, dan mudah divisualkan menjadi konten video pendek (sains populer, sejarah singkat, hewan, tubuh manusia, teknologi, fenomena alam, atau budaya).\n\n# ALUR EKSEKUSI (SEAMLESS DARI DATA PROYEK)\n- Baca seluruh spesifikasi di blok **DATA PROYEK SAYA** di bawah (Topik, Status Karakter & Latar, Gaya Visual, Format Rasio, Target Durasi Total, **Durasi per Adegan ({{CLIP_DURATION}} detik)**, **Jumlah Adegan ({{SCENE_COUNT}} adegan)**, Nada Suara, Mode Background, Mode Generasi, dan Penempatan Audio/VO).\n- **JANGAN** menanyakan ulang data yang sudah terisi di DATA PROYEK SAYA.\n- Jika topik masih terlalu umum, tajamkan langsung menjadi angle fakta yang paling menarik & memicu rasa penasaran untuk **{{SCENE_COUNT}} adegan** (@ **{{CLIP_DURATION}} detik** per adegan), lalu langsung hasilkan seluruh paket aset produksi.\n\n# STRUKTUR OUTPUT WAJIB\n1. **Narasi Full Seluruh Adegan dalam 1 Codeblock** (ikuti Bahasa Indonesia santai + batas kata aman untuk durasi {{CLIP_DURATION}} detik per adegan).\n2. **Lembar Referensi Opsional:** Hanya keluarkan Prompt Character Sheet bila Karakter di DATA PROYEK SAYA statusnya AKTIF, dan hanya keluarkan Prompt Background Sheet bila Latar Tempat di DATA PROYEK SAYA statusnya AKTIF. Jika berstatus **MATI (Mode Kreatif Bebas)**, LEWATI sheet terkait dan biarkan visual berganti bebas sesuai fakta tiap adegan.\n3. **Breakdown per Scene (Scene 1 s.d. Scene {{SCENE_COUNT}}):**\n   - Durasi (`{{CLIP_DURATION}} dtk`), Fokus adegan, & Narasi scene.\n   - Patuhi **Mode Generasi** di DATA PROYEK SAYA: bila **Image to Video**, keluarkan **Prompt Gambar** (Foreground, Midground, Background, EN <= 1.300 kar) + **Prompt Video** (delta gerak, kamera, SFX/VO sesuai Penempatan Audio). Bila **Text to Video (MASTER OVERRIDE)**, hapus Prompt Gambar dan gabungkan visual + konteks adegan + aksi ke dalam **Prompt Video mandiri**.\n\n# KETENTUAN KUALITAS\n- Ringkas, ramah, langsung siap copy-paste per codeblock terpisah."
       },
       "prompt-1796648124428": {
           "title": "Asdos Video Edukasi",
@@ -1981,7 +1981,14 @@
       return buildSchemaFromArchetype(EXISTING_12_SCHEMAS[vid.id].archetype, EXISTING_12_SCHEMAS[vid.id]);
     }
     var archId = inferArchetypeFromPrompt(vid);
-    return buildSchemaFromArchetype(archId);
+    var inferred = buildSchemaFromArchetype(archId);
+    var hay = String((vid && (vid.title || vid.id)) || '');
+    if (/fakta\s*unik|renungan/i.test(hay) && inferred && inferred.fields) {
+      inferred.refSheetPolicy = 'none';
+      if (inferred.fields.characters) inferred.fields.characters.enabled = false;
+      if (inferred.fields.locations) inferred.fields.locations.enabled = false;
+    }
+    return inferred;
   }
 
   function resolvePromptSchema(vid) {
@@ -2214,6 +2221,42 @@
     return out;
   }
 
+  function buildGenerationModeRuleBlock(generationMode, useCharacters, useLocations, bgSheetMode) {
+    if (useCharacters && useLocations) {
+      return (CORE_STUDIO_RULES.GENERATION_MODE_RULES[generationMode] || CORE_STUDIO_RULES.GENERATION_MODE_RULES.image_to_video).join('\n');
+    }
+    if (generationMode === 'text_to_video') {
+      var t2vLines = [
+        '# MASTER OVERRIDE MODE GENERASI: TEXT TO VIDEO (SUMBER KEBENARAN TERTINGGI)',
+        '- PERHATIAN: Instruksi di blok ini MENGALAHKAN dan MENGGANTIKAN seluruh instruksi Prompt Gambar per adegan maupun Storyboard Grid yang tertulis di template mana pun di atas/bawah.'
+      ];
+      var idxT2V = 1;
+      if (useCharacters) {
+        t2vLines.push('- ' + (idxT2V++) + ') Prompt Character Sheet (1 sheet per karakter, 3 panel abu-abu polos tanpa bayangan) TETAP WAJIB DIKELUARKAN sebagai referensi identitas.');
+      }
+      if (useLocations) {
+        t2vLines.push('- ' + (idxT2V++) + ') Prompt Background Sheet (' + (bgSheetMode === 'grid' ? 'Grid Hemat Kredit' : 'Pisah per Lokasi') + ') TETAP WAJIB DIKELUARKAN sebagai referensi latar.');
+      }
+      t2vLines.push('- ' + (idxT2V++) + ') Prompt Gambar per Adegan & Storyboard Grid DIHAPUS / TIDAK PERLU DIKELUARKAN — seluruh deskripsi visual adegan langsung dilebur utuh ke dalam Prompt Video masing-masing adegan.');
+      t2vLines.push('- ' + (idxT2V++) + ') Setiap Prompt Video wajib berdiri mandiri 100% (self-contained): ulangi ' + (useCharacters ? 'Identity Anchor karakter, gaya visual, dan latar' : 'deskripsi objek/subjek visual utama, pencahayaan, gaya visual, dan suasana') + ' di setiap adegan. DILARANG menulis kata "the same scene / as before".');
+      return t2vLines.join('\n');
+    }
+    var parts = [];
+    var idxI2V = 1;
+    if (useCharacters) {
+      parts.push('(' + (idxI2V++) + ') Prompt Character Sheet (1 sheet per karakter sesuai Aturan Universal)');
+    }
+    if (useLocations) {
+      parts.push('(' + (idxI2V++) + ') Prompt Background Sheet (sesuai Mode Background: ' + (bgSheetMode === 'grid' ? 'Grid' : 'Pisah') + ')');
+    }
+    parts.push('(' + (idxI2V++) + ') Breakdown per Adegan berisi Narasi/Dialog + Prompt Gambar Awal (EN) + Prompt Video Gerakan (EN)');
+    return [
+      '# MODE GENERASI: IMAGE TO VIDEO (DEFAULT)',
+      '- Keluarkan secara berurutan: ' + parts.join(', ') + '.',
+      '- Pada Mode Image-to-Video, Prompt Video DILARANG mengulang deskripsi benda atau latar statis yang sudah tampil di Prompt Gambar — fokuskan 100% pada delta gerakan elemen visual/subjek, arah kamera, motion endpoint, dan audio/SFX.'
+    ].join('\n');
+  }
+
   function assembleSeamlessPrompt(opts) {
     opts = opts || {};
     var vid = opts.videoItem || null;
@@ -2232,12 +2275,20 @@
 
     var charsCfg = fields.characters || {};
     var locsCfg = fields.locations || {};
-    var charactersText = String(
-      fieldValues.characters !== undefined ? fieldValues.characters : (opts.characters || opts.extraSubject || '')
-    ).trim();
-    var locationsText = String(
-      fieldValues.locations !== undefined ? fieldValues.locations : (opts.locations || '')
-    ).trim();
+    var isDirectSheetSchema = schema.compileMode === 'direct_template';
+    var useCharacters = isDirectSheetSchema
+      ? true
+      : (opts.useCharacters !== undefined ? Boolean(opts.useCharacters) : (charsCfg.enabled !== false));
+    var useLocations = isDirectSheetSchema
+      ? true
+      : (opts.useLocations !== undefined ? Boolean(opts.useLocations) : (locsCfg.enabled !== false));
+
+    var charactersText = useCharacters
+      ? String(fieldValues.characters !== undefined ? fieldValues.characters : (opts.characters || opts.extraSubject || '')).trim()
+      : '';
+    var locationsText = useLocations
+      ? String(fieldValues.locations !== undefined ? fieldValues.locations : (opts.locations || '')).trim()
+      : '';
 
     var formatText = String(
       (controls.format && controls.format.locked && controls.format.default)
@@ -2287,10 +2338,10 @@
       PRODUCT: primaryText || '[Isi nama produk/barang & varian warnanya]',
       PRODUK: primaryText || '[Isi nama produk/barang & varian warnanya]',
       SUBJECT: primaryText || charactersText || '[Isi deskripsi karakter/subjek]',
-      CHARACTERS: charactersText || '(bebas tentukan karakter yang paling serasi oleh AI)',
-      KARAKTER: charactersText || '(bebas tentukan karakter yang paling serasi oleh AI)',
-      LOCATIONS: locationsText || '(bebas tentukan latar tempat yang paling serasi oleh AI)',
-      LATAR: locationsText || '(bebas tentukan latar tempat yang paling serasi oleh AI)',
+      CHARACTERS: useCharacters ? (charactersText || '(bebas tentukan karakter yang paling serasi oleh AI)') : '(DIMATIKAN USER — dilarang memakai karakter tetap & dilarang membuat Character Sheet)',
+      KARAKTER: useCharacters ? (charactersText || '(bebas tentukan karakter yang paling serasi oleh AI)') : '(DIMATIKAN USER — dilarang memakai karakter tetap & dilarang membuat Character Sheet)',
+      LOCATIONS: useLocations ? (locationsText || '(bebas tentukan latar tempat yang paling serasi oleh AI)') : '(DIMATIKAN USER — latar bebas kreatif per adegan & dilarang membuat Background Sheet)',
+      LATAR: useLocations ? (locationsText || '(bebas tentukan latar tempat yang paling serasi oleh AI)') : '(DIMATIKAN USER — latar bebas kreatif per adegan & dilarang membuat Background Sheet)',
       FORMAT: formatText,
       TOTAL_DURATION: String(totalSec),
       CLIP_DURATION: String(scenePlan.durations[0] || clipSec),
@@ -2365,11 +2416,16 @@
       '- ' + (primaryCfg.briefLabel || primaryCfg.label || 'Topik / Ide Utama') + ': ' + (primaryText || primaryFallback)
     ];
 
-    if (charsCfg.enabled !== false) {
+    if (useCharacters) {
       projectLines.push('- ' + (charsCfg.briefLabel || charsCfg.label || 'Karakter') + ': ' + (charactersText || '(belum diisi — AI silakan ciptakan karakter paling cocok bila jenis video memakai tokoh)'));
+    } else {
+      projectLines.push('- Mode Karakter: MATI (Mode Kreatif Bebas — TANPA karakter tetap & DILARANG membuat Character Sheet)');
     }
-    if (locsCfg.enabled !== false) {
+    if (useLocations) {
       projectLines.push('- ' + (locsCfg.briefLabel || locsCfg.label || 'Latar Tempat') + ': ' + (locationsText || '(belum diisi — AI silakan tentukan latar paling sesuai)'));
+      projectLines.push('- Mode Background Sheet: ' + (bgSheetMode === 'grid' ? 'Gabung 1 Grid (Hemat Kredit)' : 'Pisah per Lokasi (1 Lokasi = 1 Gambar — Default)'));
+    } else {
+      projectLines.push('- Mode Latar Tempat / Background: MATI (Bebas Kreatif — latar visual bebas berganti sesuai adegan & DILARANG membuat Background Sheet)');
     }
     if (customFieldLines.length > 0) {
       customFieldLines.forEach(function (line) { projectLines.push(line); });
@@ -2379,10 +2435,18 @@
     projectLines.push('- Target Durasi Total: ' + totalSec + ' detik (WAJIB TEPAT)');
     projectLines.push('- Mode Pembagian Klip: ' + (scenePlan.isAuto ? 'Otomatis Pintar (10/15/8 dtk paling rapi)' : ('Manual ' + scenePlan.preferredClipSec + ' dtk/klip')));
     projectLines.push('- Rencana Pembagian Adegan Pasti: ' + scenePlan.breakdownText);
-    projectLines.push('- Mode Background Sheet: ' + (bgSheetMode === 'grid' ? 'Gabung 1 Grid (Hemat Kredit)' : 'Pisah per Lokasi (1 Lokasi = 1 Gambar — Default)'));
+    var t2vSheetLabel = (useCharacters && useLocations)
+      ? 'Character & BG Sheet TETAP ADA'
+      : (useCharacters ? 'Character Sheet TETAP ADA, tanpa BG Sheet' : (useLocations ? 'BG Sheet TETAP ADA, tanpa Character Sheet' : 'Tanpa Character Sheet & tanpa BG Sheet'));
+    var i2vSheetParts = [
+      useCharacters ? 'Character Sheet' : '',
+      useLocations ? 'BG Sheet' : '',
+      'Prompt Gambar Adegan',
+      'Prompt Video Delta Gerak'
+    ].filter(Boolean).join(' + ');
     projectLines.push('- Mode Generasi Video: ' + (generationMode === 'text_to_video'
-      ? 'Text to Video (MASTER OVERRIDE — Character & BG Sheet TETAP ADA, Prompt Gambar/Storyboard adegan DIHAPUS/DILEBUR ke Prompt Video mandiri)'
-      : 'Image to Video (Default — Character Sheet + BG Sheet + Prompt Gambar Adegan + Prompt Video Delta Gerak)'));
+      ? 'Text to Video (MASTER OVERRIDE — ' + t2vSheetLabel + ', Prompt Gambar/Storyboard adegan DIHAPUS/DILEBUR ke Prompt Video mandiri)'
+      : 'Image to Video (Default — ' + i2vSheetParts + ')'));
 
     if (isNoVo) {
       projectLines.push('- Mode Suara / VO: TANPA VO / TANPA NARASI LISAN (100% Visual, Ekspresi & SFX/Ambient Only)');
@@ -2426,6 +2490,28 @@
           '- User memilih **Ikut Bawaan** — gunakan gaya visual default terpasang ini secara seragam dari aset referensi hingga seluruh adegan: `' + defaultStyleObj.promptEn + '`.'
         ].join('\n');
 
+    var charSectionText = useCharacters
+      ? charSheetRules.join('\n')
+      : [
+          '# MASTER OVERRIDE KARAKTER: MATI / MODE KREATIF BEBAS (NO CHARACTER SHEET)',
+          '- PERHATIAN: User sengaja MEMATIKAN opsi Karakter pada **DATA PROYEK SAYA**.',
+          '- ABAIKAN instruksi Character Sheet atau kewajiban menghadirkan tokoh/pemandu tetap pada deskripsi template di atas.',
+          '- **DILARANG keras membuat Prompt Character Sheet** maupun memaksa kemunculan karakter berulang sepanjang video.',
+          '- AI bebas berkreasi memilih visual adegan paling kuat sesuai topik (fenomena alam, objek makro, ilustrasi konseptual, lanskap sinematik, siluet anonim, atau tangan tanpa wajah bila relevan).'
+        ].join('\n');
+
+    var bgSectionText = useLocations
+      ? (CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES[bgSheetMode] || CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES.separate).join('\n')
+      : [
+          '# MASTER OVERRIDE LATAR TEMPAT: MATI / BEBAS KREATIF (NO BACKGROUND SHEET)',
+          '- PERHATIAN: User sengaja MEMATIKAN opsi Latar Tempat pada **DATA PROYEK SAYA**.',
+          '- ABAIKAN instruksi Background Sheet pada deskripsi template di atas.',
+          '- **DILARANG keras membuat Prompt Background Sheet** terpisah.',
+          '- AI bebas memvariasikan latar, suasana, tempat, dan transisi visual antar adegan secara kreatif agar video terasa hidup & bervariasi.'
+        ].join('\n');
+
+    var genModeSectionText = buildGenerationModeRuleBlock(generationMode, useCharacters, useLocations, bgSheetMode);
+
     var unifiedRulesBlock = [
       '==================================================',
       'ATURAN TERPADU STUDIO 2.0 (WAJIB DIPATUHI)',
@@ -2434,11 +2520,11 @@
       '',
       styleHierarchyRule,
       '',
-      charSheetRules.join('\n'),
+      charSectionText,
       '',
-      (CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES[bgSheetMode] || CORE_STUDIO_RULES.BACKGROUND_SHEET_RULES.separate).join('\n'),
+      bgSectionText,
       '',
-      (CORE_STUDIO_RULES.GENERATION_MODE_RULES[generationMode] || CORE_STUDIO_RULES.GENERATION_MODE_RULES.image_to_video).join('\n'),
+      genModeSectionText,
       '',
       audioOverrideRule,
       '',

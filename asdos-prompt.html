@@ -1188,6 +1188,65 @@
       fill: none;
     }
 
+    .field-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      border: 1.5px solid #C8D6D8;
+      background: #F4F1EA;
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .field-switch-btn.is-on {
+      border-color: var(--brand);
+      background: #E9F6F7;
+      color: var(--brand-dark);
+    }
+    .field-switch-track {
+      position: relative;
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: #B9C4C7;
+      transition: background 0.16s ease;
+      flex-shrink: 0;
+    }
+    .field-switch-btn.is-on .field-switch-track {
+      background: var(--brand);
+    }
+    .field-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      transition: transform 0.16s ease;
+    }
+    .field-switch-btn.is-on .field-switch-thumb {
+      transform: translateX(13px);
+    }
+    .field-off-note {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1.5px dashed #D8CEB8;
+      background: #FAF7F0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+
     .text-field {
       width: 100%;
       padding: 10px 12px;
@@ -2830,17 +2889,27 @@
         <div class="field-block" id="advCharactersBlock" style="gap:5px">
           <div class="adv-field-head">
             <label class="field-label" style="font-size:13px" for="extraCharactersInput">Karakter <small>opsional &middot; bisa lebih dari 1</small></label>
+            <button type="button" class="field-switch-btn is-on" id="btnToggleCharactersAdv" data-toggle-field="characters" aria-pressed="true">
+              <span class="field-switch-track"><span class="field-switch-thumb"></span></span>
+              <span class="field-switch-label">Aktif</span>
+            </button>
           </div>
           <textarea id="extraCharactersInput" class="text-field" rows="2" maxlength="350" placeholder="Bisa isi 1 atau beberapa karakter, misal:&#10;1) Ibu Rina hijab dusty pink & apron krem&#10;2) Kucing oranye gemuk pakai topi koki"></textarea>
-          <span class="adv-field-hint">Tip: Tulis lebih dari 1 karakter (misal pakai nomor 1, 2) agar masing-masing mendapat 1 Character Sheet terpisah.</span>
+          <span class="adv-field-hint" id="advCharactersHint">Tip: Tulis lebih dari 1 karakter (misal pakai nomor 1, 2) agar masing-masing mendapat 1 Character Sheet terpisah.</span>
+          <div class="field-off-note d-none" id="advCharactersOffNote">Karakter dimatikan — AI bebas berkreasi visual tanpa tokoh tetap &amp; tanpa membuat Character Sheet.</div>
         </div>
 
         <div class="field-block" id="advLocationsBlock" style="gap:5px">
           <div class="adv-field-head">
             <label class="field-label" style="font-size:13px" for="extraLocationsInput">Latar Tempat <small>opsional &middot; bisa lebih dari 1</small></label>
+            <button type="button" class="field-switch-btn is-on" id="btnToggleLocationsAdv" data-toggle-field="locations" aria-pressed="true">
+              <span class="field-switch-track"><span class="field-switch-thumb"></span></span>
+              <span class="field-switch-label">Aktif</span>
+            </button>
           </div>
           <textarea id="extraLocationsInput" class="text-field" rows="2" maxlength="350" placeholder="Bisa isi 1 atau beberapa lokasi, misal:&#10;1) Dapur rumah hangat pagi hari&#10;2) Teras depan toko roti"></textarea>
-          <span class="adv-field-hint">Tip: Bila cerita berpindah tempat, tulis semua lokasinya supaya Background Sheet lebih akurat.</span>
+          <span class="adv-field-hint" id="advLocationsHint">Tip: Bila cerita berpindah tempat, tulis semua lokasinya supaya Background Sheet lebih akurat.</span>
+          <div class="field-off-note d-none" id="advLocationsOffNote">Latar tempat dimatikan — AI bebas berganti suasana &amp; latar kreatif antar adegan tanpa Background Sheet.</div>
         </div>
 
         <div id="advCustomFieldsMount" style="display:flex;flex-direction:column;gap:12px;"></div>
@@ -3057,8 +3126,8 @@
 <script src="lms-db.js?v=20261218-ps23"></script>
 <script src="lms-core.js?v=20261218-ps23"></script>
 <script src="lms-nav.js?v=20261218-ps23"></script>
-<script src="studio-prompt-catalog.js?v=20261220-ps24"></script>
-<script src="studio-prompts-adapted.js?v=20261220-ps24"></script>
+<script src="studio-prompt-catalog.js?v=20270101-tp1"></script>
+<script src="studio-prompts-adapted.js?v=20270101-tp1"></script>
 <script>
   (function () {
     'use strict';
@@ -3126,6 +3195,8 @@
       voice: 'Hangat dan santai',
       characters: '',
       locations: '',
+      useCharacters: true,
+      useLocations: true,
       fieldValues: {},
       generationMode: 'image_to_video',
       voAudioPlacement: 'separate_sfx_only',
@@ -3485,10 +3556,34 @@
         lbl.appendChild(optBadge);
       }
       head.appendChild(lbl);
+
+      var isToggleable = Boolean(cfg.toggleable);
+      var toggleIsOn = isToggleable
+        ? (cfg.key === 'characters' ? state.useCharacters : state.useLocations)
+        : true;
+      var switchBtn = null;
+      if (isToggleable) {
+        switchBtn = document.createElement('button');
+        switchBtn.type = 'button';
+        switchBtn.className = 'field-switch-btn ' + (toggleIsOn ? 'is-on' : 'is-off');
+        switchBtn.id = 'btnToggleMain_' + safeKey;
+        switchBtn.setAttribute('data-toggle-field', cfg.key);
+        switchBtn.setAttribute('aria-pressed', toggleIsOn ? 'true' : 'false');
+        switchBtn.innerHTML =
+          '<span class="field-switch-track"><span class="field-switch-thumb"></span></span>' +
+          '<span class="field-switch-label">' + (toggleIsOn ? 'Aktif' : 'Mati (Bebas)') + '</span>';
+        switchBtn.addEventListener('click', function () {
+          var nextState = cfg.key === 'characters' ? !state.useCharacters : !state.useLocations;
+          setFieldEnabled(cfg.key, nextState);
+        });
+        head.appendChild(switchBtn);
+      }
+
       wrap.appendChild(head);
 
       var fieldType = cfg.type || 'textarea';
       var val = currentValue !== undefined && currentValue !== null ? String(currentValue) : String(cfg.defaultValue || '');
+      var mainControlEl = null;
 
       if (fieldType === 'chips' && Array.isArray(cfg.options) && cfg.options.length > 0) {
         var chipsWrap = document.createElement('div');
@@ -3509,6 +3604,7 @@
           });
           chipsWrap.appendChild(chip);
         });
+        mainControlEl = chipsWrap;
         wrap.appendChild(chipsWrap);
       } else if (fieldType === 'select' && Array.isArray(cfg.options) && cfg.options.length > 0) {
         var sel = document.createElement('select');
@@ -3522,6 +3618,7 @@
           sel.appendChild(oEl);
         });
         sel.addEventListener('change', function () { onChangeCb(sel.value); });
+        mainControlEl = sel;
         wrap.appendChild(sel);
       } else if (fieldType === 'text') {
         var inp = document.createElement('input');
@@ -3532,6 +3629,7 @@
         inp.placeholder = cfg.placeholder || '';
         inp.value = val;
         inp.addEventListener('input', function () { onChangeCb(inp.value); });
+        mainControlEl = inp;
         wrap.appendChild(inp);
       } else {
         var ta = document.createElement('textarea');
@@ -3542,7 +3640,19 @@
         ta.placeholder = cfg.placeholder || '';
         ta.value = val;
         ta.addEventListener('input', function () { onChangeCb(ta.value); });
+        mainControlEl = ta;
         wrap.appendChild(ta);
+      }
+
+      if (isToggleable) {
+        if (mainControlEl && !toggleIsOn) mainControlEl.classList.add('d-none');
+        var offNote = document.createElement('div');
+        offNote.id = 'offNote_' + (cfg.placement === 'main' ? 'main_' : 'adv_') + safeKey;
+        offNote.className = 'field-off-note' + (toggleIsOn ? ' d-none' : '');
+        offNote.textContent = cfg.offNoteText || (cfg.key === 'characters'
+          ? 'Karakter dimatikan — AI bebas berkreasi visual tanpa tokoh tetap & tanpa membuat Character Sheet.'
+          : 'Latar tempat dimatikan — AI bebas berganti suasana & latar kreatif antar adegan tanpa Background Sheet.');
+        wrap.appendChild(offNote);
       }
 
       if (cfg.hint) {
@@ -3553,6 +3663,77 @@
       }
 
       return wrap;
+    }
+
+    function applyToggleButtonVisual(btn, isOn) {
+      if (!btn) return;
+      btn.classList.toggle('is-on', isOn);
+      btn.classList.toggle('is-off', !isOn);
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      var lbl = btn.querySelector('.field-switch-label');
+      if (lbl) lbl.textContent = isOn ? 'Aktif' : 'Mati (Bebas)';
+    }
+
+    function syncAiFillButtonVisibility(schema) {
+      var s = schema || getActiveSchema();
+      var isDirect = s.compileMode === 'direct_template' || s.archetype === 'direct_sheet';
+      var customFields = Array.isArray(s.customFields) ? s.customFields : [];
+      var hasFillable = !isDirect && (state.useCharacters || state.useLocations || customFields.length > 0);
+      if (btnStep2AiFill) btnStep2AiFill.classList.toggle('d-none', !hasFillable);
+    }
+
+    function syncFieldTogglesUI() {
+      var vid = findVideoById(state.selectedVideoId);
+      var schema = getActiveSchema(vid);
+      var controls = schema.controls || {};
+
+      // Sync Advanced Character block
+      applyToggleButtonVisual(document.getElementById('btnToggleCharactersAdv'), state.useCharacters);
+      if (extraCharactersInput) extraCharactersInput.classList.toggle('d-none', !state.useCharacters);
+      var advCharHint = document.getElementById('advCharactersHint');
+      if (advCharHint) advCharHint.classList.toggle('d-none', !state.useCharacters);
+      var advCharOff = document.getElementById('advCharactersOffNote');
+      if (advCharOff) advCharOff.classList.toggle('d-none', state.useCharacters);
+
+      // Sync Advanced Location block
+      applyToggleButtonVisual(document.getElementById('btnToggleLocationsAdv'), state.useLocations);
+      if (extraLocationsInput) extraLocationsInput.classList.toggle('d-none', !state.useLocations);
+      var advLocHint = document.getElementById('advLocationsHint');
+      if (advLocHint) advLocHint.classList.toggle('d-none', !state.useLocations);
+      var advLocOff = document.getElementById('advLocationsOffNote');
+      if (advLocOff) advLocOff.classList.toggle('d-none', state.useLocations);
+
+      // Sync Step 2 Main dynamic blocks if present
+      applyToggleButtonVisual(document.getElementById('btnToggleMain_characters'), state.useCharacters);
+      var mainCharInput = document.getElementById('dyn_main_characters');
+      if (mainCharInput) mainCharInput.classList.toggle('d-none', !state.useCharacters);
+      var mainCharOff = document.getElementById('offNote_main_characters');
+      if (mainCharOff) mainCharOff.classList.toggle('d-none', state.useCharacters);
+
+      applyToggleButtonVisual(document.getElementById('btnToggleMain_locations'), state.useLocations);
+      var mainLocInput = document.getElementById('dyn_main_locations');
+      if (mainLocInput) mainLocInput.classList.toggle('d-none', !state.useLocations);
+      var mainLocOff = document.getElementById('offNote_main_locations');
+      if (mainLocOff) mainLocOff.classList.toggle('d-none', state.useLocations);
+
+      // Hide Background Sheet Grid/Separate control when Locations is OFF
+      var allowBgBySchema = !(controls.bgSheetMode && controls.bgSheetMode.enabled === false);
+      if (bgSheetModeBlock) bgSheetModeBlock.classList.toggle('d-none', !(allowBgBySchema && state.useLocations));
+
+      syncAiFillButtonVisibility(schema);
+    }
+
+    function setFieldEnabled(fieldKey, isEnabled) {
+      var next = Boolean(isEnabled);
+      if (fieldKey === 'characters') {
+        state.useCharacters = next;
+      } else if (fieldKey === 'locations') {
+        state.useLocations = next;
+      } else {
+        return;
+      }
+      syncFieldTogglesUI();
+      updatePromptCard();
     }
 
     function syncVoAudioPlacementVisibility(schema) {
@@ -3623,15 +3804,22 @@
       var mainSecondaryCount = 0;
       var cCfg = fields.characters || {};
       var lCfg = fields.locations || {};
+      var isDirectSheet = schema.compileMode === 'direct_template' || schema.archetype === 'direct_sheet';
 
-      if (cCfg.enabled !== false && cCfg.placement === 'main' && step2FieldsLayout) {
+      if (applyVideoDefaults) {
+        state.useCharacters = isDirectSheet ? true : !(cCfg.enabled === false);
+        state.useLocations = isDirectSheet ? true : !(lCfg.enabled === false);
+      }
+
+      if (!isDirectSheet && cCfg.placement === 'main' && step2FieldsLayout) {
         mainSecondaryCount++;
         step2FieldsLayout.appendChild(buildDynamicFieldElement({
           key: 'characters',
           label: cCfg.label || 'Karakter / Pemeran',
           placeholder: cCfg.placeholder || 'Deskripsikan karakter yang muncul...',
           type: 'textarea',
-          placement: 'main'
+          placement: 'main',
+          toggleable: true
         }, state.characters, function (val) {
           state.characters = val;
           state.detailsAutoFilled = false;
@@ -3640,14 +3828,15 @@
         }));
       }
 
-      if (lCfg.enabled !== false && lCfg.placement === 'main' && step2FieldsLayout) {
+      if (!isDirectSheet && lCfg.placement === 'main' && step2FieldsLayout) {
         mainSecondaryCount++;
         step2FieldsLayout.appendChild(buildDynamicFieldElement({
           key: 'locations',
           label: lCfg.label || 'Background / Latar Tempat',
           placeholder: lCfg.placeholder || 'Deskripsikan latar tempat atau studio...',
           type: 'textarea',
-          placement: 'main'
+          placement: 'main',
+          toggleable: true
         }, state.locations, function (val) {
           state.locations = val;
           state.detailsAutoFilled = false;
@@ -3676,10 +3865,9 @@
         step2FieldsLayout.classList.toggle('cols-2', totalMainCards === 2 || totalMainCards === 4);
       }
 
-      var isDirectSheet = schema.compileMode === 'direct_template' || schema.archetype === 'direct_sheet';
       if (btnRandomIdea) btnRandomIdea.classList.remove('d-none');
-      if (btnStep2AiFill) btnStep2AiFill.classList.toggle('d-none', isDirectSheet);
       if (mainIdeaActionsRow) mainIdeaActionsRow.classList.toggle('d-none', isDirectSheet);
+      syncAiFillButtonVisibility(schema);
 
       // Step 4 controls visibility & locking
       var formatEnabled = !(controls.format && controls.format.enabled === false);
@@ -3700,8 +3888,8 @@
       if (voiceOptNoVo) voiceOptNoVo.classList.toggle('d-none', Boolean(controls.voice && controls.voice.allowNoVo === false));
 
       // Advanced accordion blocks
-      var showAdvChars = (cCfg.enabled !== false) && cCfg.placement !== 'main';
-      var showAdvLocs = (lCfg.enabled !== false) && lCfg.placement !== 'main';
+      var showAdvChars = !isDirectSheet && cCfg.placement !== 'main';
+      var showAdvLocs = !isDirectSheet && lCfg.placement !== 'main';
       if (advCharactersBlock) advCharactersBlock.classList.toggle('d-none', !showAdvChars);
       if (advLocationsBlock) advLocationsBlock.classList.toggle('d-none', !showAdvLocs);
 
@@ -3726,13 +3914,14 @@
       var showOmni = controls.omniRevision !== false;
 
       if (clipDurationBlock) clipDurationBlock.classList.toggle('d-none', !showClipDur);
-      if (bgSheetModeBlock) bgSheetModeBlock.classList.toggle('d-none', !showBgMode);
+      if (bgSheetModeBlock) bgSheetModeBlock.classList.toggle('d-none', !(showBgMode && state.useLocations));
       if (generationModeBlock) generationModeBlock.classList.toggle('d-none', !showGenMode);
       syncVoAudioPlacementVisibility(schema);
       if (omniRevisionBlock) omniRevisionBlock.classList.toggle('d-none', !showOmni);
 
       if (advAccordion) advAccordion.classList.toggle('d-none', isDirectSheet && !showAdvChars && !showAdvLocs && !showClipDur && !showGenMode);
 
+      syncFieldTogglesUI();
       setDurationSeconds(state.durationSeconds, false);
       updateClipDurationHint();
       updateSelectedStyleInfoStrip();
@@ -3749,6 +3938,8 @@
           topic: state.topic,
           characters: state.characters,
           locations: state.locations,
+          useCharacters: state.useCharacters,
+          useLocations: state.useLocations,
           fieldValues: state.fieldValues,
           generationMode: state.generationMode,
           voAudioPlacement: state.voAudioPlacement,
@@ -4445,6 +4636,8 @@
         voice: state.voice,
         characters: state.characters,
         locations: state.locations,
+        useCharacters: state.useCharacters,
+        useLocations: state.useLocations,
         fieldValues: Object.assign({}, state.fieldValues),
         generationMode: state.generationMode,
         voAudioPlacement: state.voAudioPlacement,
@@ -4475,6 +4668,11 @@
       }
       state.bgSheetMode = rec.bgSheetMode === 'grid' ? 'grid' : 'separate';
       state.voice = rec.voice || 'Hangat dan santai';
+      var fields = schema.fields || {};
+      var cCfg = fields.characters || {};
+      var lCfg = fields.locations || {};
+      state.useCharacters = rec.useCharacters !== undefined ? Boolean(rec.useCharacters) : !(cCfg.enabled === false);
+      state.useLocations = rec.useLocations !== undefined ? Boolean(rec.useLocations) : !(lCfg.enabled === false);
       state.characters = rec.characters || rec.extraSubject || '';
       state.locations = rec.locations || '';
       state.fieldValues = (rec.fieldValues && typeof rec.fieldValues === 'object') ? Object.assign({}, rec.fieldValues) : {};
@@ -5056,6 +5254,20 @@
       updatePromptCard();
     });
 
+    var btnToggleCharactersAdv = document.getElementById('btnToggleCharactersAdv');
+    if (btnToggleCharactersAdv) {
+      btnToggleCharactersAdv.addEventListener('click', function () {
+        setFieldEnabled('characters', !state.useCharacters);
+      });
+    }
+
+    var btnToggleLocationsAdv = document.getElementById('btnToggleLocationsAdv');
+    if (btnToggleLocationsAdv) {
+      btnToggleLocationsAdv.addEventListener('click', function () {
+        setFieldEnabled('locations', !state.useLocations);
+      });
+    }
+
     document.getElementById('clipDurationChips').addEventListener('click', function (e) {
       var c = e.target.closest('[data-clipsec]');
       if (!c) return;
@@ -5167,7 +5379,7 @@
       var fields = schema.fields || {};
       var changed = false;
 
-      if ((target === 'all' || target === 'both' || target === 'characters') && !(fields.characters && fields.characters.enabled === false)) {
+      if ((target === 'all' || target === 'both' || target === 'characters') && state.useCharacters) {
         var cPool = getContextualDetailPool('characters');
         var cPick = pickNextFromList(cPool, state.characters);
         if (cPick) {
@@ -5175,7 +5387,7 @@
           changed = true;
         }
       }
-      if ((target === 'all' || target === 'both' || target === 'locations') && !(fields.locations && fields.locations.enabled === false)) {
+      if ((target === 'all' || target === 'both' || target === 'locations') && state.useLocations) {
         var lPool = getContextualDetailPool('locations');
         var lPick = pickNextFromList(lPool, state.locations);
         if (lPick) {
@@ -5231,9 +5443,14 @@
       var fields = schema.fields || {};
       var customFields = Array.isArray(schema.customFields) ? schema.customFields : [];
 
+      if (!state.useCharacters && !state.useLocations && customFields.length === 0) {
+        showToast('Karakter & Latar sedang dimatikan agar AI bebas berkreasi. Nyalakan toggle jika ingin diisi.');
+        return false;
+      }
+
       var hasAdvFieldsToFill =
-        ((!fields.characters || fields.characters.enabled !== false) && (!fields.characters || fields.characters.placement !== 'main')) ||
-        ((!fields.locations || fields.locations.enabled !== false) && (!fields.locations || fields.locations.placement !== 'main')) ||
+        (state.useCharacters && (!fields.characters || fields.characters.placement !== 'main')) ||
+        (state.useLocations && (!fields.locations || fields.locations.placement !== 'main')) ||
         customFields.some(function (cf) { return cf && cf.key && cf.placement !== 'main'; });
 
       if (hasAdvFieldsToFill) {
@@ -5301,9 +5518,11 @@
             customFieldsMeta: customFieldsMeta,
             topic: cleanTopic,
             styleTitle: sty ? (sty.fullTitle || sty.title) : 'Ikut Bawaan',
-            target: target,
-            previousCharacters: state.characters,
-            previousLocations: state.locations,
+            target: (target === 'all' && customFieldsMeta.length === 0)
+              ? ((state.useCharacters && state.useLocations) ? 'both' : (state.useCharacters ? 'characters' : 'locations'))
+              : target,
+            previousCharacters: state.useCharacters ? state.characters : '',
+            previousLocations: state.useLocations ? state.locations : '',
             memberId: identity,
             sessionId: identity
           })
@@ -5321,10 +5540,10 @@
           return false;
         }
 
-        if ((target === 'all' || target === 'both' || target === 'characters') && data.characters && !(fields.characters && fields.characters.enabled === false)) {
+        if ((target === 'all' || target === 'both' || target === 'characters') && data.characters && state.useCharacters) {
           state.characters = String(data.characters);
         }
-        if ((target === 'all' || target === 'both' || target === 'locations') && data.locations && !(fields.locations && fields.locations.enabled === false)) {
+        if ((target === 'all' || target === 'both' || target === 'locations') && data.locations && state.useLocations) {
           state.locations = String(data.locations);
         }
         if (target === 'all' && customFields.length > 0) {

@@ -3015,6 +3015,20 @@
                     <option value="grid">Gabung 1 Grid (Hemat Kredit)</option>
                   </select>
                 </div>
+                <div>
+                  <label for="inSchemaUseCharacters">Default Karakter / Tokoh:</label>
+                  <select id="inSchemaUseCharacters" onchange="syncAdminSchemaQuickControls()">
+                    <option value="true">Aktif (Bikin Character Sheet &amp; Tokoh Konsisten)</option>
+                    <option value="false">Mati (Bebas Kreatif — Tanpa Character Sheet)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="inSchemaUseLocations">Default Latar Tempat:</label>
+                  <select id="inSchemaUseLocations" onchange="syncAdminSchemaQuickControls()">
+                    <option value="true">Aktif (Bikin Background Sheet &amp; Latar Tetap)</option>
+                    <option value="false">Mati (Bebas Kreatif — Tanpa Background Sheet)</option>
+                  </select>
+                </div>
                 <div style="display:flex;align-items:flex-end">
                   <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:750;color:var(--brand-dark);cursor:pointer;margin:0 0 6px">
                     <input type="checkbox" id="inSchemaUseAdminPrompt" style="width:15px;height:15px;accent-color:var(--brand)">
@@ -3122,8 +3136,8 @@
 <script src="lms-security.js?v=20261218-ps23"></script>
 <script src="lms-db.js?v=20261218-ps23"></script>
 <script src="lms-core.js?v=20261218-ps23"></script>
-<script src="studio-prompt-catalog.js?v=20261220-ps24"></script>
-<script src="studio-prompts-adapted.js?v=20261220-ps24"></script>
+<script src="studio-prompt-catalog.js?v=20270101-tp1"></script>
+<script src="studio-prompts-adapted.js?v=20270101-tp1"></script>
 <script>
 // ==========================================================================
 // 1. ADMIN AUTHENTICATION (SUPABASE AUTH JWT + public.admin_users)
@@ -4915,6 +4929,19 @@ function populateAdminZeroCodeInputs() {
   const bgSel = document.getElementById('inSchemaBgMode');
   if (bgSel) bgSel.value = (controls.bgSheetMode && controls.bgSheetMode.default) === 'grid' ? 'grid' : 'separate';
 
+  const isDirectSheet = s.compileMode === 'direct_template' || s.archetype === 'direct_sheet';
+  const fields = s.fields || {};
+  const charEnSel = document.getElementById('inSchemaUseCharacters');
+  if (charEnSel) {
+    charEnSel.disabled = isDirectSheet;
+    charEnSel.value = isDirectSheet ? 'true' : (fields.characters && fields.characters.enabled === false ? 'false' : 'true');
+  }
+  const locEnSel = document.getElementById('inSchemaUseLocations');
+  if (locEnSel) {
+    locEnSel.disabled = isDirectSheet;
+    locEnSel.value = isDirectSheet ? 'true' : (fields.locations && fields.locations.enabled === false ? 'false' : 'true');
+  }
+
   renderAdminCustomFieldsList();
   renderAdminPlaceholderPills();
 }
@@ -4937,6 +4964,18 @@ function syncAdminSchemaQuickControls() {
   s.controls.bgSheetMode = Object.assign({}, s.controls.bgSheetMode || { enabled: true, options: ['separate', 'grid'] }, {
     default: document.getElementById('inSchemaBgMode')?.value === 'grid' ? 'grid' : 'separate'
   });
+
+  s.fields = s.fields || {};
+  const isDirectSheet = s.compileMode === 'direct_template' || s.archetype === 'direct_sheet';
+  const charEl = document.getElementById('inSchemaUseCharacters');
+  const locEl = document.getElementById('inSchemaUseLocations');
+  const useChars = isDirectSheet ? true : (!charEl || charEl.value !== 'false');
+  const useLocs = isDirectSheet ? true : (!locEl || locEl.value !== 'false');
+  s.fields.characters = Object.assign({}, s.fields.characters || { label: 'Karakter / Pemeran', briefLabel: 'Karakter / Pemeran', placement: 'advanced' }, { enabled: useChars });
+  s.fields.locations = Object.assign({}, s.fields.locations || { label: 'Latar Tempat', briefLabel: 'Latar Tempat', placement: 'advanced' }, { enabled: useLocs });
+  if (!isDirectSheet) {
+    s.refSheetPolicy = (useChars || useLocs) ? 'universal_char_and_bg' : 'none';
+  }
 }
 
 function renderAdminCustomFieldsList() {
